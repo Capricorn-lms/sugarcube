@@ -1,0 +1,121 @@
+# SugarCube – Änderungsprotokoll der geänderten Fassung
+
+Diese Fassung beruht auf **SugarCube 6.01** von Charles Parker,
+veröffentlicht unter der GNU General Public License v3.0.
+Änderungen ab 6.10: Copyright (C) 2026 Capricorn. Die geänderte Fassung steht
+ebenfalls unter der GPL v3.0 (vollständiger Text in `README.md`) und wird ohne jede
+Gewährleistung weitergegeben.
+
+Geänderte Dateien: `Plugin.pm`, `Breakout.pm`, `PlayerSettings.pm`, `Settings.pm`,
+`strings.txt`, `HTML/EN/plugins/SugarCube/settings/player.html`, `settings.html`,
+`basic.html`, `install.xml`.
+Neu: `CHANGELOG.md`, `LIESMICH.md`.
+Unverändert übernommen: alle übrigen Dateien, einschließlich `README.md` mit dem Lizenztext.
+
+---
+
+## 6.20 – Dezember 2026
+
+- **Neues Zuhause:** SugarCube liegt jetzt auf GitHub, https://github.com/Capricorn-lms/sugarcube.
+  Projektseite: https://capricorn-lms.github.io/sugarcube/
+- **Neue Repository-Adresse:** https://capricorn-lms.github.io/sugarcube/repository.xml
+  Die bisherige Adresse entfällt; wer sie eingetragen hat, ersetzt sie in
+  *Einstellungen → Plugins* durch die neue.
+- Fußzeile, Plugin-Beschreibung und Startzeile im Log verweisen auf die neue Projektseite.
+  Sonst keine Änderungen gegenüber 6.19.
+
+## 6.19 – Dezember 2026
+
+- **Versionsnummer** in der Fußzeile der Einstellungsseiten und beim Start im Server-Log
+  („SugarCube 6.19 started“). Die Nummer kommt aus `install.xml`.
+- **Links auf spicefly.com entfernt**, die Website gibt es nicht mehr. Verweise führen jetzt
+  auf die Projektseite. Die Copyright-Hinweise von Charles Parker in `Plugin.pm` und
+  `README.md` bleiben unverändert, wie es die GPL verlangt.
+- Der Satz „for your own personal, non-commercial use“ in der Fußzeile ist entfallen; er
+  widersprach der GPL v3, unter der SugarCube steht.
+
+## 6.18 – Dezember 2026
+
+- **Sterne wie in TrackStat:** Sterne = abgerundet (Rating + 10) / 20, also 0–9 unbewertet,
+  10–29 = 1, 30–49 = 2, 50–69 = 3, 70–89 = 4, 90–100 = 5. Ein halber Stern zählt nach oben.
+  Für die üblichen Werte (10, 20 … 100) ändert sich nichts. Krumme Werte aus automatischer
+  Bewertung (z. B. 65 oder 72) ergaben bisher teils einen Stern mehr als in TrackStat.
+  Werte von 11 bis 19 galten bisher als unbewertet, jetzt als 1 Stern.
+- **Rating 10 = Duplikat** ist jetzt eine Plugin-Einstellung, ab Werk **aus**. Ausgeschaltet
+  ist Rating 10 eine gewöhnliche 1-Stern-Bewertung. Wer die Regel nutzt, schaltet sie nach
+  dem Update einmal ein.
+
+## 6.17 – Dezember 2026
+
+Übernimmt die Rating-Quelle aus der Linie für Ratings Light (6.50) in die fortlaufende
+Zählung.
+
+- **Rating-Quelle** in den Plugin-Einstellungen (aus 6.50): *Automatisch* (TrackStat, falls
+  vorhanden, sonst LMS, wie bisher) oder *Nur LMS*. „Nur LMS“ liest die Ratings aus der
+  LMS-Datenbank, wie sie etwa Ratings Light schreibt. Alte TrackStat-Daten werden dann
+  ignoriert, auch von der Option „Enable TrackStat“. Ab Werk *Automatisch*: Wer TrackStat
+  nutzt, merkt keinen Unterschied.
+- **Protokollierung:** Die Kategorie `plugin.sugarcube` hat jetzt überall dieselbe
+  Voreinstellung (Warnung). Vorher hing es von der Ladereihenfolge ab, ob nach einem
+  Neustart „Debug“ oder „Warnung“ galt. Eine gespeicherte Einstellung geht vor.
+- Kontakt und Homepage in `install.xml` auf die Projektseite umgestellt (aus 6.50).
+
+## 6.16 – Dezember 2026
+
+- **Einstellungsseite repariert:** Der Block mit Rhythmus, Ankern und Profilen stand
+  mitten in der Auswahl „Seed-Schutz“. Dadurch kamen „Rhythmus: Grundlage“, der Seed-Schutz
+  und einige Anker-Schalter beim Speichern nicht an.
+- **Diagnose im Log:** Jede Rhythmus-Zeile nennt den Player. Ist der Rhythmus aus, steht
+  der Grund im Log (Stufe „Info“).
+
+## 6.15 – Dezember 2026
+
+- **Doppelte Rating-Zeilen:** Hat TrackStat oder LMS für einen Titel mehrere Zeilen, zählte
+  der Titel mehrfach als Kandidat. Jetzt eine Zeile je Titel, mit dem jeweils höchsten Wert.
+
+## 6.14 – Dezember 2026
+
+- **Anker-Modus:** Ein Faden kehrt nicht mehr genau zum Anker zurück, sondern zu einem
+  zufälligen Titel unter dessen 75 nächsten Nachbarn. So nutzt sich die Nachbarschaft des
+  Ankers über mehrere Abende nicht ab.
+
+## 6.13 – Dezember 2026
+
+- **Zwei-Anker-Modus:** Stimmungs-Rhythmus ohne Slow/Fast-Tags. Zwei Anker-Titel geben
+  den Charakter der beiden Fäden vor; MusicIP sucht in ihrer Nähe.
+- **Schutz gegen Drift:** Rückkehr zum Anker alle x Titel; Titel, die dem anderen Anker
+  näher liegen, werden ausgelassen; optional zusätzlich Prüfung der Slow/Fast-Tags.
+- **Messung:** zählt passende, falsche, ungetaggte und ausgeschlossene Titel.
+- Anker setzen über das Player-Menü, die Desktop-App oder den Befehl `sugarcube anchor`.
+
+## 6.12 – Dezember 2026
+
+- **Stimmungs-Rhythmus:** m Titel Fast, dann n Titel Slow, im Wechsel, wahlweise mit
+  einer Schwankung von ±1 Titel. Jede Stimmung führt ihren eigenen Faden.
+- **Brücken:** Beim Wechsel der Stimmung fragt SugarCube MusicIP einmal ohne
+  Stimmungsfilter. Ein Titel der anderen Stimmung wird als Übergang gespielt und gesammelt.
+- **Teilmengen:** Teilmenge „80er“ nutzt die MusicIP-Filter „80er Fast“ und „80er Slow“.
+- **Profile:** Einstellungen als Profil speichern und anwenden, auch am Player.
+- **Höchst-Sterne** zusätzlich zu den Mindest-Sternen.
+- **Duplikate:** Rating 10 wird nie eingereiht. Andere Werte unter 20 gelten als unbewertet.
+- Neue Befehle für die Desktop-App „SugarCube-Steuerung“ (eigenes Paket).
+
+## 6.11 – Dezember 2026
+
+- Titel, die schon in der Playlist stehen, werden nicht erneut gewählt. Ihre Künstler und
+  Alben gelten als kürzlich gespielt.
+
+## 6.10 – Dezember 2026
+
+- **Smart Pick:** gewichtete Auswahl aus den MusicIP-Kandidaten nach Ähnlichkeit und Rating.
+- **Mindest-Sterne** als harte Grenze, auch beim Ersatzweg.
+- **Keine Wiederholung** innerhalb von N Tagen (Standard 14).
+- **Ersatzweg mit Rating:** gleiches Genre und gleiche Stimmung zuerst, statt reinem Zufall.
+- **Seed-Schutz:** Liegt der laufende Titel unter den Mindest-Sternen, fragt SugarCube
+  mit dem letzten Titel, der die Grenze erfüllt hat.
+- **Rating-Quelle:** TrackStat, falls vorhanden, sonst LMS. Sterne = aufgerundet Rating / 20.
+- **Fehlerbehebungen aus 6.01:** MusicIP-Reihenfolge ging verloren; Sperrlisten mehrerer
+  Player löschten sich gegenseitig; fehlende Klammern in den Sperrabfragen; Genre-Sperre
+  prüfte nur das ganze Genrefeld; mit TrackStat fielen Titel ohne Eintrag heraus; leere
+  MusicIP-Antwort erzeugte ungültiges SQL; Reste abgebrochener Läufe blieben in der
+  Kandidatenliste.

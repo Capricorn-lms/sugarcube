@@ -1,0 +1,28 @@
+SugarCube-Steuerung 1.1 (fuer SugarCube ab 6.13, getestet bis 6.18)
+
+Desktop-App fuer SugarCube: Einstellungen eines Players aendern, Profile anwenden und
+speichern, Anker setzen, Rhythmus-Phase und Messung anzeigen, einen Ausgangstitel suchen
+und den Mix von dort starten.
+
+Voraussetzungen
+- Python 3 von python.org (nur Standardbibliothek, tkinter ist dabei)
+- SugarCube ab 6.12 auf dem LMS, fuer Anker ab 6.13
+- LMS-Weboberflaeche erreichbar (meist Port 9000); die App nutzt deren JSON-RPC-Schnittstelle
+- optional MusicIP auf demselben Rechner wie LMS, Port 10002: daraus liest die App die
+  Teilmengen fuer den Rhythmus (Filter "... Fast" und "... Slow")
+
+Einrichtung (Windows)
+1. Den Ordner an einen festen Platz kopieren, z. B. C:\Tools\SugarCube-Steuerung
+2. Doppelklick auf Verknuepfung_erstellen.bat -> Desktop-Verknuepfung "SugarCube-Steuerung"
+   (startet die App ohne Konsolenfenster)
+3. App starten, oben den LMS-Server eintragen (z. B. http://localhost:9000 oder
+   http://192.168.1.10:9000), "Verbinden", Player waehlen
+
+Linux / macOS: python3 sugarcube_steuerung.pyw
+
+Die App legt ihre Einstellungen (Server, Player, Fenster) in sugarcube_steuerung.json im
+selben Ordner ab. Ist LMS mit Passwort geschuetzt, dort zusaetzlich eintragen:
+  "user": "name", "password": "passwort"
+
+Ohne jede Gewaehrleistung.
+Fragen und Fehler: https://github.com/Capricorn-lms/sugarcube/issues

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extensions>
+	<details>
+		<title lang="EN">Capricorn-lms (test)</title>
+	</details>
+	<plugins>
+		<plugin name="SugarCube" category="playlists" version="6.20" minTarget="7.5" maxTarget="*">
+			<title lang="EN">SugarCube</title>
+			<desc lang="EN">Keeps the music playing with MusicIP: Smart Pick by similarity and rating, mood rhythm (Slow/Fast tags or two anchor tracks), profiles. Modified version of SugarCube by Charles Parker.</desc>
+			<desc lang="DE">Setzt die Wiedergabe mit MusicIP fort: Smart Pick nach Ähnlichkeit und Rating, Stimmungs-Rhythmus (Slow/Fast-Tags oder zwei Anker-Titel), Profile. Geänderte Fassung von SugarCube von Charles Parker.</desc>
+			<url>https://github.com/Capricorn-lms/sugarcube/releases/download/6.20/SugarCube-6.20.zip</url>
+			<creator>Charles Parker, Capricorn</creator>
+			<link>https://capricorn-lms.github.io/sugarcube/</link>
+			<sha>3703ec1a4fcb70fb9f4a95cc3686e900da54253e</sha>
+		</plugin>
+		<plugin name="RL2MIP" category="information" version="1.1.1" minTarget="8.0" maxTarget="*">
+			<title lang="EN">RL2MIP</title>
+			<desc lang="EN">Sends Ratings Light ratings to MusicIP (test version).</desc>
+			<desc lang="DE">Überträgt Ratings aus Ratings Light nach MusicIP (Testfassung).</desc>
+			<url>https://github.com/Capricorn-lms/sugarcube/releases/download/rl2mip-1.1.1/RL2MIP-1.1.1.zip</url>
+			<creator>Capricorn</creator>
+			<link>https://capricorn-lms.github.io/sugarcube/</link>
+			<sha>e3c0fee38cfd87030215f94cae0e71f27f96cd56</sha>
+		</plugin>
+	</plugins>
+</extensions>
