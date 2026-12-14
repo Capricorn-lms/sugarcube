@@ -1,0 +1,135 @@
+PLUGIN_RL2MIP
+	EN	Ratings Light to MusicIP
+	DE	Ratings Light nach MusicIP
+
+PLUGIN_RL2MIP_INTRO
+	EN	Sends ratings from Ratings Light, play counts and last played times from LMS to MusicIP Mixer. Ratings go out immediately; everything else is caught up every few minutes. MusicIP stars = (rating + 10) / 20, rounded down, as in TrackStat.
+	DE	Überträgt Ratings aus Ratings Light sowie Wiedergabezahl und Zeitpunkt der letzten Wiedergabe aus LMS an MusicIP Mixer. Ratings gehen sofort hinaus, alles andere wird alle paar Minuten nachgeholt. MusicIP-Sterne = (Rating + 10) / 20, abgerundet, wie bei TrackStat.
+
+PLUGIN_RL2MIP_HOST
+	EN	MusicIP host
+	DE	MusicIP-Rechner
+
+PLUGIN_RL2MIP_HOST_DESC
+	EN	Name or address of the computer running MusicIP, usually 127.0.0.1.
+	DE	Name oder Adresse des Rechners mit MusicIP, meist 127.0.0.1.
+
+PLUGIN_RL2MIP_PORTS
+	EN	MusicIP ports
+	DE	MusicIP-Ports
+
+PLUGIN_RL2MIP_PORTS_DESC
+	EN	One or more ports, separated by commas, e.g. 10002,10003. Every change is sent to each port.
+	DE	Ein oder mehrere Ports, durch Komma getrennt, z. B. 10002,10003. Jede Änderung geht an jeden Port.
+
+PLUGIN_RL2MIP_RATINGS
+	EN	Send ratings
+	DE	Ratings übertragen
+
+PLUGIN_RL2MIP_RATINGS_DESC
+	EN	Ratings from Ratings Light (setRating).
+	DE	Ratings aus Ratings Light (setRating).
+
+PLUGIN_RL2MIP_PLAYS
+	EN	Send plays
+	DE	Wiedergaben übertragen
+
+PLUGIN_RL2MIP_PLAYS_DESC
+	EN	Play count and last played time from LMS (setPlayCount, setLastPlayed).
+	DE	Wiedergabezahl und letzte Wiedergabe aus LMS (setPlayCount, setLastPlayed).
+
+PLUGIN_RL2MIP_FLUSH
+	EN	Save in MusicIP (flush)
+	DE	In MusicIP speichern (flush)
+
+PLUGIN_RL2MIP_FLUSH_DESC
+	EN	After a batch of changes MusicIP is told to write its database. With two MusicIP instances on one database only one should do that, so the default is the first port in the list, as with TrackStat. Every flush changes MusicIP's cache id; LMS then starts a rescan, at most once per MusicIP rescan interval.
+	DE	Nach einem Schub von Änderungen schreibt MusicIP seine Datenbank. Bei zwei MusicIP-Instanzen auf derselben Datenbank sollte das nur eine tun; Standard ist deshalb der erste Port der Liste, wie bei TrackStat. Jeder Flush ändert die Cache-ID von MusicIP; LMS startet dann einen Rescan, höchstens einmal je MusicIP-Rescan-Intervall.
+
+PLUGIN_RL2MIP_FLUSH_FIRST
+	EN	First port only
+	DE	Nur erster Port
+
+PLUGIN_RL2MIP_FLUSH_ALL
+	EN	All ports
+	DE	Alle Ports
+
+PLUGIN_RL2MIP_FLUSH_NEVER
+	EN	Never
+	DE	Nie
+
+PLUGIN_RL2MIP_CATCHUP
+	EN	Catch-up interval (minutes)
+	DE	Nachabgleich alle (Minuten)
+
+PLUGIN_RL2MIP_CATCHUP_DESC
+	EN	Looks for ratings and plays not yet sent, e.g. album ratings or imports. Also runs shortly after each new song.
+	DE	Sucht nach noch nicht übertragenen Ratings und Wiedergaben, etwa Album-Ratings oder Importe. Läuft außerdem kurz nach jedem neuen Titel.
+
+PLUGIN_RL2MIP_TIMEOUT
+	EN	Timeout (seconds)
+	DE	Zeitlimit (Sekunden)
+
+PLUGIN_RL2MIP_TIMEOUT_DESC
+	EN	How long to wait for MusicIP. If it does not answer, the queue retries every minute.
+	DE	So lange wird auf MusicIP gewartet. Antwortet es nicht, versucht es die Warteschlange jede Minute erneut.
+
+PLUGIN_RL2MIP_PATHS
+	EN	Path conversion (optional)
+	DE	Pfad umsetzen (optional)
+
+PLUGIN_RL2MIP_PATHS_DESC
+	EN	Only if MusicIP sees the music under a different path than LMS: LMS path on the left, MusicIP path on the right. Leave both empty if they are the same.
+	DE	Nur wenn MusicIP die Musik unter einem anderen Pfad sieht als LMS: links der LMS-Pfad, rechts der MusicIP-Pfad. Bei gleichem Pfad beide leer lassen.
+
+PLUGIN_RL2MIP_ON
+	EN	On
+	DE	An
+
+PLUGIN_RL2MIP_OFF
+	EN	Off
+	DE	Aus
+
+PLUGIN_RL2MIP_STATUS
+	EN	Status
+	DE	Status
+
+PLUGIN_RL2MIP_STATE
+	EN	State
+	DE	Zustand
+
+PLUGIN_RL2MIP_WAITING
+	EN	Waiting
+	DE	Wartend
+
+PLUGIN_RL2MIP_SENT
+	EN	Sent
+	DE	Gesendet
+
+PLUGIN_RL2MIP_FAILED
+	EN	Rejected
+	DE	Abgelehnt
+
+PLUGIN_RL2MIP_LASTOK
+	EN	Last answer
+	DE	Letzte Antwort
+
+PLUGIN_RL2MIP_FULLLEFT
+	EN	Full sync, tracks left
+	DE	Komplettabgleich, verbleibende Titel
+
+PLUGIN_RL2MIP_FULLSYNC
+	EN	Full sync
+	DE	Komplettabgleich
+
+PLUGIN_RL2MIP_FULLSYNC_DESC
+	EN	Sends all rated tracks (and, if enabled, all played tracks) to MusicIP. Unrated tracks are not sent, so ratings that exist only in MusicIP stay. Reload this page to see the progress.
+	DE	Überträgt alle bewerteten Titel (und, falls eingeschaltet, alle gespielten) an MusicIP. Unbewertete Titel werden nicht gesendet, Ratings, die nur in MusicIP stehen, bleiben also erhalten. Den Fortschritt zeigt ein Neuladen dieser Seite.
+
+PLUGIN_RL2MIP_FULLSYNC_BUTTON
+	EN	Start full sync
+	DE	Komplettabgleich starten
+
+PLUGIN_RL2MIP_FULLSYNC_STARTED
+	EN	started, tracks
+	DE	gestartet, Titel

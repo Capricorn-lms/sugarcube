@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SugarCube for Lyrion Music Server – Capricorn</title>
+    <meta name="description" content="SugarCube 6.20: modified version of the LMS plugin with Smart Pick, mood rhythm and profiles. Install from the Capricorn-lms repository on GitHub.">
+    <link rel="alternate" hreflang="de" href="https://capricorn-lms.github.io/sugarcube/">
+    <link rel="alternate" hreflang="en" href="https://capricorn-lms.github.io/sugarcube/en.html">
+    <style>
+        /* ===== Lokale Fonts (absolute Pfade, weil Unterverzeichnis) ===== */
+        @font-face { font-display: swap; font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 300;
+            src: url('fonts/cormorant-garamond-v21-latin-300.woff2') format('woff2'); }
+        @font-face { font-display: swap; font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 400;
+            src: url('fonts/cormorant-garamond-v21-latin-regular.woff2') format('woff2'); }
+        @font-face { font-display: swap; font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 600;
+            src: url('fonts/cormorant-garamond-v21-latin-600.woff2') format('woff2'); }
+        @font-face { font-display: swap; font-family: 'DM Mono'; font-style: normal; font-weight: 300;
+            src: url('fonts/dm-mono-v16-latin-300.woff2') format('woff2'); }
+        @font-face { font-display: swap; font-family: 'DM Mono'; font-style: normal; font-weight: 400;
+            src: url('fonts/dm-mono-v16-latin-regular.woff2') format('woff2'); }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --glass-bg: rgba(0,0,0,0.52);
+            --glass-border: rgba(255,255,255,0.13);
+            --accent: rgba(255,220,160,0.90);
+            --accent-dim: rgba(255,210,140,0.45);
+            --accent-soft: rgba(255,220,160,0.13);
+            --text: rgba(255,255,255,0.92);
+            --text-dim: rgba(255,255,255,0.50);
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            min-height: 100vh;
+            background-color: #0d0d0d;
+            background-image: radial-gradient(ellipse at 20% 0%, rgba(255,210,140,0.10), transparent 55%), radial-gradient(ellipse at 90% 100%, rgba(120,150,200,0.08), transparent 50%);
+            background-attachment: fixed;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .page-wrap {
+            position: relative; z-index: 1;
+            min-height: 100vh;
+            padding: 3rem 1.5rem 6rem;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        nav {
+            width: 100%; max-width: 720px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 2.5rem;
+        }
+        nav a {
+            font-family: 'DM Mono', monospace;
+            color: var(--text-dim); text-decoration: none;
+            font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+            transition: color 0.3s;
+        }
+        nav a:hover { color: var(--accent); }
+        .site-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; letter-spacing: 4px; }
+
+        .card {
+            width: 100%; max-width: 720px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.55);
+            padding: 3.5rem 4rem;
+        }
+
+        .meta {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--accent-dim); margin-bottom: 1.2rem;
+        }
+
+        h1 { font-size: 2.8rem; font-weight: 300; letter-spacing: 2px; line-height: 1.15; margin-bottom: 0.6rem; }
+
+        .meta a.lang { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
+        .meta a.lang:hover { border-bottom-color: var(--accent); }
+        .lead {
+            font-size: 1.2rem; font-weight: 300;
+            color: var(--text-dim); line-height: 1.6;
+            margin-bottom: 2.5rem; padding-bottom: 2rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        h2 { font-size: 1.8rem; font-weight: 400; letter-spacing: 1px; margin: 2.5rem 0 0.9rem; color: var(--accent); }
+
+        h3 {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.78rem; font-weight: 400;
+            letter-spacing: 3px; text-transform: uppercase;
+            color: var(--text-dim); margin: 2rem 0 0.7rem;
+        }
+
+        p { font-size: 1.1rem; font-weight: 300; line-height: 1.85; color: var(--text); margin-bottom: 1.2rem; }
+
+        ul.plain, ol.plain {
+            margin: 0 0 1.2rem 1.6rem; padding-left: 0.4rem;
+            font-size: 1.1rem; font-weight: 300; line-height: 1.85; color: var(--text);
+        }
+        ul.plain li, ol.plain li { margin-bottom: 0.35rem; }
+        ol.plain li::marker { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--accent-dim); }
+        ul.plain li::marker { color: var(--accent-dim); }
+
+        blockquote {
+            margin: 1.8rem 0; padding: 1.2rem 1.8rem;
+            background: rgba(255,220,160,0.07);
+            border-left: 3px solid var(--accent-dim);
+            border-radius: 0 10px 10px 0;
+            font-size: 1.15rem; font-style: italic;
+            color: rgba(255,255,255,0.75); line-height: 1.7;
+        }
+
+        hr { border: none; border-top: 1px solid var(--glass-border); margin: 2.5rem 0; }
+
+        strong { font-weight: 600; color: var(--accent); }
+        a.inline { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-dim); }
+        a.inline:hover { border-bottom-color: var(--accent); }
+        code {
+            font-family: 'DM Mono', monospace; font-size: 0.82em;
+            color: var(--accent); background: rgba(255,255,255,0.06);
+            padding: 0.05rem 0.35rem; border-radius: 5px;
+        }
+
+        /* Versionskacheln */
+        .versions {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem; margin: 1.4rem 0 1.8rem;
+        }
+        .ver {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px; padding: 1.1rem 1.3rem;
+        }
+        .ver-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; margin-bottom: 0.3rem; }
+        .ver-name { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim); }
+        .ver-num { font-size: 1.9rem; font-weight: 400; color: var(--accent); letter-spacing: 1px; }
+        .ver p { font-size: 1rem; line-height: 1.6; margin-bottom: 0.6rem; }
+        .badge {
+            display: inline-block;
+            font-family: 'DM Mono', monospace; font-size: 0.56rem; letter-spacing: 1.5px; text-transform: uppercase;
+            padding: 0.2rem 0.55rem; border-radius: 6px;
+            border: 1px solid var(--accent-dim); color: var(--accent); background: var(--accent-soft);
+        }
+        .badge.test { border-color: rgba(255,255,255,0.25); color: var(--text-dim); background: rgba(255,255,255,0.05); }
+        .ver-dl {
+            font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 1.5px; text-transform: uppercase;
+            color: var(--text-dim); text-decoration: none; transition: color 0.2s;
+        }
+        .ver-dl:hover { color: var(--accent); }
+
+        /* Repository-Adresse mit Kopierknopf */
+        .repo {
+            display: flex; align-items: stretch; margin: 1.2rem 0 1.6rem;
+            border: 1px solid var(--accent-dim); border-radius: 12px; overflow: hidden;
+            background: rgba(255,220,160,0.07);
+        }
+        .repo-url {
+            flex: 1; padding: 0.9rem 1.2rem;
+            font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--accent);
+            overflow-x: auto; white-space: nowrap;
+        }
+        .repo-copy {
+            padding: 0 1.2rem; border: none; border-left: 1px solid var(--accent-dim);
+            background: rgba(255,220,160,0.10); color: var(--accent);
+            font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 2px; text-transform: uppercase;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .repo-copy:hover { background: rgba(255,220,160,0.2); }
+
+        /* Einstellungs-Tabelle */
+        .table-wrap { overflow-x: auto; margin: 1.2rem 0 1.8rem; border: 1px solid var(--glass-border); border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+        th {
+            font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 2px; text-transform: uppercase;
+            font-weight: 400; color: var(--accent-dim); text-align: left;
+            padding: 0.8rem 1rem; background: rgba(255,220,160,0.07); border-bottom: 1px solid var(--glass-border);
+        }
+        td { padding: 0.6rem 1rem; font-weight: 300; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+        tr:last-child td { border-bottom: none; }
+        table.scales th, table.scales td { text-align: center; font-family: 'DM Mono', monospace; font-size: 0.8rem; line-height: 1.4; }
+        table.scales td:first-child { color: var(--accent); }
+        table.scales td:nth-child(3) { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-variant-numeric: lining-nums; }
+        table.scales td.sc { color: var(--accent); background: rgba(255,220,160,0.07); }
+        table.scales tr.half td { background: rgba(255,255,255,0.025); }
+        table.scales tr.half td.sc { background: rgba(255,220,160,0.14); font-weight: 400; }
+        table.scales.bins td:nth-child(3) { font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+        td.stars { white-space: nowrap; color: var(--accent); letter-spacing: 1px; }
+        td.val { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--accent); white-space: nowrap; }
+
+        /* Leser-Changelog */
+        .log { margin: 1.2rem 0 1.8rem; }
+        .log-entry { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0 1.4rem; padding: 1rem 0; border-top: 1px solid var(--glass-border); }
+        .log-entry:first-child { border-top: none; padding-top: 0.2rem; }
+        .log-ver { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--accent); letter-spacing: 1px; padding-top: 0.35rem; }
+        .log-date { display: block; font-size: 0.62rem; color: var(--text-dim); letter-spacing: 1px; margin-top: 0.2rem; }
+        .log-entry ul { margin: 0 0 0 1.1rem; font-size: 1.05rem; font-weight: 300; line-height: 1.75; }
+        .log-entry li { margin-bottom: 0.25rem; }
+        .log-entry li::marker { color: var(--accent-dim); }
+
+        .note { font-size: 1rem; color: var(--text-dim); }
+        pre.block {
+            font-family: 'DM Mono', monospace; font-size: 0.78rem; line-height: 1.6;
+            color: var(--accent); background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border); border-radius: 10px;
+            padding: 1rem 1.2rem; margin: 0 0 1.2rem; overflow-x: auto;
+        }
+
+        footer {
+            margin-top: 3rem;
+            font-family: 'DM Mono', monospace;
+            font-size: 0.6rem; letter-spacing: 1.5px;
+            text-transform: uppercase; color: var(--text-dim); text-align: center;
+        }
+        footer a { color: var(--text-dim); text-decoration: none; }
+        footer a:hover { color: var(--accent); }
+
+        @media (max-width: 600px) {
+            .card { padding: 2rem 1.5rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.4rem; }
+            .log-entry { grid-template-columns: 1fr; }
+            .log-ver { padding-bottom: 0.4rem; }
+            .log-date { display: inline; margin-left: 0.6rem; }
+        }
+
+        @media print {
+            nav, .repo-copy { display: none; }
+            body { background: white; color: #111; }
+            .card { box-shadow: none; border: none; background: transparent; backdrop-filter: none; }
+            h1, h2 { color: #111; }
+            h3, .meta { color: #555; }
+            p, td, li { color: #222; }
+            strong, code, .ver-num, .log-ver, td.val, .repo-url { color: #111; }
+        }
+        /* Formeln (KaTeX) und Variablen */
+        .katex { color: var(--text); font-size: 1.05em; }
+        .katex-display { margin: 1.6rem 0; overflow-x: auto; overflow-y: hidden; }
+        .katex-display > .katex { color: var(--accent); }
+        .var-grid { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 1.5rem; margin: 1.4rem 0 1.8rem; font-size: 1rem; line-height: 1.6; }
+        .var-sym { color: var(--accent); white-space: nowrap; padding-top: 0.1rem; }
+        .var-desc { font-weight: 300; }
+        table.num td, table.num th { text-align: right; font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+        table.num td:first-child, table.num th:first-child { text-align: left; color: var(--accent); letter-spacing: 1px; }
+
+        /* Rhythmus-Leiste */
+        .rhythm { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin: 1.4rem 0 0.7rem; }
+        .pill {
+            width: 2.3rem; height: 2.3rem; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: 'DM Mono', monospace; font-size: 0.72rem;
+        }
+        .pill.a { background: rgba(255,220,160,0.22); border: 1px solid var(--accent); color: var(--accent); }
+        .pill.b { background: rgba(160,200,255,0.14); border: 1px solid rgba(170,205,255,0.7); color: rgba(200,225,255,0.95); }
+        .pill.bridge { background: linear-gradient(135deg, rgba(255,220,160,0.22) 50%, rgba(160,200,255,0.18) 50%); border: 1px dashed rgba(255,255,255,0.6); color: var(--text); }
+        .rhythm-more { color: var(--text-dim); font-family: 'DM Mono', monospace; padding-left: 0.3rem; }
+        .rhythm-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin-bottom: 1.6rem;
+            font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); }
+        .rhythm-legend .dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.45rem; vertical-align: -0.05rem; }
+        .dot.a { background: rgba(255,220,160,0.6); }
+        .dot.b { background: rgba(170,205,255,0.6); }
+        .dot.bridge { background: linear-gradient(135deg, rgba(255,220,160,0.6) 50%, rgba(170,205,255,0.6) 50%); }
+    </style>
+
+    <!-- KaTeX, local copy in js/katex/ -->
+    <link rel="stylesheet" href="js/katex/katex.min.css">
+    <script defer src="js/katex/katex.min.js"></script>
+    <script defer src="js/katex/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '\\(', right: '\\)', display: false}
+            ]
+        });"></script>
+</head>
+<body>
+
+
+<div class="page-wrap">
+
+    <nav>
+        <a href="https://github.com/Capricorn-lms/sugarcube">← GitHub</a>
+        <span class="site-name">SugarCube</span>
+        <a href="https://github.com/Capricorn-lms/sugarcube/issues">Issues</a>
+    </nav>
+
+    <article class="card">
+
+        <p class="meta">December 2026 &nbsp;·&nbsp; Lyrion Music Server &nbsp;·&nbsp; <a class="lang" href="./" hreflang="de" lang="de">Deutsch</a></p>
+
+        <h1>SugarCube</h1>
+
+        <p class="lead">
+            A modified version of Charles Parker's LMS plugin. SugarCube keeps the music
+            playing when the queue runs low and asks MusicIP Mixer for the next tracks. This
+            version also picks by rating, can alternate between calm and lively tracks, and
+            stores your settings as profiles.
+        </p>
+
+        <!-- ===== What it does ===== -->
+        <h2>What this version does</h2>
+
+        <p>
+            Anyone who uses autoplay knows the problem: after an hour the same track comes
+            round for the third time, a forgotten dud from the collection sneaks in, and the
+            mix slowly drifts somewhere nobody asked for. This version of SugarCube tackles
+            exactly that:
+        </p>
+        <ul class="plain">
+            <li><strong>Smart Pick</strong> chooses by similarity <em>and</em> rating, with a transparent formula.</li>
+            <li><strong>Hard limits</strong> for stars and repeats always apply, even when MusicIP returns nothing useful.</li>
+            <li><strong>Mood rhythm</strong> alternates between calm and lively, with separate threads and smooth transitions.</li>
+            <li><strong>Profiles</strong> turn a set of settings into an evening at the push of a button.</li>
+        </ul>
+
+        <!-- ===== Smart Pick ===== -->
+        <h2>Smart Pick</h2>
+
+        <p>
+            Every mix starts from a <strong>seed</strong>, usually the track that is playing.
+            For the seed, MusicIP returns a list of similar tracks, most similar first. The
+            original took the first track or picked uniformly at random. Smart Pick works in
+            four steps:
+        </p>
+        <ol class="plain">
+            <li>MusicIP supplies the candidates, most similar first.</li>
+            <li><strong>Hard exclusions:</strong> blocked genres and artists, tracks outside the
+                star limits, tracks already in the playlist, tracks played within the no-repeat
+                period, and duplicates if you wish.</li>
+            <li><strong>Soft exclusions:</strong> the artist or album has just played or is already
+                waiting in the playlist. These tracks are only used if nothing else is left.</li>
+            <li>From the rest, Smart Pick draws by <strong>weighted random choice</strong>.</li>
+        </ol>
+
+        <h3>The weighting</h3>
+        <p>
+            Each remaining candidate gets a weight \(w\). Its chance of being picked is its
+            share of the sum of all weights:
+        </p>
+
+        $$w \;=\; e^{-\,\text{rank}/F} \;\cdot\; \left(\frac{\text{stars}}{5}\right)^{G}
+        \qquad\qquad P(\text{track}) \;=\; \frac{w}{\sum w}$$
+
+        <div class="var-grid">
+            <span class="var-sym">\(\text{rank}\)</span>
+            <span class="var-desc">position in the MusicIP list, starting at 0 for the most similar track</span>
+            <span class="var-sym">\(F\)</span>
+            <span class="var-desc">similarity focus, default 10. Small = close to the seed, large = more variety</span>
+            <span class="var-sym">\(G\)</span>
+            <span class="var-desc">rating weight, default 2. 0 = rating only as a limit, 4 = very strong</span>
+            <span class="var-sym">\(\text{stars}\)</span>
+            <span class="var-desc">1 to 5, see “Stars and rating”</span>
+        </div>
+
+        <p>
+            The first factor falls off exponentially with rank: at rank \(F\) a track still has
+            \(e^{-1} \approx 37\,\%\) of the weight of rank 0. The second factor rewards good
+            ratings without locking out weaker ones. The defaults \(F = 10\) and \(G = 2\) show
+            how the two interact:
+        </p>
+
+        <div class="table-wrap">
+            <table class="num">
+                <thead><tr><th>Weight</th><th>Rank 0</th><th>Rank 5</th><th>Rank 10</th><th>Rank 20</th></tr></thead>
+                <tbody>
+                    <tr><td>★★★★★</td><td>1.00</td><td>0.61</td><td>0.37</td><td>0.14</td></tr>
+                    <tr><td>★★★★</td><td>0.64</td><td>0.39</td><td>0.24</td><td>0.09</td></tr>
+                    <tr><td>★★★</td><td>0.36</td><td>0.22</td><td>0.13</td><td>0.05</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p>
+            So a 5-star track at rank 10 weighs as much as a 3-star track at rank 0: similarity
+            and quality are balanced against each other instead of one pushing the other aside.
+            In a test with 40 candidates, 70 % of the picks came from the ten most similar
+            tracks, and 5-star tracks were chosen a little more than twice as often as 4-star
+            ones. In the limit \(F \to 0\), Smart Pick always takes the most similar eligible
+            track.
+        </p>
+
+        <blockquote>
+            Similar and well rated comes up more often — but never the same track every time.
+        </blockquote>
+
+        <h3>Fallback</h3>
+        <p>
+            If MusicIP returns nothing usable, SugarCube falls back on the library itself, in
+            this order: same genre and same mood, then same mood, then same genre, then
+            anything. The star limits and the no-repeat period apply here too, and the draw is
+            again weighted by rating. Only if no track at all meets the limits does SugarCube
+            pick purely at random like the original, and it notes this in the log.
+        </p>
+
+        <h3>Seed guard</h3>
+        <p>
+            Playing a poorly rated track by hand hands MusicIP a weak seed. The seed guard
+            catches this: if the playing track is below the minimum stars, SugarCube mixes from
+            the last track that met the limit, provided it played no more than three hours ago.
+            That keeps the mix from drifting downhill.
+        </p>
+
+        <h3>No repeats</h3>
+        <p>
+            A track that played in the last 14 days is not picked — based on the last-played
+            date in the database, so it survives restarts and also covers tracks played by
+            hand. Anything already waiting in the playlist is skipped as well. By default the
+            original only remembered the last six tracks.
+        </p>
+
+        <!-- ===== Stars and rating ===== -->
+        <h2>Stars and rating</h2>
+
+        <p>
+            LMS stores a rating as a number from 0 to 100. TrackStat and Ratings Light use ten
+            steps from 10 to 100 on that scale but display them differently: TrackStat
+            optionally as 1 to 10 stars, Ratings Light as ½ to 5 stars in half steps. MusicIP
+            and SugarCube only know whole stars. One full star is 20 points, and a half star
+            counts up:
+        </p>
+
+        <div class="table-wrap">
+            <table class="scales">
+                <thead><tr><th>Rating</th><th>TrackStat<br>1–10</th><th>Ratings Light</th><th>Whole stars<br>TrackStat · MusicIP · SugarCube</th></tr></thead>
+                <tbody>
+                    <tr><td>10</td><td>1</td><td>½</td><td class="sc">1 · optional: duplicate</td></tr>
+                    <tr><td>20</td><td>2</td><td>1</td><td class="sc">1</td></tr>
+                    <tr class="half"><td>30</td><td>3</td><td>1½</td><td class="sc">2</td></tr>
+                    <tr><td>40</td><td>4</td><td>2</td><td class="sc">2</td></tr>
+                    <tr class="half"><td>50</td><td>5</td><td>2½</td><td class="sc">3</td></tr>
+                    <tr><td>60</td><td>6</td><td>3</td><td class="sc">3</td></tr>
+                    <tr class="half"><td>70</td><td>7</td><td>3½</td><td class="sc">4</td></tr>
+                    <tr><td>80</td><td>8</td><td>4</td><td class="sc">4</td></tr>
+                    <tr class="half"><td>90</td><td>9</td><td>4½</td><td class="sc">5</td></tr>
+                    <tr><td>100</td><td>10</td><td>5</td><td class="sc">5</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p>
+            SugarCube calculates exactly like TrackStat's 5-star display:
+        </p>
+
+        $$\text{stars} \;=\; \left\lfloor \frac{\text{rating} + 10}{20} \right\rfloor$$
+
+        <p>
+            That is rounding to the nearest whole star, with a half star counting up. Odd values
+            produced by automatic rating end up where TrackStat shows them too:
+        </p>
+
+        <div class="table-wrap">
+            <table class="scales bins">
+                <thead><tr><th>Rating</th><th>0–9</th><th>10–29</th><th>30–49</th><th>50–69</th><th>70–89</th><th>90–100</th></tr></thead>
+                <tbody>
+                    <tr><td>Stars</td><td>unrated</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="note">
+            MusicIP receives the same stars if RL2MIP transfers the ratings or TrackStat passes
+            them on as they change. Then a minimum of 4 stars in SugarCube and in a MusicIP
+            filter means the same tracks. TrackStat's full export via Custom Scan, however, hands
+            the half star over unrounded, and MusicIP cuts it off: 4½ becomes 4 there. If you
+            export that way, leave the star limit to SugarCube or use whole stars only.
+        </p>
+
+        <p>
+            Why does a half star count up? Giving a track 3½ stars deliberately lifts it above
+            the 3-star tracks. Rounded down it would sit level with them, and the half star would
+            be lost. If, say, you rate calm tracks in half stars and lively ones in whole stars,
+            both moods get into the mix on equal terms: 3½ calm and 4 lively are both 4 stars.
+        </p>
+
+        <h3>Unrated tracks and duplicates</h3>
+        <p>
+            A rating below 10 counts as unrated and is treated as set in “Unrated Tracks Count
+            As”, 3 by default. Anything from 10 up is a rating — including the lowest step,
+            ½ star in Ratings Light or 1 of 10 in TrackStat. What you use it for is up to you.
+        </p>
+        <p>
+            If you use the lowest step to mark <strong>duplicates</strong>, keeping them apart from
+            unrated tracks until you clean up the collection, switch on “Rating 10 = duplicate” in
+            the plugin settings. SugarCube then never queues tracks rated exactly 10, regardless
+            of any star limits. It is off by default.
+        </p>
+
+        <!-- ===== Mood rhythm ===== -->
+        <h2>Mood rhythm</h2>
+
+        <p>
+            A good evening has dynamics. The rhythm plays <em>m</em> lively tracks, then
+            <em>n</em> calm ones, and so on — three to two, for example:
+        </p>
+
+        <div class="rhythm" aria-label="Example of a 3 to 2 rhythm">
+            <span class="pill a">A</span><span class="pill a">A</span><span class="pill a">A</span>
+            <span class="pill bridge" title="Bridge">B</span><span class="pill b">B</span>
+            <span class="pill a">A</span><span class="pill a">A</span><span class="pill a">A</span>
+            <span class="pill b">B</span><span class="pill b">B</span>
+            <span class="rhythm-more">…</span>
+        </div>
+        <div class="rhythm-legend">
+            <span><i class="dot a"></i>Thread A · lively</span>
+            <span><i class="dot b"></i>Thread B · calm</span>
+            <span><i class="dot bridge"></i>Bridge</span>
+        </div>
+
+        <h3>Threads</h3>
+        <p>
+            Each mood follows its own <strong>thread</strong>. A calm phase does not continue from
+            the lively track that just played but from the last calm one. That gives two
+            coherent lines taking turns, instead of starting over at every change.
+        </p>
+
+        <h3>Bridges</h3>
+        <p>
+            A hard cut from rock to ballad sounds random. So at each change SugarCube looks for a
+            <strong>bridge</strong>: a track that is still similar to the playing one but already
+            belongs to the new mood. If MusicIP offers one, that is a <em>natural</em> bridge;
+            SugarCube plays it and remembers it. It draws on this growing pool of
+            <em>collected</em> bridges whenever no natural one turns up.
+        </p>
+
+        <h3>Option 1: Slow/Fast tags</h3>
+        <p>
+            The mood is stored in the genre field, for example <code>Pop;Slow</code> or
+            <code>Rock;Fast</code>. MusicIP needs matching filters “Fast” and “Slow”, and for
+            subsets such as the 80s also “80s Fast” and “80s Slow”. Precise, but it requires a
+            tagged collection.
+        </p>
+
+        <h3>Option 2: Two-anchor mode</h3>
+        <p>
+            With no tags at all, two <strong>anchors</strong> do the job: two tracks you choose
+            yourself that set the character of the two threads — one calm and one lively, or
+            just as well jazz against soul. MusicIP's similarity keeps each thread close to its
+            anchor. Two mechanisms stop a thread from wandering off step by step:
+        </p>
+        <ul class="plain">
+            <li><strong>Return:</strong> every sixth track of a thread is mixed from near the
+                anchor again, starting from a random track among its 75 nearest neighbours. That
+                way the anchor's neighbourhood does not wear out, even over many evenings.</li>
+            <li><strong>Distance:</strong> tracks very similar to the other anchor are left out of
+                this thread.</li>
+        </ul>
+        <p>
+            In simulations, returning to the anchor kept the threads clean even in a collection
+            without a clear divide: with no protection 9 % of the tracks landed in the wrong
+            mood, with a return every four to eight tracks none did. A built-in
+            <strong>measurement</strong> shows how well it works with your own collection,
+            provided Slow/Fast tags exist for comparison. Setting an anchor is one click in the
+            player menu: “Playing Track as Anchor A”.
+        </p>
+
+        <!-- ===== Profiles and desktop app ===== -->
+        <h2>Profiles</h2>
+        <p>
+            A <strong>profile</strong> bundles all of a player's settings under one name: star
+            limits, weighting, rhythm, anchors, MusicIP filter and mix style. “Quiet evening”,
+            “Party”, “80s” — once saved, every profile is available to all players and can be
+            chosen on the settings page, from the player menu with the remote, or in the desktop
+            app.
+        </p>
+
+        <h2 id="steuerung">Desktop app SugarCube-Steuerung</h2>
+        <p>
+            The LMS settings page is thorough, but it is no mixing desk.
+            <strong>SugarCube-Steuerung</strong> (German for “control”) is one: a small window on
+            your desktop that talks to the LMS server. It
+        </p>
+        <ul class="plain">
+            <li>shows the playing track and the current rhythm phase,</li>
+            <li>changes a player's settings without opening the settings page,</li>
+            <li>saves, applies and deletes profiles,</li>
+            <li>sets anchors, from search results or the playing track,</li>
+            <li>finds a seed in the library, plays it and starts the mix from there,</li>
+            <li>shows and resets the two-anchor measurement.</li>
+        </ul>
+        <p>
+            It reads the rhythm subsets straight from the MusicIP filters and only offers those
+            that have both “… Fast” and “… Slow”. The app itself is in German.
+        </p>
+
+        <h3>Requirements</h3>
+        <ul class="plain">
+            <li>Python 3 from python.org. No extra packages needed.</li>
+            <li>SugarCube 6.12 or later on LMS, 6.13 or later for anchors.</li>
+            <li>The LMS web interface must be reachable, usually on port 9000. The app uses its
+                JSON-RPC interface.</li>
+            <li>Optionally MusicIP on the same machine as LMS, port 10002: the app reads the
+                rhythm subsets from it.</li>
+        </ul>
+
+        <h3>Setup on Windows</h3>
+        <ol class="plain">
+            <li>Download <code>SugarCube-Steuerung-1.1.zip</code> and unpack it to a permanent
+                location.</li>
+            <li>Run <code>Verknuepfung_erstellen.bat</code>. It puts “SugarCube-Steuerung” on the
+                desktop; the app starts without a console window.</li>
+            <li>In the app, enter the LMS server, for example <code>http://192.168.1.10:9000</code>,
+                connect and choose the player.</li>
+        </ol>
+        <p class="note">
+            On Linux and macOS, start the app with <code>python3 sugarcube_steuerung.pyw</code>.
+            It keeps its settings in <code>sugarcube_steuerung.json</code> in the same folder; if
+            LMS is password protected, add user and password there.
+        </p>
+
+        <hr>
+
+        <!-- ===== Status ===== -->
+        <h2>Current versions</h2>
+
+        <div class="versions">
+            <div class="ver">
+                <div class="ver-head">
+                    <span class="ver-name">SugarCube</span>
+                    <span class="badge">current</span>
+                </div>
+                <div class="ver-num">6.20</div>
+                <p>The plugin itself, based on SugarCube 6.01.</p>
+                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/6.20/SugarCube-6.20.zip">↓ SugarCube-6.20.zip</a>
+            </div>
+            <div class="ver">
+                <div class="ver-head">
+                    <span class="ver-name">RL2MIP</span>
+                    <span class="badge test">testing</span>
+                </div>
+                <div class="ver-num">1.1.2</div>
+                <p>Bridge from Ratings Light to MusicIP, so the MusicIP filters know the ratings.</p>
+                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/rl2mip-1.1.2/RL2MIP-1.1.2.zip">↓ RL2MIP-1.1.2.zip</a>
+            </div>
+            <div class="ver">
+                <div class="ver-head">
+                    <span class="ver-name">Steuerung</span>
+                    <span class="badge">Desktop</span>
+                </div>
+                <div class="ver-num">1.1</div>
+                <p>The desktop app: profiles, anchors and rhythm from your desk.</p>
+                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/steuerung-1.1/SugarCube-Steuerung-1.1.zip">↓ SugarCube-Steuerung-1.1.zip</a>
+            </div>
+            <div class="ver">
+                <div class="ver-head">
+                    <span class="ver-name">MusicIP</span>
+                    <span class="badge test">Freeware</span>
+                </div>
+                <div class="ver-num">1.9b6</div>
+                <p>MusicIP Mixer for Windows, original installer with licence and template.</p>
+                <a class="ver-dl" href="https://archive.org/details/music-ip-mixer-1.9b-6">↓ at archive.org</a>
+            </div>
+        </div>
+
+        <p class="note">
+            You only need the plugin ZIPs to look inside; installation goes through the
+            repository. The desktop app and MusicIP are downloaded and unpacked. MusicIP is hosted at
+            the Internet Archive, not in this project.
+        </p>
+
+        <!-- ===== Installation ===== -->
+        <h2>Installation</h2>
+
+        <h3>Requirements</h3>
+        <ul class="plain">
+            <li>Lyrion Music Server, tested with 8.5.2 and 9.1.1</li>
+            <li>MusicIP Mixer running as a background service, see <a class="inline" href="#musicip">Setting up MusicIP</a></li>
+            <li>a rating plugin: TrackStat or Ratings Light. Without either, all tracks count as unrated.</li>
+        </ul>
+
+        <h3>Add the repository</h3>
+        <ol class="plain">
+            <li>In LMS, under <em>Settings → Plugins</em>, add this address as an additional
+                repository at the bottom of the page:</li>
+        </ol>
+
+        <div class="repo">
+            <div class="repo-url" id="repoUrl">https://capricorn-lms.github.io/sugarcube/repository.xml</div>
+            <button class="repo-copy" id="repoCopy" type="button">Copy</button>
+        </div>
+
+        <ol class="plain" start="2">
+            <li>Save. SugarCube then appears in the list of plugins.</li>
+            <li>Select SugarCube, install it and restart LMS.</li>
+        </ol>
+        <p>
+            An existing SugarCube installation is updated and keeps its settings. If you
+            installed the interim version 6.50, uninstall it first, because LMS considers 6.50
+            newer than 6.20. If you added the earlier repository address, replace it with the new one.
+        </p>
+
+        <h3>Important: Smart Pick is on by default</h3>
+        <p>
+            Coming from 6.01, you will notice straight away. The settings are per player under
+            <em>Player settings → SugarCube</em>:
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td>Smart Pick</td><td class="val">on</td><td>off = picks as in the original</td></tr>
+                    <tr><td>Minimum Stars</td><td class="val">3</td><td>0 = off</td></tr>
+                    <tr><td>Maximum Stars</td><td class="val">5</td><td>5 = off</td></tr>
+                    <tr><td>Unrated Tracks Count As</td><td class="val">3</td><td>0 = exclude unrated tracks</td></tr>
+                    <tr><td>Rating 10 = duplicate (plugin setting)</td><td class="val">off</td><td>on = never queue tracks rated 10</td></tr>
+                    <tr><td>No Repeat Within x Days</td><td class="val">14</td><td>0 = off</td></tr>
+                    <tr><td>Rhythm Fast / Slow (m / n)</td><td class="val">0 / 0</td><td>both above 0 = rhythm on</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p>
+            If your collection is mostly unrated, set Minimum Stars to 0 to start with.
+        </p>
+
+        <h3>Ratings Light instead of TrackStat</h3>
+        <p>
+            In SugarCube's plugin settings, set <strong>Rating Source</strong> to “LMS only”. Then
+            only the ratings written by Ratings Light count, and old TrackStat data is ignored.
+            For the MusicIP filters to know the new ratings as well, there is RL2MIP.
+        </p>
+
+        <p class="note">
+            How to set up rhythm, tags and anchors in detail is described in
+            <code>LIESMICH.md</code> inside the ZIP (German).
+        </p>
+
+        <hr>
+
+        <!-- ===== Setting up MusicIP ===== -->
+        <h2 id="musicip">Setting up MusicIP</h2>
+
+        <p>
+            MusicIP Mixer supplies SugarCube with similar tracks. It is freeware but has not been
+            developed since 2008, and the old download sources are gone. The unmodified original
+            Windows installer, version 1.9 beta 6, together with MusicIP's licence and an
+            <code>mmm.ini</code> template, is available at the
+            <a class="inline" href="https://archive.org/details/music-ip-mixer-1.9b-6" rel="noopener">Internet Archive</a>. The free version creates mixes of up to 75 tracks — more than
+            SugarCube ever asks for. All of SugarCube's features work with it.
+        </p>
+
+        <h3>Windows: install and analyse</h3>
+        <ol class="plain">
+            <li>Download <code>MusicIP-Mixer-1.9b6.zip</code> from the Internet Archive, unpack it and install
+                <code>MusicMixer1.9b6.exe</code> with the default settings.</li>
+            <li>Start MusicIP Mixer, add your music folders and let it analyse the collection.
+                For large collections this takes many hours.</li>
+            <li>In the program, under <em>File → Preferences → Services</em>, switch off all
+                services and set the port to <code>10003</code>, so the program does not get in the
+                way of the background service.</li>
+        </ol>
+
+        <h3>Windows: background service</h3>
+        <p>
+            So that MusicIP works without its window open, it runs as a Windows service.
+        </p>
+        <ol class="plain">
+            <li>Open a command prompt <strong>as administrator</strong> (Start menu, “cmd”, right
+                click, “Run as administrator”).</li>
+            <li>Change to the program folder and install the service:<br>
+                <code>cd "C:\Program Files (x86)\MusicIP\MusicIP Mixer"</code><br>
+                <code>MusicMagicServer install</code></li>
+            <li>Copy the template <code>mmm.ini</code> from the ZIP into the same program folder and
+                put your own Windows user name into the <code>cache=</code> line. It must point to the
+                library the program created:<br>
+                <code>C:\Users\USERNAME\AppData\Roaming\MusicIP\MusicIP Mixer\default.m3lib</code></li>
+            <li>Open the services console with <code>services.msc</code> and start the service
+                “MusicIP Server”, startup type “Automatic”.</li>
+            <li>Open <code>http://localhost:10002/</code> in a browser. The number of tracks must
+                match the one shown in the program.</li>
+        </ol>
+        <p class="note">
+            If the numbers differ or the page stays empty, it sometimes helps to run MusicIP Mixer
+            itself as administrator.
+        </p>
+
+        <h3>Linux (Intel/AMD)</h3>
+        <p>
+            For Linux, MusicIP only exists as version 1.8, a 32-bit program for Intel and AMD
+            processors. The Salix Linux distribution provides the original package
+            <code>MusicMixer_x86_1.8.tgz</code> in its
+            <a class="inline" href="https://slackware.uk/salix/i486/extra-15.0/source/audio/MusicMixer/" rel="noopener">package repository</a>.
+            The Linux service needs no GUI: adding and analysing music works through its web
+            interface.
+        </p>
+        <ol class="plain">
+            <li>On 64-bit systems, add the 32-bit C library; on Debian and Ubuntu:<br>
+                <code>sudo dpkg --add-architecture i386 &amp;&amp; sudo apt update &amp;&amp; sudo apt install libc6:i386</code></li>
+            <li>Unpack: <code>sudo tar xf MusicMixer_x86_1.8.tgz -C /opt</code>. The program then
+                lives in <code>/opt/MusicIP/MusicMagicMixer</code>.</li>
+            <li>Copy the supplied <code>mmm.ini</code> to <code>~/.MusicMagic/</code> of the user
+                MusicIP will run as (not root) and set <code>port=10002</code>, <code>api=1</code> and
+                <code>tivo=0</code>. <code>cache=</code> points to the library file, for example
+                <code>/home/musicip/.MusicMagic/default.m3lib</code>.</li>
+            <li>Start the service: <code>/opt/MusicIP/MusicMagicMixer/MusicMagicServer start</code>.
+                To run it permanently, use a systemd unit (see below).</li>
+            <li>Open <code>http://hostname:10002/</code>, enter your music folder under “Add Music”
+                and start the analysis (“Validate”). It runs in the background and can take many
+                hours.</li>
+        </ol>
+        <p class="note">
+            Example <code>/etc/systemd/system/musicip.service</code>:
+        </p>
+<pre class="block">[Unit]
+Description=MusicIP Server
+After=network-online.target
+
+[Service]
+Type=simple
+User=musicip
+ExecStart=/opt/MusicIP/MusicMagicMixer/MusicMagicServer start
+ExecStop=/opt/MusicIP/MusicMagicMixer/MusicMagicServer stop
+
+[Install]
+WantedBy=multi-user.target</pre>
+        <p class="note">
+            Then <code>sudo systemctl enable --now musicip</code>. If you use Docker,
+            <a class="inline" href="https://github.com/ptoulouse/docker-musicip" rel="noopener">ptoulouse/docker-musicip</a>
+            is a maintained container for Intel/AMD. We have not tested the Linux instructions
+            ourselves.
+        </p>
+
+        <h3>Raspberry Pi and other ARM machines</h3>
+        <p>
+            MusicIP is a program for Intel processors and only runs on ARM through an emulator.
+            Two approaches have proven themselves:
+        </p>
+        <ul class="plain">
+            <li><strong>MusicIP on a PC on your network:</strong> a Windows or Linux machine
+                analyses and mixes, and LMS on the Pi asks it for tracks. Important: both must see
+                the music under the same path. Where that is not possible, a small
+                <a class="inline" href="https://github.com/CDrummond/musicip/tree/master/proxy" rel="noopener">proxy by Craig Drummond</a>
+                translates the paths.</li>
+            <li><strong>Docker with an emulator:</strong> the community image
+                <a class="inline" href="https://hub.docker.com/r/mwalters68/musicip-arm" rel="noopener">mwalters68/musicip-arm</a>
+                runs MusicIP on ARM with the box86 emulator, started with
+                <code>--platform=armhf</code>. It is several years old, is reported to work on a
+                Raspberry Pi 4 and has not been tested by us. Here too, the music paths of LMS and
+                MusicIP must match.</li>
+        </ul>
+
+        <hr>
+
+        <!-- ===== Changelog ===== -->
+        <h2>What has changed</h2>
+
+        <div class="log">
+
+            <div class="log-entry">
+                <div class="log-ver">6.20<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>SugarCube has moved to GitHub. New repository address: <code>https://capricorn-lms.github.io/sugarcube/repository.xml</code></li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">6.19<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>The version number is shown at the bottom of the settings pages and in the server log at startup.</li>
+                    <li>Links to the defunct spicefly.com website now point here.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">6.18<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>Stars are calculated as in TrackStat: rounded to the nearest whole star, with a half star counting up. With odd rating values (e.g. 65 or 72), SugarCube used to show one star more than TrackStat at times. Ratings from 11 to 19 now count as 1 star instead of unrated.</li>
+                    <li>The duplicate rule (rating 10 is never queued) is now a plugin setting and off by default. If you use it, switch it on once after updating.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">6.17<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>New plugin setting <em>Rating Source</em>: “Automatic” (as before) or “LMS only” for Ratings Light.</li>
+                    <li>After a restart, SugarCube's log level reliably defaults to “Warning” unless something else has been saved.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">6.16<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>Settings page fixed: rhythm basis, seed guard and some anchor switches were not saved.</li>
+                    <li>Every rhythm decision in the log names the player and, if the rhythm is off, the reason.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">6.15<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>Tracks with several rating entries were counted more than once. Each track now counts once, with its highest value.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">6.14<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>Anchor mode: a thread returns to near the anchor instead of exactly to it, which keeps the picks fresh over several evenings.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">6.13<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>Two-anchor mode: mood rhythm without Slow/Fast tags.</li>
+                    <li>Protection against a thread drifting into the other character.</li>
+                    <li>Measurement of how well the picked tracks match their anchor.</li>
+                    <li>Set anchors from the player menu, the desktop app or the command <code>sugarcube anchor</code>.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">6.12<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>Mood rhythm with Slow/Fast tags, bridge tracks at the change and subsets such as “80s”.</li>
+                    <li>Profiles for all settings, also selectable on the player.</li>
+                    <li>Maximum stars in addition to minimum stars.</li>
+                    <li>Rating 10 (duplicate) is never queued (can be switched off from 6.18).</li>
+                    <li>New commands for the desktop app “SugarCube-Steuerung”.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">6.11<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>Tracks already in the playlist are not picked again.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">6.10<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>Smart Pick: choice by similarity and rating.</li>
+                    <li>Minimum stars as a hard limit, also for the fallback.</li>
+                    <li>No repeats within 14 days.</li>
+                    <li>The fallback keeps to the genre and mood of the playing track.</li>
+                    <li>If the playing track is poorly rated, SugarCube mixes from the last good track.</li>
+                    <li>Bugs from 6.01 fixed, above all: MusicIP's similarity order was lost, and several players cleared each other's block lists.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">Steuerung 1.1<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>First version available for download. Search results show stars as in SugarCube 6.18.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
+                <div class="log-ver">RL2MIP 1.1.2<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>1.1.2: After saving the settings, the MusicIP host field could contain the address of the LMS web interface, so MusicIP was unreachable. Fixed; a wrong value is repaired at startup.</li>
+                    <li>1.1.1: moved to GitHub, no functional change.</li>
+                    <li>1.1: Every rating goes straight to all configured MusicIP instances.</li>
+                    <li>New setting for which instance stores the ratings permanently: only the first (default), all or none.</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <p class="note">
+            The full change log is in <code>CHANGELOG.md</code> inside the ZIP (German).
+        </p>
+
+        <hr>
+
+        <!-- ===== Licence and sources ===== -->
+        <h2>Licence and sources</h2>
+
+        <p>
+            <strong>This is not the original.</strong> SugarCube was written by Charles Parker,
+            copyright 2008–2021, and published under the GNU General Public License v3.0. This
+            version is based on SugarCube 6.01. The original's website, spicefly.com, no longer
+            exists.
+        </p>
+        <p>
+            The changes from 6.10 on are also under the GPL v3.0, copyright 2026 Capricorn. The
+            complete source code is in the ZIP and on GitHub, and the licence text is in its
+            <code>README.md</code>. It comes without any warranty.
+        </p>
+        <p>
+            Please send questions and bug reports about this version via
+            <a class="inline" href="https://github.com/Capricorn-lms/sugarcube/issues" rel="noopener">GitHub</a> or to Capricorn on the LMS
+            forum, not to Charles Parker. Lyrion Music Server, MusicIP Mixer, TrackStat and Ratings Light are
+            independent projects of their respective authors. MusicIP Mixer is copyright MusicIP
+            Corporation and not part of this project.
+        </p>
+
+    </article>
+
+    <footer>
+        SugarCube &nbsp;·&nbsp; Capricorn &nbsp;·&nbsp; GNU GPL v3 &nbsp;·&nbsp;
+        <a href="https://github.com/Capricorn-lms/sugarcube">github.com/Capricorn-lms/sugarcube</a>
+    </footer>
+
+</div>
+
+<script>
+    // Copy repository address to clipboard
+    (function () {
+        const btn = document.getElementById('repoCopy');
+        const url = document.getElementById('repoUrl').textContent.trim();
+        btn.addEventListener('click', function () {
+            const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1800); };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(done).catch(() => {});
+            } else {
+                const r = document.createRange();
+                r.selectNodeContents(document.getElementById('repoUrl'));
+                const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+                try { document.execCommand('copy'); done(); } catch (e) {}
+                s.removeAllRanges();
+            }
+        });
+    })();
+</script>
+</body>
+</html>

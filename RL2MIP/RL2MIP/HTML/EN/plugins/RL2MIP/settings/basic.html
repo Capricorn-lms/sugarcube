@@ -1,0 +1,65 @@
+[% PROCESS settings/header.html %]
+
+	[% WRAPPER setting title="PLUGIN_RL2MIP" desc="" %]
+		<div class="prefDesc">[% "PLUGIN_RL2MIP_INTRO" | string %]</div>
+	[% END %]
+
+	[% WRAPPER settingSection %]
+		[% WRAPPER settingGroup title="PLUGIN_RL2MIP_HOST" desc="PLUGIN_RL2MIP_HOST_DESC" %]
+			<input type="text" class="stdedit" name="mip_host" id="mip_host" value="[% prefs.host | html %]" size="20" />
+		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_RL2MIP_PORTS" desc="PLUGIN_RL2MIP_PORTS_DESC" %]
+			<input type="text" class="stdedit" name="ports" id="ports" value="[% prefs.ports | html %]" size="20" />
+		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_RL2MIP_RATINGS" desc="PLUGIN_RL2MIP_RATINGS_DESC" %]
+			<select class="stdedit" name="export_ratings" id="export_ratings">
+				<option [% IF prefs.export_ratings == 1 %]selected [% END %]value="1">[% 'PLUGIN_RL2MIP_ON' | string %]</option>
+				<option [% IF prefs.export_ratings == 0 %]selected [% END %]value="0">[% 'PLUGIN_RL2MIP_OFF' | string %]</option>
+			</select>
+		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_RL2MIP_PLAYS" desc="PLUGIN_RL2MIP_PLAYS_DESC" %]
+			<select class="stdedit" name="export_plays" id="export_plays">
+				<option [% IF prefs.export_plays == 1 %]selected [% END %]value="1">[% 'PLUGIN_RL2MIP_ON' | string %]</option>
+				<option [% IF prefs.export_plays == 0 %]selected [% END %]value="0">[% 'PLUGIN_RL2MIP_OFF' | string %]</option>
+			</select>
+		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_RL2MIP_FLUSH" desc="PLUGIN_RL2MIP_FLUSH_DESC" %]
+			<select class="stdedit" name="flush" id="flush">
+				<option [% IF prefs.flush == 1 || prefs.flush == '' %]selected [% END %]value="1">[% 'PLUGIN_RL2MIP_FLUSH_FIRST' | string %]</option>
+				<option [% IF prefs.flush == 2 %]selected [% END %]value="2">[% 'PLUGIN_RL2MIP_FLUSH_ALL' | string %]</option>
+				<option [% IF prefs.flush == 0 && prefs.flush != '' %]selected [% END %]value="0">[% 'PLUGIN_RL2MIP_FLUSH_NEVER' | string %]</option>
+			</select>
+		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_RL2MIP_CATCHUP" desc="PLUGIN_RL2MIP_CATCHUP_DESC" %]
+			<input type="text" class="stdedit" name="catchup_minutes" id="catchup_minutes" value="[% prefs.catchup_minutes | html %]" size="4" />
+		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_RL2MIP_TIMEOUT" desc="PLUGIN_RL2MIP_TIMEOUT_DESC" %]
+			<input type="text" class="stdedit" name="timeout" id="timeout" value="[% prefs.timeout | html %]" size="4" />
+		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_RL2MIP_PATHS" desc="PLUGIN_RL2MIP_PATHS_DESC" %]
+			<input type="text" class="stdedit" name="path_lms" id="path_lms" value="[% prefs.path_lms | html %]" size="30" />
+			&nbsp;&rarr;&nbsp;
+			<input type="text" class="stdedit" name="path_mip" id="path_mip" value="[% prefs.path_mip | html %]" size="30" />
+		[% END %]
+	[% END %]
+
+	[% WRAPPER settingSection %]
+		[% WRAPPER settingGroup title="PLUGIN_RL2MIP_STATUS" desc="" %]
+			<table cellpadding="3">
+				<tr><th>Port</th><th>[% 'PLUGIN_RL2MIP_STATE' | string %]</th><th>[% 'PLUGIN_RL2MIP_WAITING' | string %]</th><th>[% 'PLUGIN_RL2MIP_SENT' | string %]</th><th>[% 'PLUGIN_RL2MIP_FAILED' | string %]</th><th>[% 'PLUGIN_RL2MIP_LASTOK' | string %]</th><th>Flush</th></tr>
+				[% FOREACH p IN rlstatus.ports %]
+				<tr><td>[% p.port %]</td><td>[% p.state %]</td><td>[% p.waiting %]</td><td>[% p.sent %]</td><td>[% p.failed %]</td><td>[% p.lastOk %]</td><td>[% IF p.flush %][% p.flushes %][% ELSE %]&ndash;[% END %]</td></tr>
+				[% IF p.lastError %]<tr><td></td><td colspan="6"><small>[% p.lastError | html %]</small></td></tr>[% END %]
+				[% END %]
+			</table>
+			[% IF rlstatus.fullTotal %]<div>[% 'PLUGIN_RL2MIP_FULLLEFT' | string %]: [% rlstatus.fullLeft %] / [% rlstatus.fullTotal %]</div>[% END %]
+		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_RL2MIP_FULLSYNC" desc="PLUGIN_RL2MIP_FULLSYNC_DESC" %]
+			<input type="submit" class="stdclick" name="fullsync" value="[% 'PLUGIN_RL2MIP_FULLSYNC_BUTTON' | string %]" />
+			[% IF fullsyncstarted %]<span> [% 'PLUGIN_RL2MIP_FULLSYNC_STARTED' | string %] ([% fullsyncstarted %])</span>[% END %]
+		[% END %]
+	[% END %]
+
+	<br><small>RL2MIP &middot; Capricorn &middot; GNU GPL v3</small>
+
+[% PROCESS settings/footer.html %]
