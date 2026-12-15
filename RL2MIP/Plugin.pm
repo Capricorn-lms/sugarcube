@@ -91,6 +91,16 @@ sub initPlugin {
         }
     );
 
+    # 1.1.2: the settings field used to be called "host", which LMS also
+    # uses for the address of its own web page (e.g. "localhost:9000").
+    # Saving the page could store that. Repair it once.
+    my $h = $prefs->get('host');
+    if ( !defined $h || $h eq '' || $h =~ /:/ ) {
+        $log->warn("host '" . ( defined $h ? $h : '' ) . "' is not a MusicIP host name, reset to 127.0.0.1")
+          if defined $h && $h ne '';
+        $prefs->set( 'host', '127.0.0.1' );
+    }
+
     if (main::WEBUI) {
         require Plugins::RL2MIP::Settings;
         Plugins::RL2MIP::Settings->new;
@@ -192,7 +202,9 @@ sub enqueue {
 
 sub apiURL {
     my ( $port, $job ) = @_;
-    my $base = 'http://' . ( $prefs->get('host') || '127.0.0.1' ) . ":$port/api/";
+    my $h    = $prefs->get('host');
+    $h = '127.0.0.1' if !defined $h || $h eq '' || $h =~ /:/;
+    my $base = 'http://' . $h . ":$port/api/";
     return $base . 'flush' if $job->{type} eq 'flush';
     return $base . "setRating?song=$job->{song}&rating=$job->{value}"
       if $job->{type} eq 'rating';

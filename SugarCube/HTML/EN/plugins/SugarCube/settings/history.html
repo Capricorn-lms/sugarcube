@@ -24,15 +24,37 @@
 	</SCRIPT>
 [% END %]
 		<script type="text/javascript">
-			for (var i=0; i < parent.frames.length; i++) {
-				if (parent.frames[i].name == "status") {
-					parent.frames[i].location.replace(parent.frames[i].location.pathname + "?player=[% player | uri %]&amp;refresh=1");
+			// Default skin: refresh the status frame. Other skins (e.g. Material)
+			// have no such frame; never let this break the page.
+			try {
+				for (var i=0; i < parent.frames.length; i++) {
+					if (parent.frames[i].name == "status") {
+						parent.frames[i].location.replace(parent.frames[i].location.pathname + "?player=[% player | uri %]&amp;refresh=1");
+					}
 				}
+			} catch (e) {}
+		</script>
+		<script type="text/javascript">
+			// Skin-independent playlist command (8.0): JSON-RPC instead of SqueezeJS,
+			// which only exists in the Default skin.
+			function scCmd(player) {
+				var args = Array.prototype.slice.call(arguments, 1);
+				try {
+					var r = new XMLHttpRequest();
+					r.open('POST', '/jsonrpc.js', true);
+					r.setRequestHeader('Content-Type', 'application/json');
+					r.onload = function () {
+						try { if (window.SqueezeJS && SqueezeJS.Controller) SqueezeJS.Controller.getStatus(); } catch (e) {}
+						try { if (parent && parent.SqueezeJS && parent.SqueezeJS.Controller) parent.SqueezeJS.Controller.getStatus(); } catch (e) {}
+					};
+					r.send(JSON.stringify({ id: 1, method: 'slim.request', params: [player, ['playlistcontrol'].concat(args)] }));
+				} catch (e) {}
+				return false;
 			}
-		</script>	
+		</script>
 	<table class='topside'>
 	<thead>
-	<tr><Th><strong>Spicefly SugarCube Statistics</strong></Th></tr>
+	<tr><Th><strong>SugarCube Statistics</strong></Th></tr>
 	</thead>
 	<tbody>
 	<tr><td>Queued [% sugarcube_trackcount %] tracks, including [% sugarcube_randomcount %] random tracks.  [% sugarcube_randomcountpercentage %] of the total.</td></tr>

@@ -12,14 +12,18 @@
 [% END %]		
 
 		<script type="text/javascript">
-			for (var i=0; i < parent.frames.length; i++) {
-				if (parent.frames[i].name == "status") {
-					parent.frames[i].location.replace(parent.frames[i].location.pathname + "?player=[% player | uri %]&amp;refresh=1");
+			// Default skin: refresh the status frame. Other skins (e.g. Material)
+			// have no such frame; never let this break the page.
+			try {
+				for (var i=0; i < parent.frames.length; i++) {
+					if (parent.frames[i].name == "status") {
+						parent.frames[i].location.replace(parent.frames[i].location.pathname + "?player=[% player | uri %]&amp;refresh=1");
+					}
 				}
-			}
-		</script>	
+			} catch (e) {}
+		</script>
 
-	[% WRAPPER settingGroup title="Spicefly SugarCube - Auto Mix" %][% END %]
+	[% WRAPPER settingGroup title="SugarCube - Auto Mix" %][% END %]
 	<TABLE border=0 cellpadding=2 cellspacing=3>
 		<tr><td><a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">SugarCube: capricorn-lms.github.io/sugarcube</a></td></tr>
 		</TABLE>	

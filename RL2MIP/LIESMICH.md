@@ -1,4 +1,4 @@
-# RL2MIP 1.1.1 – Ratings Light nach MusicIP
+# RL2MIP 1.1.2 – Ratings Light nach MusicIP
 
 Überträgt Ratings aus **Ratings Light** sowie Wiedergabezahl und letzte Wiedergabe aus
 LMS an **MusicIP Mixer**. Damit kennen die MusicIP-Filter immer die aktuellen Ratings,
@@ -67,6 +67,7 @@ Pfad nicht.
 
 ## Versionen
 
+- **1.1.2** (Dezember 2026): Fehler behoben: Das Feld „MusicIP-Rechner“ hieß intern wie ein LMS-Parameter, beim Speichern der Einstellungen landete dort die Adresse der LMS-Weboberfläche (z. B. `localhost:9000`), und MusicIP war nicht mehr erreichbar. Ein so verfälschter Wert wird beim Start auf `127.0.0.1` zurückgesetzt.
 - **1.1.1** (Dezember 2026): Projekt auf GitHub (Capricorn-lms/sugarcube), keine Funktionsänderung.
 - **1.1** (Dezember 2026): Flush wählbar (nur erster Port, alle Ports, nie), Standard nur
   erster Port; vorher gingen Flushes an alle Ports. Statustabelle zeigt die Flushes.

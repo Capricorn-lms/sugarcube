@@ -16,6 +16,12 @@
 				<option [% IF prefs.sugarcube_mode %]selected [% END %]value="1">[% 'FreeStyle Mode' | getstring %]</option>			
 			</select>
 		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_VINTAGE" desc="PLUGIN_SC_WEB_VINTAGEDESC" %]
+			<input type="checkbox" [% IF prefs.sugarcube_vintage %]checked [% END %] class="stdedit" name="sugarcube_vintage" id="sugarcube_vintage" value="1"/>
+			<label for="sugarcube_vintage" class="stdlabel">[% "PLUGIN_SC_WEB_VINTAGEDESC" | string %]</label>
+			<br><label class="stdlabel">[% "PLUGIN_SC_WEB_VINTAGENOTE" | string %]</label>
+			[% IF prefs.sugarcube_vintage && prefs.sugarcube_smartpick %]<br><label class="stdlabel" style="color:#c0392b;font-weight:bold">[% "PLUGIN_SC_WEB_VINTAGEWARN" | string %]</label>[% END %]
+		[% END %]
 		<HR><BR>
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_FREE_STYLE" desc="" %]		[% END %]		
 		<BR><BR>
@@ -243,6 +249,7 @@
 				<option [% IF prefs.sugarcube_wobble == 2 %]selected [% END %]value="2">[% 'Medium Wobble (First 5)' | getstring %]</option>
 				<option [% IF prefs.sugarcube_wobble == 3 %]selected [% END %]value="3">[% 'Loose Wobble (Any)'| getstring %]</option>
 			</select>
+			[% IF prefs.sugarcube_smartpick %]<br><label class="stdlabel"><i>[% "PLUGIN_SC_WEB_IGNORED_SMART" | string %]</i></label>[% END %]
 		[% END %]	
 		
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_BLOCKARTIST" desc="PLUGIN_SC_WEB_BLOCKARTISTDESC" %]
@@ -311,7 +318,7 @@
 			<label for="enabled" class="stdlabel">[% "PLUGIN_SC_WEB_CLEARTRACKS" | string %]</label>
 		[% END %]
 		<HR><BR>
-		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_TS" desc="" %][% "PLUGIN_SC_WEB_TSDESC" | string %][% END %]
+		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_TS" desc="" %][% "PLUGIN_SC_WEB_TSDESC" | string %][% IF prefs.sugarcube_smartpick %]<br><i>[% "PLUGIN_SC_WEB_IGNORED_SMART_TS" | string %]</i>[% END %][% END %]
 		<BR><BR>
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_TS_RECENTLYPLAYED" desc="" %]
 				<select class="stdedit" name="sugarcube_ts_recentplayed" id="sugarcube_ts_recentplayed">
@@ -392,15 +399,6 @@
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SLEEPDURATION" desc="PLUGIN_SC_WEB_SLEEPDURATIONDESC" %]
 			<input type="text" class="stdedit sliderInput_1_240_1" name="sugarcube_sleepduration" id="sugarcube_sleepduration" value="[% prefs.sugarcube_sleepduration %]" size="1">
 		[% END %]
-	<HR><BR>
-		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_VINTAGE" desc="PLUGIN_SC_WEB_VINTAGEDESC" %]
-			<input type="checkbox" [% IF prefs.sugarcube_vintage %]checked [% END %] class="stdedit" name="sugarcube_vintage" id="sugarcube_vintage" value="1"/>
-			<label for="enabled" class="stdlabel">[% "PLUGIN_SC_WEB_VINTAGEDESC" | string %]</label>
-		[% END %]
-	[% WRAPPER settingGroup %]
-			<label class="stdlabel">Mirrors the original MusicIP Mixer Plugin and will disable SugarCube Enhancements</label>
-			<br><br><label class="stdlabel">Tracks within the Queue stack may repeat from the same Album and Artist</label>		
-	[% END %]
 
 		<HR><BR>
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_MISC" desc="" %]		[% END %]		

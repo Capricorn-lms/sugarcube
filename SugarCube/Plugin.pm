@@ -37,6 +37,8 @@
 #   2026-12  v6.19  version in the settings footer and in the log at start;
 #                   links to the former spicefly.com removed
 #   2026-12  v6.20  project moved to GitHub (Capricorn-lms/sugarcube)
+#   2026-12  v8.0   fixes from AF's fork (skin-independent links, warnings),
+#                   Vintage Mode moved up with warning, Spicefly name dropped
 # Details: CHANGELOG.md. Distributed at https://github.com/Capricorn-lms/sugarcube
 # This modified version is released under the GNU General Public License
 # v3.0 (full text in README.md), WITHOUT ANY WARRANTY.
@@ -65,7 +67,7 @@ use Slim::Utils::OSDetect;
 use Plugins::SugarCube::Settings;
 use Plugins::SugarCube::PlayerSettings;
 use Plugins::SugarCube::Breakout;
-use Plugins::SugarCube::Traffic;
+# Traffic module is loaded only when enabled (8.0, as in AF's fork)
 use Plugins::SugarCube::ProtocolHandler;
 use Scalar::Util qw(blessed);
 use Slim::Utils::Timers;
@@ -2081,7 +2083,7 @@ sub FreeStyle {
 
         my $changeindex = 0;
         foreach (@unique) {
-            my $addme = $dbh->quote( @unique[$changeindex] );
+            my $addme = $dbh->quote( $unique[$changeindex] );
             $query = ( $query . $addme . " OR tracks.url = " );
             $changeindex++;
         }
@@ -2112,7 +2114,7 @@ sub FreeStyle {
 
         my $changeindex = 0;
         foreach (@unique) {
-            my $addme = $dbh->quote( @unique[$changeindex] );
+            my $addme = $dbh->quote( $unique[$changeindex] );
             $query = ( $query . $addme . " OR tracks.url = " );
             $changeindex++;
         }
@@ -3558,6 +3560,7 @@ sub SugarPlayerCheck {
         ## GOOGLE TRAFFIC START
         my $traf_enable = $prefs->get('traf_enable');    # If Traffic Enabled
         if ( $traf_enable == 1 ) {
+            require Plugins::SugarCube::Traffic;
             Plugins::SugarCube::Traffic::start($client);
         }
         ## TRAFFIC END
@@ -5049,11 +5052,11 @@ sub handleWebListHistory {
             $x = $x + 6;
 
             my $build =
-"<a class='myButton' title='Play Album' onclick=\"SqueezeJS.Controller.urlRequest('/anyurl?p0=playlistcontrol&amp;p1=cmd:load&amp;p2=album_id:"
+"<a href=\"#\" class='myButton' title='Play Album' onclick=\"return scCmd('"
+              . $client->id
+              . "','cmd:load','album_id:"
               . @history[ $x - 1 ]
-              . "&amp;player="
-              . $client
-              . "', 1, SqueezeJS.string('Loading Album'));\">Play Album</a>";
+              . "');\">Play Album</a>";
             my $icon = @history[ $x - 2 ];
             if ( length($icon) == 0 ) {
                 $line =

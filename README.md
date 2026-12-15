@@ -26,6 +26,10 @@ https://capricorn-lms.github.io/sugarcube/repository.xml
 Smart Pick is on by default with a 3-star minimum. If your library is mostly unrated, set
 minimum stars to 0 first.
 
+Remove any other SugarCube first – the old 5.x/6.x from spicefly.com, AF's version 7.x, or a
+copy placed in the plugin folder by hand. Version 8.0 continues the 6.1x line; 7.x was AF's
+fork (now archived), from which 8.0 takes over a few fixes.
+
 ## Contents
 
 | Folder | What |

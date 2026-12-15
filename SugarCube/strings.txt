@@ -1,7 +1,7 @@
 PLUGIN_SUGARCUBE
-	EN	Spicefly SugarCube
+	EN	SugarCube
 PLUGIN_SUGARCUBE_DESC
-	EN	Spicefly SugarCube Travel through your music Library using MusicIP
+	EN	SugarCube Travel through your music Library using MusicIP
 PLUGIN_SUGARCUBE_DESCINSTALL
 	EN	Travel through your music Library using MusicIPs recommendations or SugarCube FreeStyle Mode. Features Include Filter, Genre, Artist and Recipe Mixing, Trackstat Integration, Artist and Genre Blocking, Coming Up Next, Web Interface, Sleep Mode, Volume Fade, Google Traffic, DTSM Provider and lots more.  Modified version by Capricorn, see <a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">capricorn-lms.github.io/sugarcube</a> for the change log
 PLUGIN_SUGARCUBE_MENU
@@ -31,9 +31,9 @@ PLUGIN_SUGARCUBE_ON
 PLUGIN_SUGARCUBE_OFF
 	EN	SugarCube Disabled
 PLUGIN_SUGARCUBE_TOGGLE
-	EN	Toggle Spicefly SugarCube
+	EN	Toggle SugarCube
 PLUGIN_SUGARCUBE_ENABLE
-	EN	Enable Spicefly SugarCube
+	EN	Enable SugarCube
 PLUGIN_SUGARCUBE_MIX_SONG_ALBUM
 	EN	Mix by Song or Album
 PLUGIN_SUGARCUBE_SEEDDESC
@@ -203,9 +203,9 @@ PLUGIN_JIVE_NEXT
 PLUGIN_SUGARCUBE_TRACK
 	EN	Use SugarCube
 PLUGIN_SUGARCUBE_STATS
-	EN	Spicefly SugarCube Statistics
+	EN	SugarCube Statistics
 PLUGIN_SUGARCUBE_LIVEVIEW
-	EN	Spicefly SugarCube Live View
+	EN	SugarCube Live View
 PLUGIN_FILTERS
 	EN	Select MusicIP Filter
 PLUGIN_GENRES
@@ -309,7 +309,7 @@ PLUGIN_SC_WEB_CLUTTERDESC
 PLUGIN_SC_WEB_TS
 	EN	TrackStat Integration Settings
 PLUGIN_SC_WEB_TSDESC
-	EN	(Enable TrackStat Integration from the Plugins/Settings/Spicefly SugarCube Page)
+	EN	(Enable TrackStat Integration from the Plugins/Settings/SugarCube Page)
 PLUGIN_SC_WEB_TSRATING
 	EN	Use TrackStat Metrics
 PLUGIN_SC_WEB_TSRATINGDESC
@@ -368,18 +368,6 @@ PLUGIN_SC_WEB_TECHNICAL
 	EN	Show Technical Track Info
 PLUGIN_SC_WEB_TECHNICALDESC
 	EN	Replace "Coming Up Next" information with Cover Art and ReplayGain Details of the track.  "Coming Up Next" should be enabled
-PLUGIN_SC_WEB_NOISE
-	EN	Spicefly Noise
-PLUGIN_SC_WEB_SN_LINK
-	EN	Link to Spicefly website
-PLUGIN_SC_WEB_NOISEMODE
-	EN	Enable Spicefly Noise Mode
-PLUGIN_SC_WEB_NOISEMODEDESC
-	EN	Automatically turn on repeat, turnoff crossfade and dont queue a track up when track name contains Spicefly
-PLUGIN_SC_WEB_NOISEFADE
-	EN	Crossfade
-PLUGIN_SC_WEB_NOISEFADEDESC
-	EN	Return Crossfade to this setting when exiting Spicefly Noise Mode
 PLUGIN_SC_WEB_SUGARCUBESTATUS
 	EN	SugarCube Status
 PLUGIN_SC_WEB_SUGARCUBESTATUSDESC
@@ -409,11 +397,11 @@ PLUGIN_SC_WEB_MIXTYPE
 PLUGIN_SC_WEB_MIXTYPEDESC
 	EN	Specify whether to mix using a Filter, Artist or Genre.  Additionally add a Recipe as well.  None means mix without any restrictions
 PLUGIN_SC_WEB_SUGARCUBE
-	EN	Spicefly SugarCube
+	EN	SugarCube
 PLUGIN_SC_WEB_SUGARCUBETEXT
-	EN	Spicefly SugarCube making MusicIP and Squeezebox work Sweeter
+	EN	SugarCube making MusicIP and Squeezebox work Sweeter
 PLUGIN_SC_WEB_LIVEVIEW_WIDTH
-	EN	Spicefly SugarCube Live View Width
+	EN	SugarCube Live View Width
 PLUGIN_SC_WEB_LIVEVIEW_WIDTHDESC
 	EN	Live View data table width as a percentage of the screen.  For large screens 90% works well reducing space on the edges, for smaller screens set to 100%
 PLUGIN_SC_WEB_WOBBLE
@@ -447,7 +435,7 @@ PLUGIN_SC_WEB_VINTAGE
 PLUGIN_SC_WEB_VINTAGEDESC
 	EN	Queue Up All Tracks like the original MusicIP Mix Plugin
 PLUGIN_SC_WEB_HISTORY_TEXT
-	EN	Spicefly SugarCube Queued Tracks
+	EN	SugarCube Queued Tracks
 PLUGIN_SC_WEB_MIPSIZE
 	EN	MusicIP Request No. of Tracks
 PLUGIN_SC_WEB_MIPSIZEDESC
@@ -730,3 +718,19 @@ PLUGIN_SC_WEB_DUPE10
 PLUGIN_SC_WEB_DUPE10DESC
 	EN	Tracks rated exactly 10 (half a star in Ratings Light, 1 of 10 in TrackStat) are treated as duplicates and never queued, whatever the star limits. Off: rating 10 is an ordinary 1-star rating
 	DE	Titel mit genau Rating 10 (½ Stern in Ratings Light, 1 von 10 in TrackStat) gelten als Duplikate und werden nie eingereiht, unabhängig von den Sternen-Grenzen. Aus: Rating 10 ist eine gewöhnliche 1-Stern-Bewertung
+
+PLUGIN_SC_WEB_VINTAGENOTE
+	EN	Queues the whole MusicIP mix at once, like the original MusicIP plugin. Smart Pick, star limits, rhythm and anchors are bypassed, and tracks may repeat from the same album and artist.
+	DE	Hängt den ganzen MusicIP-Mix auf einmal an, wie das ursprüngliche MusicIP-Plugin. Smart Pick, Sterngrenzen, Rhythmus und Anker werden umgangen, Titel desselben Albums und Interpreten können sich wiederholen.
+
+PLUGIN_SC_WEB_VINTAGEWARN
+	EN	Vintage Mode is on, so Smart Pick has no effect for this player.
+	DE	Vintage Mode ist an, Smart Pick wirkt für diesen Player daher nicht.
+
+PLUGIN_SC_WEB_IGNORED_SMART
+	EN	No effect while Smart Pick is enabled.
+	DE	Ohne Wirkung, solange Smart Pick eingeschaltet ist.
+
+PLUGIN_SC_WEB_IGNORED_SMART_TS
+	EN	The sorting and blocking options below have no effect while Smart Pick is enabled; Smart Pick uses its own star limits and no-repeat days.
+	DE	Sortierung und Sperren in diesem Block wirken nicht, solange Smart Pick eingeschaltet ist; Smart Pick nutzt seine eigenen Sterngrenzen und Wiederholungssperre.

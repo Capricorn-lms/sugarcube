@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SugarCube für Lyrion Music Server – Capricorn</title>
-    <meta name="description" content="SugarCube 6.20: geänderte Fassung des LMS-Plugins mit Smart Pick, Stimmungs-Rhythmus und Profilen. Installation über das Repository auf GitHub.">
+    <meta name="description" content="SugarCube 8.0: geänderte Fassung des LMS-Plugins mit Smart Pick, Stimmungs-Rhythmus und Profilen. Installation über das Repository auf GitHub.">
     <link rel="alternate" hreflang="de" href="https://capricorn-lms.github.io/sugarcube/">
     <link rel="alternate" hreflang="en" href="https://capricorn-lms.github.io/sugarcube/en.html">
     <style>
@@ -631,18 +631,18 @@
                     <span class="ver-name">SugarCube</span>
                     <span class="badge">aktuell</span>
                 </div>
-                <div class="ver-num">6.20</div>
+                <div class="ver-num">8.0</div>
                 <p>Das Plugin selbst. Grundlage ist SugarCube 6.01.</p>
-                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/6.20/SugarCube-6.20.zip">↓ SugarCube-6.20.zip</a>
+                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/8.0/SugarCube-8.0.zip">↓ SugarCube-8.0.zip</a>
             </div>
             <div class="ver">
                 <div class="ver-head">
                     <span class="ver-name">RL2MIP</span>
                     <span class="badge test">im Test</span>
                 </div>
-                <div class="ver-num">1.1.1</div>
+                <div class="ver-num">1.1.2</div>
                 <p>Brücke von Ratings Light zu MusicIP, damit die MusicIP-Filter die Ratings kennen.</p>
-                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/rl2mip-1.1.1/RL2MIP-1.1.1.zip">↓ RL2MIP-1.1.1.zip</a>
+                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/rl2mip-1.1.2/RL2MIP-1.1.2.zip">↓ RL2MIP-1.1.2.zip</a>
             </div>
             <div class="ver">
                 <div class="ver-head">
@@ -697,8 +697,10 @@
         </ol>
         <p>
             Eine vorhandene SugarCube-Installation wird dabei aktualisiert, die Einstellungen
-            bleiben erhalten. Wer die Zwischenfassung 6.50 installiert hat, deinstalliert sie
-            zuerst, denn LMS hält 6.50 für neuer als 6.20. Wer die frühere Repository-Adresse eingetragen hat, ersetzt sie durch die neue.
+            bleiben erhalten. Eine andere SugarCube-Fassung vorher entfernen: die alte 5.x/6.x von
+            spicefly.com, AFs Fassung 7.x oder eine von Hand ins Plugin-Verzeichnis kopierte. Zwei
+            Plugins namens SugarCube vertragen sich nicht. Wer die frühere Repository-Adresse
+            eingetragen hat, ersetzt sie durch die neue.
         </p>
 
         <h3>Wichtig: Smart Pick ist ab Werk eingeschaltet</h3>
@@ -860,6 +862,17 @@ WantedBy=multi-user.target</pre>
         <div class="log">
 
             <div class="log-entry">
+                <div class="log-ver">8.0<span class="log-date">Dez. 2026</span></div>
+                <ul>
+                    <li>Versionssprung: 8.0 setzt die Linie 6.10–6.20 fort. Die Nummern 7.x gehören zur archivierten Fassung von AF, die ebenfalls auf 6.01 aufbaut; 8.0 liegt über allen bisherigen Nummern, damit LMS sie als Update anbietet.</li>
+                    <li>Aus AFs Fassung übernommen, mit Dank an AF und die Mitwirkenden dort: Die Knöpfe in Live View und Verlauf laufen über die JSON-RPC-Schnittstelle von LMS und funktionieren damit in jedem Skin; das Google-Traffic-Modul wird nur geladen, wenn es eingeschaltet ist; kleine Fehler, die Warnungen im Log erzeugten, sind behoben.</li>
+                    <li>MusicIP Vintage Mode steht jetzt direkt unter dem Mix-Modus und erklärt, dass er Smart Pick, Sterngrenzen, Rhythmus und Anker umgeht. Sind Vintage Mode und Smart Pick zugleich an, erscheint eine Warnung.</li>
+                    <li>Wobble und der TrackStat-Block sind als „ohne Wirkung bei Smart Pick“ gekennzeichnet.</li>
+                    <li>Das Plugin heißt in LMS jetzt „SugarCube“ statt „Spicefly SugarCube“.</li>
+                </ul>
+            </div>
+
+            <div class="log-entry">
                 <div class="log-ver">6.20<span class="log-date">Dez. 2026</span></div>
                 <ul>
                     <li>SugarCube ist auf GitHub umgezogen. Neue Repository-Adresse: <code>https://capricorn-lms.github.io/sugarcube/repository.xml</code></li>
@@ -960,8 +973,9 @@ WantedBy=multi-user.target</pre>
             </div>
 
             <div class="log-entry">
-                <div class="log-ver">RL2MIP 1.1.1<span class="log-date">Dez. 2026</span></div>
+                <div class="log-ver">RL2MIP 1.1.2<span class="log-date">Dez. 2026</span></div>
                 <ul>
+                    <li>1.1.2: Nach dem Speichern der Einstellungen stand als MusicIP-Rechner die Adresse der LMS-Weboberfläche drin, MusicIP war dann nicht erreichbar. Behoben, ein verfälschter Wert wird beim Start repariert.</li>
                     <li>1.1.1: Umzug auf GitHub, keine Funktionsänderung.</li>
                     <li>1.1: Jede Bewertung geht sofort an alle eingetragenen MusicIP-Instanzen.</li>
                     <li>Neue Einstellung, welche Instanz die Ratings dauerhaft speichert: nur die erste (Standard), alle oder keine.</li>

@@ -18,9 +18,10 @@ sub handler {
     if ( $params->{saveSettings} ) {
         my $ports = join ',', Plugins::RL2MIP::Plugin::portsFrom( $params->{ports} );
         $prefs->set( 'ports', $ports ) if $ports ne '';
-        my $host = $params->{host};
+        # field is "mip_host": "host" is LMS's own web address
+        my $host = $params->{mip_host};
         $host =~ s/\s+//g if defined $host;
-        $prefs->set( 'host', $host ) if defined $host && $host ne '';
+        $prefs->set( 'host', $host ) if defined $host && $host ne '' && $host !~ /:/;
         foreach my $k (qw(export_ratings export_plays)) {
             $prefs->set( $k, $params->{$k} ? 1 : 0 );
         }

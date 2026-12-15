@@ -21,6 +21,8 @@
 #   2026-12  v6.19  version in the settings footer and in the log at start;
 #                   links to the former spicefly.com removed
 #   2026-12  v6.20  project moved to GitHub (Capricorn-lms/sugarcube)
+#   2026-12  v8.0   fixes from AF's fork (skin-independent links, warnings),
+#                   Vintage Mode moved up with warning, Spicefly name dropped
 # Details: CHANGELOG.md. Distributed at https://github.com/Capricorn-lms/sugarcube
 # This modified version is released under the GNU General Public License
 # v3.0 (full text in README.md), WITHOUT ANY WARRANTY.
@@ -201,7 +203,7 @@ sub FSgetRealRandomSubsetYearRangeStrict {
     my $sugarcube_filetype = $prefs->client($client)->get('sugarcube_filetype');
 
     if ( $sugarcube_filetype eq "" ) {
-        $sugarcube_filetype == 0;    # Default Anything
+        $sugarcube_filetype = 0;    # Default Anything
     }
 
     my $sugarcube_fs_length =
@@ -298,7 +300,7 @@ sub FSgetRealRandomSubsetYearRangeAny {
     my $sugarcube_filetype = $prefs->client($client)->get('sugarcube_filetype');
 
     if ( $sugarcube_filetype eq "" ) {
-        $sugarcube_filetype == 0;    # Default Anything
+        $sugarcube_filetype = 0;    # Default Anything
     }
 
     my $sugarcube_fs_length =
@@ -388,7 +390,7 @@ sub FSgetRealRandomSubset {
     my $sugarcube_filetype = $prefs->client($client)->get('sugarcube_filetype');
 
     if ( $sugarcube_filetype eq "" ) {
-        $sugarcube_filetype == 0;    # Default Anything
+        $sugarcube_filetype = 0;    # Default Anything
     }
 
     my $sugarcube_fs_length =
@@ -485,14 +487,14 @@ sub getTSSongDetails {
 
     if ( $sth->fetch() ) {
 
-        if ( $PC eq '' ) {
+        if ( !defined($PC) || $PC eq '' ) {
             $PC = 'Never Played';
         }
-        if ( $Rat eq '' ) {
+        if ( !defined($Rat) || $Rat eq '' ) {
             $Rat = 'Not Rated';
         }
 
-        if ( $LP == -1 ) {
+        if ( !defined($LP) || $LP == -1 ) {
             $LP = 'Never Played';
         }
         else {
@@ -569,14 +571,14 @@ sub getmyTSNextSong {
 
     if ( $sth->fetch() ) {
 
-        if ( $PC eq '' ) {
+        if ( !defined($PC) || $PC eq '' ) {
             $PC = 'Never Played';
         }
-        if ( $Rat eq '' ) {
+        if ( !defined($Rat) || $Rat eq '' ) {
             $Rat = 'Not Rated';
         }
 
-        if ( $LP == -1 ) {
+        if ( !defined($LP) || $LP == -1 ) {
             $LP = 'Never Played';
         }
         else {
@@ -1774,17 +1776,17 @@ sub StatsPuller {
 
             if ( length($col10) == 0 ) { $col10 = "0"; }
             my $build =
-"<a onclick=\"SqueezeJS.Controller.urlRequest('/anyurl?p0=playlistcontrol&amp;p1=cmd:load&amp;p2=album_id:"
-              . $col11
-              . "&amp;player="
+"<a href=\"#\" onclick=\"return scCmd('"
               . $clientid
-              . "', 1, SqueezeJS.string('Loading Album'));\">";
+              . "','cmd:load','album_id:"
+              . $col11
+              . "');\">";
             my $build2 =
-"<a onclick=\"SqueezeJS.Controller.urlRequest('/anyurl?p0=playlistcontrol&amp;p1=cmd:add&amp;p2=album_id:"
-              . $col11
-              . "&amp;player="
+"<a href=\"#\" onclick=\"return scCmd('"
               . $clientid
-              . "', 1, SqueezeJS.string('Loading Album'));\">";
+              . "','cmd:add','album_id:"
+              . $col11
+              . "');\">";
             my $build3 =
 "<a href=\"/clixmlbrowser/clicmd=browselibrary+items&amp;mode=albums&amp;album_id="
               . $col11
@@ -1792,11 +1794,11 @@ sub StatsPuller {
               . $clientid
               . "'/index.html?index=0\" target=\"browser\"><img src=\"/html/images/b_mmmix.gif\"  alt=\"More\" title=\"More\"></a>";
             my $build4 =
-"<a onclick=\"SqueezeJS.Controller.urlRequest('/anyurl?p0=playlistcontrol&amp;p1=cmd:add&amp;p2=track_id:"
-              . $col12
-              . "&amp;player="
+"<a href=\"#\" onclick=\"return scCmd('"
               . $clientid
-              . "', 1, SqueezeJS.string('Add Track'));\">";
+              . "','cmd:add','track_id:"
+              . $col12
+              . "');\">";
 
             # THIS IS TRACKSTAT BUILD UP
             $line =
@@ -1859,23 +1861,23 @@ sub StatsPuller {
             if ( length($col10) == 0 ) { $col10 = '0'; }
 
             my $build =
-"<a onclick=\"SqueezeJS.Controller.urlRequest('/anyurl?p0=playlistcontrol&amp;p1=cmd:load&amp;p2=album_id:"
-              . $col11
-              . "&amp;player="
+"<a href=\"#\" onclick=\"return scCmd('"
               . $clientid
-              . "', 1, SqueezeJS.string('Loading Album'));\">";
+              . "','cmd:load','album_id:"
+              . $col11
+              . "');\">";
             my $build2 =
-"<a onclick=\"SqueezeJS.Controller.urlRequest('/anyurl?p0=playlistcontrol&amp;p1=cmd:add&amp;p2=album_id:"
+"<a href=\"#\" onclick=\"return scCmd('"
+              . $clientid
+              . "','cmd:add','album_id:"
               . $col11
-              . "&amp;player="
-              . $clientid
-              . "', 1, SqueezeJS.string('Add Album'));\">";
+              . "');\">";
             my $build4 =
-"<a onclick=\"SqueezeJS.Controller.urlRequest('/anyurl?p0=playlistcontrol&amp;p1=cmd:add&amp;p2=track_id:"
-              . $col12
-              . "&amp;player="
+"<a href=\"#\" onclick=\"return scCmd('"
               . $clientid
-              . "', 1, SqueezeJS.string('Add Track'));\">";
+              . "','cmd:add','track_id:"
+              . $col12
+              . "');\">";
             my $build3 =
 "<a href=\"/clixmlbrowser/clicmd=browselibrary+items&amp;mode=albums&amp;album_id="
               . $col11

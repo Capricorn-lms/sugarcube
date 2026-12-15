@@ -14,6 +14,32 @@ Unverändert übernommen: alle übrigen Dateien, einschließlich `README.md` mit
 
 ---
 
+## 8.0 – Dezember 2026
+
+- **Versionssprung:** 8.0 setzt die Linie 6.10–6.20 fort. Die Nummern 7.x gehören zur
+  Fassung von AF (https://github.com/AF-1/lms-sugarcube, inzwischen archiviert), die
+  unabhängig ebenfalls auf 6.01 aufbaut. 8.0 liegt über allen bisherigen Nummern, damit LMS
+  sie als Update anbietet.
+- **Aus AFs Fassung übernommen** (mit Dank an AF und die Mitwirkenden dort):
+  - Knöpfe in Live View und Verlauf („Play Album“, „Add Track“ usw.) laufen über die
+    JSON-RPC-Schnittstelle von LMS statt über SqueezeJS. Damit funktionieren sie auch
+    außerhalb des Standard-Skins, etwa mit Material Skin.
+  - Das Google-Traffic-Modul wird nur geladen, wenn es eingeschaltet ist.
+  - Kleine Fehler behoben, die Warnungen im Log erzeugten (Dateityp-Vorgabe, leere Werte
+    bei Playcount, Rating und Zuletzt gespielt).
+- Die Ähnlichkeitsrangfolge von MusicIP blieb in dieser Linie schon seit 6.1x erhalten;
+  AFs Fassung hat denselben Fehler im Juli 2026 unabhängig behoben.
+- **MusicIP Vintage Mode** steht jetzt direkt unter dem Mix-Modus und erklärt, dass er
+  Smart Pick, Sterngrenzen, Rhythmus und Anker umgeht. Sind Vintage Mode und Smart Pick
+  zugleich an, erscheint ein Warnhinweis.
+- **Wobble und der TrackStat-Block** sind als „ohne Wirkung bei Smart Pick“ gekennzeichnet.
+- **Name:** Das Plugin heißt in LMS jetzt „SugarCube“ statt „Spicefly SugarCube“.
+- Texte des „Spicefly Noise Mode“ entfernt. Die Option war in 6.01 schon nicht mehr auf
+  den Einstellungsseiten und hätte ohnehin nichts bewirkt: Der Teil, der den Modus
+  einschaltet, fehlt im Code von 6.01.
+- Seiten in Rahmen (Live View, Verlauf, Quickplay) aktualisieren den Status-Rahmen des
+  Standard-Skins nur noch, wenn es ihn gibt, und brechen in anderen Skins nicht mehr ab.
+
 ## 6.20 – Dezember 2026
 
 - **Neues Zuhause:** SugarCube liegt jetzt auf GitHub, https://github.com/Capricorn-lms/sugarcube.

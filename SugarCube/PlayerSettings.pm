@@ -21,6 +21,8 @@
 #   2026-12  v6.19  version in the settings footer and in the log at start;
 #                   links to the former spicefly.com removed
 #   2026-12  v6.20  project moved to GitHub (Capricorn-lms/sugarcube)
+#   2026-12  v8.0   fixes from AF's fork (skin-independent links, warnings),
+#                   Vintage Mode moved up with warning, Spicefly name dropped
 # Details: CHANGELOG.md. Distributed at https://github.com/Capricorn-lms/sugarcube
 # This modified version is released under the GNU General Public License
 # v3.0 (full text in README.md), WITHOUT ANY WARRANTY.
