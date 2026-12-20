@@ -23,7 +23,9 @@
 #   2026-12  v6.20  project moved to GitHub (Capricorn-lms/sugarcube)
 #   2026-12  v8.0   fixes from AF's fork (skin-independent links, warnings),
 #                   Vintage Mode moved up with warning, Spicefly name dropped
-#   2026-12  v8.0.1 Live View: album/track buttons work again (player id fix)
+#   2026-12  v9.0   (alpha 8.99.x) Smart Pick only; Wobble, TrackStat block,
+#                   Vintage, volume/sleep/fade, recipe, artist mix, Google
+#                   Traffic removed; block lists; Entdeckungsreise
 # Details: CHANGELOG.md. Distributed at https://github.com/Capricorn-lms/sugarcube
 # This modified version is released under the GNU General Public License
 # v3.0 (full text in README.md), WITHOUT ANY WARRANTY.
@@ -63,46 +65,52 @@ my $log = Slim::Utils::Log->addLogCategory(
 sub getDisplayName { return 'PLUGIN_SUGARCUBE'; }
 my $prefs = preferences('plugin.SugarCube');
 
+# 9.0: always-blocked artists and genres are lists of any length
+# (one per line or separated by ";"). Older single fields are carried over once.
+sub _blockList {
+    my ( $client, $key, @old ) = @_;
+    my $cp = $prefs->client($client);
+    my $v  = $cp->get($key);
+    if ( !defined $v ) {
+        $v = join( "\n",
+            grep { defined $_ && $_ ne '' && $_ ne '0' && $_ ne '(None)' }
+            map { $cp->get($_) } @old );
+        $cp->set( $key, $v );
+    }
+    my %seen;
+    return grep { $_ ne '' && !$seen{ lc $_ }++ }
+      map { ( my $x = $_ ) =~ s/^\s+|\s+$//g; $x } split( /[\r\n;]+/, $v );
+}
+sub blockedArtists {
+    return _blockList( shift, 'sugarcube_blockartists',
+        qw(scblockartist_always scblockartist_alwaystwo scblockartist_alwaysthree) );
+}
+sub blockedGenres {
+    return _blockList( shift, 'sugarcube_blockgenres',
+        qw(scblockgenre_always scblockgenre_alwaystwo scblockgenre_alwaysthree) );
+}
+
 # Get a Random Track based on provided Genre
 sub getRandom {
     my $client = shift;
     my $genre  = shift;
-    my $scblockartist_always =
-      $prefs->client($client)->get('scblockartist_always');
-    my $scblockartist_alwaystwo =
-      $prefs->client($client)->get('scblockartist_alwaystwo');
-    my $scblockartist_alwaysthree =
-      $prefs->client($client)->get('scblockartist_alwaysthree');
-
     my (
         $SCTRACKURL,   $CurrentArtist,   $CurrentTrack, $CurrentAlbum,
         $CurrentGenre, $CurrentAlbumArt, $FullAlbum
     );
-
-    if ( $scblockartist_always eq "" ) {
-        $scblockartist_always = 'Ignore Artist not Specified';
-    }
-    if ( $scblockartist_alwaystwo eq "" ) {
-        $scblockartist_alwaystwo = 'Ignore Artist not Specified';
-    }
-    if ( $scblockartist_alwaysthree eq "" ) {
-        $scblockartist_alwaysthree = 'Ignore Artist not Specified';
-    }
-    $log->debug(
-"\nGet Random Track but block Artist $scblockartist_always plus $scblockartist_alwaystwo plus $scblockartist_alwaysthree"
-    );
+    my @blocked = blockedArtists($client);
 
     my $dbh           = Slim::Schema->storage->dbh();
     my $sqlitetimeout = $prefs->get('sqlitetimeout');
     $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
 
-    $genre                     = $dbh->quote($genre);
-    $scblockartist_always      = $dbh->quote($scblockartist_always);
-    $scblockartist_alwaystwo   = $dbh->quote($scblockartist_alwaystwo);
-    $scblockartist_alwaysthree = $dbh->quote($scblockartist_alwaysthree);
+    $genre = $dbh->quote($genre);
+    my $notBlocked = @blocked
+      ? ' AND contributors.name NOT IN (' . join( ',', map { $dbh->quote($_) } @blocked ) . ')'
+      : '';
 
     my $sql =
-"SELECT tracks.url, contributors.name, tracks.title, albums.title, genres.name, tracks.coverid, tracks.album FROM albums INNER JOIN contributors ON (albums.contributor = contributors.id) INNER JOIN tracks ON (tracks.album = albums.id) INNER JOIN genre_track ON tracks.id = genre_track.track INNER JOIN genres ON genre_track.genre = genres.id WHERE genres.name = $genre AND contributors.name <> $scblockartist_always AND contributors.name <> $scblockartist_alwaystwo AND contributors.name <> $scblockartist_alwaysthree order by random() ASC limit 1";
+"SELECT tracks.url, contributors.name, tracks.title, albums.title, genres.name, tracks.coverid, tracks.album FROM albums INNER JOIN contributors ON (albums.contributor = contributors.id) INNER JOIN tracks ON (tracks.album = albums.id) INNER JOIN genre_track ON tracks.id = genre_track.track INNER JOIN genres ON genre_track.genre = genres.id WHERE genres.name = $genre$notBlocked order by random() ASC limit 1";
 
     my $sth = $dbh->prepare($sql);
     $sth->execute();
@@ -253,15 +261,15 @@ sub FSgetRealRandomSubsetYearRangeStrict {
 
     if ( $sugarcube_filetype == 0 ) {   # Anything normal no file type filtering
         $sql =
-"SELECT tracks.url FROM tracks WHERE tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high order by random() limit 10";
+"SELECT tracks.url FROM tracks WHERE tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high order by random() limit 200";
     }
     elsif ( $sugarcube_filetype == 1 ) {    # mp3
         $sql =
-"SELECT tracks.url FROM tracks WHERE tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high AND tracks.content_type = 'mp3' order by random() limit 10";
+"SELECT tracks.url FROM tracks WHERE tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high AND tracks.content_type = 'mp3' order by random() limit 200";
     }
     elsif ( $sugarcube_filetype == 2 ) {    # flac
         $sql =
-"SELECT tracks.url FROM tracks WHERE tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high AND tracks.content_type = 'flac' order by random() limit 10";
+"SELECT tracks.url FROM tracks WHERE tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high AND tracks.content_type = 'flac' order by random() limit 200";
     }
 
     my $sth = $dbh->prepare($sql);
@@ -349,15 +357,15 @@ sub FSgetRealRandomSubsetYearRangeAny {
 
     if ( $sugarcube_filetype == 0 ) {   # Anything normal no file type filtering
         $sql =
-"SELECT tracks.url FROM tracks WHERE (tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear) OR tracks.year = '' AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high order by random() limit 10";
+"SELECT tracks.url FROM tracks WHERE (tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear) OR tracks.year = '' AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high order by random() limit 200";
     }
     elsif ( $sugarcube_filetype == 1 ) {    # mp3
         $sql =
-"SELECT tracks.url FROM tracks WHERE tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear OR tracks.year = '' AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high AND tracks.content_type = 'mp3' order by random() limit 10";
+"SELECT tracks.url FROM tracks WHERE tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear OR tracks.year = '' AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high AND tracks.content_type = 'mp3' order by random() limit 200";
     }
     elsif ( $sugarcube_filetype == 2 ) {    # flac
         $sql =
-"SELECT tracks.url FROM tracks WHERE tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear OR tracks.year = '' AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high AND tracks.content_type = 'flac' order by random() limit 10";
+"SELECT tracks.url FROM tracks WHERE tracks.year >= $sugarcube_startyear AND tracks.year <= $sugarcube_endyear OR tracks.year = '' AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high AND tracks.content_type = 'flac' order by random() limit 200";
     }
 
     my $sth = $dbh->prepare($sql);
@@ -435,15 +443,15 @@ sub FSgetRealRandomSubset {
 
     if ( $sugarcube_filetype == 0 ) {   # Anything normal no file type filtering
         $sql =
-"SELECT tracks.url FROM tracks WHERE tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high order by random() limit 10";
+"SELECT tracks.url FROM tracks WHERE tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high order by random() limit 200";
     }
     elsif ( $sugarcube_filetype == 1 ) {    # mp3
         $sql =
-"SELECT tracks.url FROM tracks WHERE tracks.content_type = 'mp3' AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high order by random() limit 10";
+"SELECT tracks.url FROM tracks WHERE tracks.content_type = 'mp3' AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high order by random() limit 200";
     }
     elsif ( $sugarcube_filetype == 2 ) {    # flac
         $sql =
-"SELECT tracks.url FROM tracks WHERE tracks.content_type = 'flac' AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high order by random() limit 10";
+"SELECT tracks.url FROM tracks WHERE tracks.content_type = 'flac' AND tracks.secs >= $sugarcube_fs_length_low AND tracks.secs <= $sugarcube_fs_length_high order by random() limit 200";
     }
 
     my $sth = $dbh->prepare($sql);
@@ -1045,14 +1053,8 @@ sub TrackTracker {
 
     my $clientid = Slim::Player::Client::id($client);
 
-    my $sugarcube_remembertracks =
-      $prefs->client($client)->get('sugarcube_remembertracks');
-    if ( $sugarcube_remembertracks eq '' ) {
-        $log->debug("Not defined; setting Default Track block to 5 tracks\n");
-        $sugarcube_remembertracks = 5;
-        $prefs->client($client)
-          ->set( 'sugarcube_remembertracks', "$sugarcube_remembertracks" );
-    }
+    # 9.0: fixed safety net (setting removed); the no-repeat days do the real work
+    my $sugarcube_remembertracks = 10;
 
     $log->debug("\nInsert into Database Playing Track:\n$track\n");
 
@@ -1139,482 +1141,12 @@ sub dup_tracks {
     return @myworkingset;
 }
 
-sub tssorting {
-    no warnings 'numeric';
-
-    my $client                    = shift;
-    my $sugarcube_ts_recentplayed = shift;
-    my $sugarcube_ts_playcount    = shift;
-    my $sugarcube_ts_rating       = shift;
-    my $sth;
-    my $metadata =
-'temptrack, SCTrack, SCalbum, SCgenres, SCartist, SCplaycount, SCrating, SClastplayed, cover, album';
-    my @myworkingset = ();
-    my $clientid     = Slim::Player::Client::id($client);
-
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    $log->debug("TrackStat - Sorting Requested\n");
-
-    if ( $sugarcube_ts_playcount == 1 ) {
-
-        #	$log->debug("TrackStat - Lowest Playcount\n");
-    }
-    elsif ( $sugarcube_ts_playcount == 2 ) {
-
-        #	$log->debug("TrackStat - Highest Playcount\n");
-    }
-    if ( $sugarcube_ts_rating == 1 ) {
-
-        #	$log->debug("TrackStat - Lowest Rating\n");
-    }
-    elsif ( $sugarcube_ts_rating == 2 ) {
-
-        #	$log->debug("TrackStat - Highest Rating\n");
-    }
-    if ( $sugarcube_ts_recentplayed == 1 ) {
-
-        #	$log->debug("TrackStat - Recently Played\n");
-    }
-    elsif ( $sugarcube_ts_recentplayed == 2 ) {
-
-        #	$log->debug("TrackStat - Not Recently Played\n");
-    }
-
-#$log->debug("TrackStat WITH Sorting; PC;$sugarcube_ts_playcount, R;$sugarcube_ts_rating, RP;$sugarcube_ts_recentplayed\n");
-
-#Track Playcount Setting - sugarcube_ts_playcount 	0=Dis 1=Lowest Playcount 	2=Highest Playcount
-#Track Rating Setting - sugarcube_ts_rating 		0=Dis 1=Lowest Rating 		2=Highest Rating
-#Track Played Setting - sugarcube_ts_recentplayed 	0=Dis 1=Recently Played 	2=Not Recently Played
-
-    if (   ( $sugarcube_ts_playcount == 0 )
-        && ( $sugarcube_ts_rating == 0 )
-        && ( $sugarcube_ts_recentplayed == 1 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SClastplayed DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 0 )
-        && ( $sugarcube_ts_rating == 0 )
-        && ( $sugarcube_ts_recentplayed == 2 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SClastplayed ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 0 )
-        && ( $sugarcube_ts_rating == 1 )
-        && ( $sugarcube_ts_recentplayed == 0 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCrating ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 0 )
-        && ( $sugarcube_ts_rating == 1 )
-        && ( $sugarcube_ts_recentplayed == 1 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCrating ASC, WorkingSet.SClastplayed DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 0 )
-        && ( $sugarcube_ts_rating == 1 )
-        && ( $sugarcube_ts_recentplayed == 2 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCrating ASC, WorkingSet.SClastplayed ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 0 )
-        && ( $sugarcube_ts_rating == 2 )
-        && ( $sugarcube_ts_recentplayed == 0 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCrating DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 0 )
-        && ( $sugarcube_ts_rating == 2 )
-        && ( $sugarcube_ts_recentplayed == 1 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCrating DESC, WorkingSet.SClastplayed DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 0 )
-        && ( $sugarcube_ts_rating == 2 )
-        && ( $sugarcube_ts_recentplayed == 2 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCrating DESC, WorkingSet.SClastplayed ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 1 )
-        && ( $sugarcube_ts_rating == 0 )
-        && ( $sugarcube_ts_recentplayed == 0 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount ASC"
-        );
-
-        #	$log->debug("--ASC\n");
-    }
-    if (   ( $sugarcube_ts_playcount == 1 )
-        && ( $sugarcube_ts_rating == 0 )
-        && ( $sugarcube_ts_recentplayed == 1 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount ASC, WorkingSet.SClastplayed DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 1 )
-        && ( $sugarcube_ts_rating == 0 )
-        && ( $sugarcube_ts_recentplayed == 2 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount ASC, WorkingSet.SClastplayed ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 1 )
-        && ( $sugarcube_ts_rating == 1 )
-        && ( $sugarcube_ts_recentplayed == 0 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount ASC, WorkingSet.SCrating ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 1 )
-        && ( $sugarcube_ts_rating == 2 )
-        && ( $sugarcube_ts_recentplayed == 0 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount ASC, WorkingSet.SCrating DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 1 )
-        && ( $sugarcube_ts_rating == 2 )
-        && ( $sugarcube_ts_recentplayed == 1 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount ASC, WorkingSet.SCrating DESC, WorkingSet.SClastplayed DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 1 )
-        && ( $sugarcube_ts_rating == 2 )
-        && ( $sugarcube_ts_recentplayed == 2 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount ASC, WorkingSet.SCrating DESC, WorkingSet.SClastplayed ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 1 )
-        && ( $sugarcube_ts_rating == 1 )
-        && ( $sugarcube_ts_recentplayed == 1 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount ASC, WorkingSet.SCrating ASC, WorkingSet.SClastplayed DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 1 )
-        && ( $sugarcube_ts_rating == 1 )
-        && ( $sugarcube_ts_recentplayed == 2 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount ASC, WorkingSet.SCrating ASC, WorkingSet.SClastplayed ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 2 )
-        && ( $sugarcube_ts_rating == 0 )
-        && ( $sugarcube_ts_recentplayed == 0 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount DESC"
-        );
-        $log->debug("--DESC\n");
-    }
-    if (   ( $sugarcube_ts_playcount == 2 )
-        && ( $sugarcube_ts_rating == 0 )
-        && ( $sugarcube_ts_recentplayed == 1 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount DESC, WorkingSet.SClastplayed DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 2 )
-        && ( $sugarcube_ts_rating == 0 )
-        && ( $sugarcube_ts_recentplayed == 2 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount DESC, WorkingSet.SClastplayed ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 2 )
-        && ( $sugarcube_ts_rating == 2 )
-        && ( $sugarcube_ts_recentplayed == 1 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount DESC, WorkingSet.SCrating DESC, WorkingSet.SClastplayed DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 2 )
-        && ( $sugarcube_ts_rating == 2 )
-        && ( $sugarcube_ts_recentplayed == 2 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount DESC, WorkingSet.SCrating DESC, WorkingSet.SClastplayed ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 2 )
-        && ( $sugarcube_ts_rating == 1 )
-        && ( $sugarcube_ts_recentplayed == 0 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount DESC, WorkingSet.SCrating ASC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 2 )
-        && ( $sugarcube_ts_rating == 2 )
-        && ( $sugarcube_ts_recentplayed == 0 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount DESC, WorkingSet.SCrating DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 2 )
-        && ( $sugarcube_ts_rating == 1 )
-        && ( $sugarcube_ts_recentplayed == 1 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount DESC, WorkingSet.SCrating ASC, WorkingSet.SClastplayed DESC"
-        );
-    }
-    if (   ( $sugarcube_ts_playcount == 2 )
-        && ( $sugarcube_ts_rating == 1 )
-        && ( $sugarcube_ts_recentplayed == 2 ) )
-    {
-        $sth = $dbh->prepare(
-"SELECT $metadata FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY WorkingSet.SCplaycount DESC, WorkingSet.SCrating ASC, WorkingSet.SClastplayed ASC"
-        );
-    }
-
-    $sth->execute();
-    my (
-        $temptrack,   $SCTrack,  $SCalbum,      $SCgenres, $SCartist,
-        $SCplaycount, $SCrating, $SClastplayed, $cover,    $album
-    );
-
-    $sth->bind_col( 1,  \$temptrack );
-    $sth->bind_col( 2,  \$SCTrack );
-    $sth->bind_col( 3,  \$SCalbum );
-    $sth->bind_col( 4,  \$SCgenres );
-    $sth->bind_col( 5,  \$SCartist );
-    $sth->bind_col( 6,  \$SCplaycount );
-    $sth->bind_col( 7,  \$SCrating );
-    $sth->bind_col( 8,  \$SClastplayed );
-    $sth->bind_col( 9,  \$cover );
-    $sth->bind_col( 10, \$album );
-
-    while ( $sth->fetch ) {
-        push @myworkingset, $temptrack, $SCTrack, $SCalbum, $SCgenres,
-          $SCartist, $SCplaycount, $SCrating, $SClastplayed, $cover, $album;
-
-#$log->debug("PC;$SCplaycount R;$SCrating LP;$SClastplayed; $SCTrack,$SCalbum,$SCartist\n");
-    }
-    $sth->finish();
-    return @myworkingset;
-}
-
-sub droptsmetrics {
-    my $client   = shift;
-    my $clientid = Slim::Player::Client::id($client);
-
-    my $sugarcube_ts_trackrated =
-      $prefs->client($client)->get('sugarcube_ts_trackrated');
-    my $sugarcube_ts_pc_higher =
-      $prefs->client($client)->get('sugarcube_ts_pc_higher');
-    my $sugarcube_ts_lastplayed =
-      $prefs->client($client)->get('sugarcube_ts_lastplayed');
-
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    if ( $sugarcube_ts_trackrated eq '' ) {
-        $prefs->client($client)->set( 'sugarcube_ts_trackrated', 0 );
-        $sugarcube_ts_trackrated = 0;
-    }
-    if ( $sugarcube_ts_pc_higher eq '' ) {
-        $prefs->client($client)->set( 'sugarcube_ts_pc_higher', 0 );
-        $sugarcube_ts_pc_higher = 0;
-    }
-    if ( $sugarcube_ts_lastplayed eq '' ) {
-        $prefs->client($client)->set( 'sugarcube_ts_lastplayed', 0 );
-        $sugarcube_ts_lastplayed = 0;
-    }
-
-#	$log->debug("Track Rating: $sugarcube_ts_trackrated PlayCount: $sugarcube_ts_pc_higher LastPlayed: $sugarcube_ts_lastplayed\n");
-
-    if ( $sugarcube_ts_trackrated == 0 ) {
-        $log->debug("TrackStat - Use Track Rating - Disabled\n");
-    }
-    else {
-
-        ## trackstat.plugin.pm line 1940
-        my $ts_prefs = preferences('plugin.TrackStat');
-
-        #rating_10scale == 0 if 1to5
-        #rating_10scale == 1 if 1to10
-
-        my $rating_scale = $ts_prefs->get('rating_10scale');
-
-        if ( $rating_scale == 1 ) {    # TS scale is 1 to 10
-
-            #	$log->debug("TrackStat - Is using Rating Scale of 1 to 10\n");
-            if ( $sugarcube_ts_trackrated == 1 ) {
-                $sugarcube_ts_trackrated = 14;
-            }                          # TS1
-            elsif ( $sugarcube_ts_trackrated == 2 ) {
-                $sugarcube_ts_trackrated = 24;
-            }                          # TS2
-            elsif ( $sugarcube_ts_trackrated == 3 ) {
-                $sugarcube_ts_trackrated = 34;
-            }                          # TS3
-            elsif ( $sugarcube_ts_trackrated == 4 ) {
-                $sugarcube_ts_trackrated = 44;
-            }                          # TS4
-            elsif ( $sugarcube_ts_trackrated == 5 ) {
-                $sugarcube_ts_trackrated = 54;
-            }                          # TS5
-            elsif ( $sugarcube_ts_trackrated == 6 ) {
-                $sugarcube_ts_trackrated = 64;
-            }                          # TS6
-            elsif ( $sugarcube_ts_trackrated == 7 ) {
-                $sugarcube_ts_trackrated = 74;
-            }                          # TS7
-            elsif ( $sugarcube_ts_trackrated == 8 ) {
-                $sugarcube_ts_trackrated = 84;
-            }                          # TS8
-            elsif ( $sugarcube_ts_trackrated == 9 ) {
-                $sugarcube_ts_trackrated = 94;
-            }                          # TS9
-            else { $sugarcube_ts_trackrated = 0; }
-
-        }
-        else {                         # TS rating 1 to 5
-
-            #	$log->debug("TrackStat - Is using Rating Scale of 1 to 5\n");
-            # TS0 is under 9
-            if ( $sugarcube_ts_trackrated == 1 ) {
-                $sugarcube_ts_trackrated = 29;
-            }    # TS1 10 and 29
-            elsif ( $sugarcube_ts_trackrated == 2 ) {
-                $sugarcube_ts_trackrated = 49;
-            }    # TS2 30 to 49
-            elsif ( $sugarcube_ts_trackrated == 3 ) {
-                $sugarcube_ts_trackrated = 69;
-            }    # TS3 50 to 69
-            elsif ( $sugarcube_ts_trackrated == 4 ) {
-                $sugarcube_ts_trackrated = 89;
-            }    # TS4 70 to 89
-            else {
-                $sugarcube_ts_trackrated = 0;
-                $log->debug(
-"***ERROR*** you set block higher than TrackStat Rating Scale.. (Change to Block 0 to 4) Ignoring Setting and using 0\n"
-                );
-            }
-        }
-
-#		$sugarcube_ts_trackrated *= 10;	# Bump it same as Trackstat
-#		$sugarcube_ts_trackrated += 9;	# Trackstat tracks ratings of 1* or 2* may actually be 12 or 23 so we bump up to the 9 to catch these
-
-    #		$log->debug("TrackStat - Drop between 0 and $sugarcube_ts_trackrated\n");
-
-        my $sth = $dbh->prepare(
-"SELECT DISTINCT WorkingSet.id FROM WorkingSet WHERE (WorkingSet.SCrating BETWEEN 0 AND '$sugarcube_ts_trackrated') AND WorkingSet.client ='$clientid'"
-        );
-        $sth->execute() or warn $dbh->errstr . "\n";
-        my $array_ref = $sth->fetchall_arrayref();
-        foreach my $row (@$array_ref) {
-
-            my $sth = $dbh->prepare(
-"UPDATE WorkingSet SET trackingno='DROPTSRATING' WHERE WorkingSet.id ='@$row'"
-            );
-            $sth->execute();
-        }
-        $sth->finish();
-    }
-
-    if ( $sugarcube_ts_pc_higher == 0 ) {
-
-       #	$log->debug("TrackStat - Drop Tracks with Playcount N/A - DISABLED\n");
-    }
-    else {
-#		$log->debug("TrackStat - Drop Tracks with Playcount >= $sugarcube_ts_pc_higher\n");
-        my $sth = $dbh->prepare(
-"SELECT DISTINCT WorkingSet.id FROM WorkingSet WHERE (WorkingSet.SCplaycount >= '$sugarcube_ts_pc_higher') AND WorkingSet.client ='$clientid'"
-        );
-        $sth->execute() or warn $dbh->errstr . "\n";
-        my $array_ref = $sth->fetchall_arrayref();
-        foreach my $row (@$array_ref) {
-            my $sth = $dbh->prepare(
-"UPDATE WorkingSet SET trackingno='DROPTSPLAYCOUNT' WHERE WorkingSet.id ='@$row'"
-            );
-            $sth->execute();
-
-            #	$log->debug("Dropping track; '@$row'\n");
-        }
-        $sth->finish();
-    }
-    if ( $sugarcube_ts_lastplayed == 0 ) {
-
-        #	$log->debug("TrackStat - Drop tracks Lastplayed N/A - DISABLED\n");
-    }
-    else {
-
-        my $currenttime     = time;    # Current time in epoch
-        my $epochYestertime = time -
-          ( ( $sugarcube_ts_lastplayed * 24 ) * 60 * 60 )
-          ;    # subtract secs in day from current epoch time
-
- #		$log->debug("TrackStat - Drop BETWEEN $epochYestertime AND $currenttime\n");
-
-        my $sth = $dbh->prepare(
-"SELECT DISTINCT WorkingSet.id FROM WorkingSet WHERE (WorkingSet.SClastplayed BETWEEN '$epochYestertime' AND '$currenttime') AND WorkingSet.client ='$clientid'"
-        );
-        $sth->execute() or warn $dbh->errstr . "\n";
-        my $array_ref = $sth->fetchall_arrayref();
-        foreach my $row (@$array_ref) {
-            my $sth = $dbh->prepare(
-"UPDATE WorkingSet SET trackingno='DROPTSLASTPLAYED' WHERE WorkingSet.id ='@$row'"
-            );
-            $sth->execute();
-        }
-        $sth->finish();
-    }
-}
-
-# Drop blocked genres and (outside December) Christmas
-# Genres are stored as "Pop;Slow" (all genres of the track); each one is checked.
-# Only rows still 'OK' are touched, so the first (hardest) reason wins.
 sub DropGenreAndXMas {
     no warnings 'numeric';
     my $client    = shift;
     my $sugarxmas = $prefs->get('sugarxmas');
 
-    my %block = map { lc($_) => 1 }
-      grep { defined $_ && $_ ne '' && $_ ne '0' && $_ ne '(None)' }
-      map  { $prefs->client($client)->get($_) }
-      qw(scblockgenre_always scblockgenre_alwaystwo scblockgenre_alwaysthree);
+    my %block = map { lc($_) => 1 } blockedGenres($client);
 
     if ( $sugarxmas == 1 && ( localtime() )[4] != 11 ) {    # not December
         $block{'xmas'}      = 1;
@@ -1647,13 +1179,14 @@ sub DropArtists {
     my $dbh = _scdb();
     my $clientid = $dbh->quote( Slim::Player::Client::id($client) );
 
-    my @blocked = map { $dbh->quote( $prefs->client($client)->get($_) ) }
-      qw(scblockartist_always scblockartist_alwaystwo scblockartist_alwaysthree);
+    my @blocked = map { $dbh->quote($_) } blockedArtists($client);
 
-    $dbh->do(
+    if (@blocked) {
+        $dbh->do(
 "UPDATE WorkingSet SET trackingno = 'DROPBLOCKEDARTIST' WHERE WorkingSet.client = $clientid AND WorkingSet.trackingno = 'OK' AND WorkingSet.SCartist IN ("
-          . join( ',', @blocked ) . ")"
-    ) || die "Could not execute: " . $dbh->errstr;
+              . join( ',', @blocked ) . ")"
+        ) || die "Could not execute: " . $dbh->errstr;
+    }
 
     $dbh->do(
 "UPDATE WorkingSet SET trackingno = 'DROPARTIST' WHERE WorkingSet.client = $clientid AND WorkingSet.trackingno = 'OK' AND EXISTS (SELECT ArtistTracker.id FROM ArtistTracker WHERE ArtistTracker.SCartist = WorkingSet.SCartist AND ArtistTracker.client = WorkingSet.client)"
@@ -1819,7 +1352,7 @@ sub StatsPuller {
               . $build2
               . ' <img src="/html/images/b_add.gif" class="cmdLinkIcon" width="17" height="17" alt="Add Album" title="Add Album"></a> '
               . $build4
-              . ' <img src="/plugins/SugarCube/HTML/images/sugarcube2_25x25.png" class="cmdLinkIcon" width="17" height="17" alt="Add Track" title="Add Track"></a> '
+              . ' <img src="/plugins/SugarCube/HTML/images/sugarcube2.png" class="cmdLinkIcon" width="17" height="17" alt="Add Track" title="Add Track"></a> '
               . $build3
               . '</td></tr><tr><td class=txt>'
               . $col1
@@ -1903,7 +1436,7 @@ sub StatsPuller {
               . $build2
               . ' <img src="/html/images/b_add.gif" class="cmdLinkIcon" width="17" height="17" alt="Add Album" title="Add Album"></a> '
               . $build4
-              . ' <img src="/plugins/SugarCube/HTML/images/sugarcube2_25x25.png" class="cmdLinkIcon" width="17" height="17" alt="Add Track" title="Add Track"></a> '
+              . ' <img src="/plugins/SugarCube/HTML/images/sugarcube2.png" class="cmdLinkIcon" width="17" height="17" alt="Add Track" title="Add Track"></a> '
               . $build3
               . '</td></tr><tr><td class=txt>'
               . $col1
@@ -2044,7 +1577,6 @@ sub get_track_length {
 # =====================================================================
 
 my %SMART_DEFAULTS = (
-    sugarcube_smartpick    => 1,     # 1 = Smart Pick on, 0 = original behaviour
     sugarcube_minstars     => 3,     # hard floor 0..5 (0 = off)
     sugarcube_maxstars     => 5,     # upper limit 1..5 (5 = off)
     sugarcube_unratedstars => 3,     # unrated tracks count as this many stars
@@ -2052,6 +1584,7 @@ my %SMART_DEFAULTS = (
     sugarcube_simfocus     => 10,    # 0 = always the most similar track
     sugarcube_norepeatdays => 14,    # no repeat within N days (0 = off)
     sugarcube_seedguard    => 1,     # seed from last good track if current is below floor
+    sugarcube_discovery    => 0,     # 9.0 "Entdeckungsreise": 0 = off .. 4 = rarely played tracks strongly preferred
     sugarcube_rhythm_fast  => 0,     # mood rhythm: m Fast tracks ...
     sugarcube_rhythm_slow  => 0,     # ... then n Slow tracks (both > 0 = on)
     sugarcube_rhythm_jitter => 0,    # 1 = phase length varies by +-1
@@ -2070,8 +1603,38 @@ my %tableProbe;
 
 sub smartDefaults { return {%SMART_DEFAULTS}; }
 
+# 9.0: Smart Pick is always on; Wobble and the TrackStat block are gone.
+# Once per player, carry the old settings over so the mix keeps its feel.
+sub migrate90 {
+    my $client = shift;
+    return unless $client;
+    my $cp = $prefs->client($client);
+    return if ( $cp->get('sugarcube_migrated90') || '' ) eq '1';
+    my $old = $cp->get('sugarcube_smartpick');
+    if ( defined $old && $old ne '' && $old eq '0' ) {
+        # Smart Pick was off: first track / wobble, no rating floor
+        my $w = $cp->get('sugarcube_wobble') || 0;
+        my %focus = ( 0 => 0, 1 => 3, 2 => 5, 3 => 20 );
+        $cp->set( 'sugarcube_simfocus', defined $focus{$w} ? $focus{$w} : 0 );
+        $cp->set( 'sugarcube_ratingweight', 0 );
+        my $min = 0;
+        my $tr = $cp->get('sugarcube_ts_trackrated') || 0;
+        if ( $tr =~ /^\d+$/ && $tr > 0 ) {
+            my $ts10 = eval { preferences('plugin.TrackStat')->get('rating_10scale') } || 0;
+            $min = $ts10 ? ratingToStars( $tr * 10 + 10 ) : $tr + 1;
+            $min = 5 if $min > 5;
+        }
+        $cp->set( 'sugarcube_minstars', $min );
+        my $lp = $cp->get('sugarcube_ts_lastplayed') || 0;
+        $cp->set( 'sugarcube_norepeatdays', ( $lp =~ /^\d+$/ ) ? $lp : 0 );
+        $log->info("SugarCube 9.0: Smart Pick was off, old settings carried over");
+    }
+    $cp->set( 'sugarcube_migrated90', '1' );
+}
+
 sub smartPrefs {
     my $client = shift;
+    migrate90($client) if $client;
     my %p;
     foreach my $k ( keys %SMART_DEFAULTS ) {
         my $v = $client ? $prefs->client($client)->get($k) : undef;
@@ -2206,10 +1769,12 @@ sub ratingSource {
     return ( defined $v && $v eq '1' ) ? 1 : 0;
 }
 
-# The old "Enable TrackStat" option joins track_statistics directly; with
-# rating source "LMS only" it is ignored.
 sub useTrackStat {
-    return ( $prefs->get('sugarlvTS') && !ratingSource() ) ? 1 : 0;
+    # 9.0: no separate switch any more; TrackStat is used when the rating
+    # source is automatic and its table exists
+    return 0 if ratingSource();
+    my $ok = eval { _hasTable( _lmsdb(), 'track_statistics' ) };
+    return $ok ? 1 : 0;
 }
 
 # Returns (joins, rating expr, playcount expr, lastplayed expr)
@@ -2515,9 +2080,7 @@ sub eligibleUrl {
       if $days > 0 && ( $m[7] || 0 ) > time() - $days * 86400;
     my %inList = map { $_ => 1 } _playlistUrls($client);
     return undef if $inList{$url};
-    my %blockA = map { $_ => 1 } grep { defined $_ && $_ ne '' }
-      map { $prefs->client($client)->get($_) }
-      qw(scblockartist_always scblockartist_alwaystwo scblockartist_alwaysthree);
+    my %blockA = map { $_ => 1 } blockedArtists($client);
     return undef if defined $m[4] && $blockA{ $m[4] };
     my $sdb = _scdb();
     my %played = map { lc($_) => 1 } @{
@@ -2673,6 +2236,7 @@ sub smartPick {
     my $tau = $sp->{sugarcube_simfocus};
     my $k   = $sp->{sugarcube_ratingweight};
     my $unr = $sp->{sugarcube_unratedstars};
+    my $dis = $sp->{sugarcube_discovery} || 0;
     my %ok  = ( OK => 1 );
     @ok{qw(DROPARTIST DROPALBUMS)} = ( 1, 1 ) if $allowSoft;
 
@@ -2686,6 +2250,11 @@ sub smartPick {
         $stars = $unr unless defined $stars;
         $stars = 0.5 if $stars < 0.5;
         my $w = exp( -$i / $tau ) * ( ( $stars / 5 )**$k );
+        if ( $dis > 0 ) {    # Entdeckungsreise: rarely played tracks weigh more
+            my $pc = ( defined $row->{playcount} && $row->{playcount} =~ /^\d+$/ )
+              ? $row->{playcount} : 0;
+            $w *= ( 1 + $pc )**( -0.25 * $dis );
+        }
         push @cand, $row;
         push @w,    $w;
         $sum += $w;
@@ -2773,10 +2342,7 @@ sub getRatedRandom {
 "tracks.id IN (SELECT genre_track.track FROM genre_track JOIN genres ON (genres.id = genre_track.genre) WHERE lower(genres.name) = ?)";
             push @bind, lc($g);
         }
-        my @blockG = map { lc($_) }
-          grep { defined $_ && $_ ne '' && $_ ne '0' && $_ ne '(None)' }
-          map  { $prefs->client($client)->get($_) }
-          qw(scblockgenre_always scblockgenre_alwaystwo scblockgenre_alwaysthree);
+        my @blockG = map { lc($_) } blockedGenres($client);
         push @blockG, 'xmas', 'christmas'
           if $prefs->get('sugarxmas') && ( localtime() )[4] != 11;
         if (@blockG) {
@@ -2815,10 +2381,7 @@ sub getRatedRandom {
                 undef, $clientid ) || []
         };
         $sdb->disconnect;
-        my %blockA = map { $_ => 1 }
-          grep { defined $_ && $_ ne '' }
-          map  { $prefs->client($client)->get($_) }
-          qw(scblockartist_always scblockartist_alwaystwo scblockartist_alwaysthree);
+        my %blockA = map { $_ => 1 } blockedArtists($client);
 
         my %inList = map { $_ => 1 } _playlistUrls($client);
         my @base = grep {

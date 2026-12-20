@@ -20,7 +20,7 @@ import urllib.request
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-APP_VERSION = "1.1"
+APP_VERSION = "2.0"
 APP_TITLE = "SugarCube-Steuerung"
 CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "sugarcube_steuerung.json")
@@ -28,12 +28,12 @@ REFRESH_MS = 10000
 
 # (Schlüssel, Beschriftung, Art, von, bis)
 SETTINGS = [
-    ("sugarcube_smartpick", "Smart Pick", "bool", 0, 1),
     ("sugarcube_minstars", "Mindest-Sterne", "int", 0, 5),
     ("sugarcube_maxstars", "Höchst-Sterne", "int", 1, 5),
     ("sugarcube_unratedstars", "Unbewertete zählen als (Sterne)", "int", 0, 5),
     ("sugarcube_ratingweight", "Gewicht des Ratings", "int", 0, 4),
     ("sugarcube_simfocus", "Ähnlichkeits-Fokus", "int", 0, 50),
+    ("sugarcube_discovery", "Entdeckungsreise (selten Gespieltes bevorzugen)", "int", 0, 4),
     ("sugarcube_norepeatdays", "Keine Wiederholung (Tage)", "int", 0, 365),
     ("sugarcube_seedguard", "Seed-Schutz", "bool", 0, 1),
     ("sugarcube_rhythm_source", "Rhythmus: Grundlage", "choice", 0, 1),
@@ -291,9 +291,9 @@ class App(tk.Tk):
         res = self.call(["sugarcube", "status"])
         if res is None:
             return
-        if "sugarcube_smartpick" not in res:
+        if "sugarcube_minstars" not in res:
             messagebox.showwarning(APP_TITLE, "Der Server antwortet nicht auf „sugarcube status“. "
-                                   "Ist SugarCube 6.12 installiert?")
+                                   "Ist SugarCube 8.0 oder neuer installiert?")
             return
         for key, (v, kind, lo, hi) in self.vars.items():
             val = res.get(key, "")

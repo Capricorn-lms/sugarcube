@@ -1,4 +1,4 @@
-SugarCube-Steuerung 1.1 (fuer SugarCube ab 6.13, getestet bis 6.18)
+SugarCube-Steuerung 2.0 (fuer SugarCube ab 8.0; der Regler Entdeckungsreise wirkt erst ab 9.0)
 
 Desktop-App fuer SugarCube: Einstellungen eines Players aendern, Profile anwenden und
 speichern, Anker setzen, Rhythmus-Phase und Messung anzeigen, einen Ausgangstitel suchen
@@ -6,7 +6,7 @@ und den Mix von dort starten.
 
 Voraussetzungen
 - Python 3 von python.org (nur Standardbibliothek, tkinter ist dabei)
-- SugarCube ab 6.12 auf dem LMS, fuer Anker ab 6.13
+- SugarCube ab 8.0 auf dem LMS
 - LMS-Weboberflaeche erreichbar (meist Port 9000); die App nutzt deren JSON-RPC-Schnittstelle
 - optional MusicIP auf demselben Rechner wie LMS, Port 10002: daraus liest die App die
   Teilmengen fuer den Rhythmus (Filter "... Fast" und "... Slow")
@@ -23,6 +23,11 @@ Linux / macOS: python3 sugarcube_steuerung.pyw
 Die App legt ihre Einstellungen (Server, Player, Fenster) in sugarcube_steuerung.json im
 selben Ordner ab. Ist LMS mit Passwort geschuetzt, dort zusaetzlich eintragen:
   "user": "name", "password": "passwort"
+
+Neu in 2.0
+- Passend zu SugarCube 9.0: Die Zeile "Smart Pick" entfaellt (Smart Pick ist immer an),
+  neu ist der Regler "Entdeckungsreise" (0 = aus bis 4 = selten Gespieltes stark bevorzugt).
+  Mit SugarCube 8.0 bleibt dieser Regler leer und laesst sich nicht setzen.
 
 Ohne jede Gewaehrleistung.
 Fragen und Fehler: https://github.com/Capricorn-lms/sugarcube/issues

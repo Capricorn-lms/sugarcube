@@ -14,6 +14,34 @@ Unverändert übernommen: alle übrigen Dateien, einschließlich `README.md` mit
 
 ---
 
+## 9.0 – Alpha 1 (8.99.1), Dezember 2026
+
+Großes Aufräumen. Smart Pick ist jetzt die einzige Auswahl, und alles, was Smart Pick
+ersetzt oder was mit Musikauswahl nichts zu tun hat, ist entfernt – samt Code.
+
+- **Smart Pick immer an.** Der Schalter entfällt. Das alte Verhalten („nimm den ähnlichsten
+  Titel“) entspricht Ähnlichkeits-Fokus 0, Rating-Gewicht 0, Mindest-Sterne 0.
+- **Entfernt:** Wobble; der TrackStat-Block (Sortierung nach zuletzt gespielt, Playcount,
+  Rating und die drei Sperren); Vintage Mode; „Remember Played Tracks“ und „Forget when
+  Playlist Cleared“; Lautstärke nachts absenken, automatischer Sleep, Fade beim
+  Titelwechsel; MusicIP-Recipe und Mix-Typ „Artist“; Google Traffic; Duplication Tweak;
+  „Enable TrackStat“ (TrackStat wird genutzt, wenn die Rating-Quelle „Automatisch“ ist und
+  TrackStat installiert ist); Live-View-Breite und Menü-Gewichte.
+- **Beim ersten Start** übernimmt SugarCube alte Einstellungen: Wer Smart Pick aus hatte,
+  bekommt Fokus und Mindest-Sterne passend zu Wobble und TrackStat-Sperren. Die bisherigen
+  drei Felder für dauerhaft gesperrte Interpreten und Genres wandern in die neuen Listen.
+- **Neu: Entdeckungsreise** (0–4). Selten gespielte Titel bekommen mehr Gewicht.
+- **Neu: Dauerhaft gesperrte Interpreten und Genres** als Listen beliebiger Länge,
+  ein Eintrag pro Zeile.
+- **Wiederholungen** als eigener Abschnitt: Tage, Interpret, Album, Various Artists.
+- **Immer an statt Schalter:** Shuffle wird beim Mixen ausgeschaltet, „Andere Titel des
+  Albums spielen“ wird gesetzt, und SugarCube legt immer genau einen Titel nach.
+- **FreeStyle** folgt den Regeln von Smart Pick (Sterne, Wiederholungssperre, Sperren) und
+  wählt aus 200 statt 10 Zufallstiteln.
+- Einstellungsseiten neu gegliedert; selten Gebrauchtes unter „Weitere Optionen“.
+- SugarCube-Steuerung 2.0 passt dazu (ohne Smart-Pick-Schalter, mit Entdeckungsreise).
+- Live View: Das Bild am Knopf „Add Track“ wird wieder angezeigt.
+
 ## 8.0.1 – Dezember 2026
 
 - **Live View:** Die Knöpfe Play Album, Add Album und Add Track funktionierten in keinem

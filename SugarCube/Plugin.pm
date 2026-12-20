@@ -39,7 +39,9 @@
 #   2026-12  v6.20  project moved to GitHub (Capricorn-lms/sugarcube)
 #   2026-12  v8.0   fixes from AF's fork (skin-independent links, warnings),
 #                   Vintage Mode moved up with warning, Spicefly name dropped
-#   2026-12  v8.0.1 Live View: album/track buttons work again (player id fix)
+#   2026-12  v9.0   (alpha 8.99.x) Smart Pick only; Wobble, TrackStat block,
+#                   Vintage, volume/sleep/fade, recipe, artist mix, Google
+#                   Traffic removed; block lists; Entdeckungsreise
 # Details: CHANGELOG.md. Distributed at https://github.com/Capricorn-lms/sugarcube
 # This modified version is released under the GNU General Public License
 # v3.0 (full text in README.md), WITHOUT ANY WARRANTY.
@@ -68,7 +70,6 @@ use Slim::Utils::OSDetect;
 use Plugins::SugarCube::Settings;
 use Plugins::SugarCube::PlayerSettings;
 use Plugins::SugarCube::Breakout;
-# Traffic module is loaded only when enabled (8.0, as in AF's fork)
 use Plugins::SugarCube::ProtocolHandler;
 use Scalar::Util qw(blessed);
 use Slim::Utils::Timers;
@@ -102,8 +103,6 @@ my $htmlTemplateLV    = 'plugins/SugarCube/settings/liveview.html';
 my $htmlQuickPlay     = 'plugins/SugarCube/settings/quickplay.html';
 my %nowPlayingmapping = ( 'pause.hold' => 'quietnext', );
 my $global_quickmix    = 0;  # if quick fire mix from currently playing selected
-my %slide_start_volume = (); # Holds clients volume level before sliding
-my %global_slide_on    = (); # Holds clients status if volume sliding
 my $mixstatus          = ''; # Holds status of MusicIP service
 my %lastGoodSeed       = (); # Smart Pick: last seed path that met the rating floor
 my %rhythm             = (); # mood rhythm state per player
@@ -274,10 +273,6 @@ sub initPlugin {
     Slim::Control::Request::addDispatch(
         [ 'sugarcube', 'genre', '_genre' ],
         [ 1, 0, 0, \&jive_menu_save_genre ]
-    );
-    Slim::Control::Request::addDispatch(
-        [ 'sugarcube', 'artist', '_artist' ],
-        [ 1, 0, 0, \&jive_menu_save_artist ]
     );
     Slim::Control::Request::addDispatch(
         [ 'sugarcube', 'players', '_sendplayer' ],
@@ -679,61 +674,6 @@ sub jiveSugarCubeMenu {
 
         {
             text =>
-              Slim::Utils::Strings::string('PLUGIN_SUGARCUBE_JIVE_VOLUME_FADE'),
-            choiceStrings => [
-                ucfirst( Slim::Utils::Strings::string('OFF') ),
-                ucfirst( Slim::Utils::Strings::string('ON') )
-            ],
-            selectedIndex =>
-              $prefs->client($client)->get('sugarcube_volume_flag') + 1,
-            actions => {
-                do => {
-                    choices => [
-                        {
-                            player => 0,
-                            cmd    => [
-                                'sugarcube', 'setting',
-                                'sugarcube_volume_flag:0'
-                            ],
-                        },
-                        {
-                            player => 0,
-                            cmd    => [
-                                'sugarcube', 'setting',
-                                'sugarcube_volume_flag:1'
-                            ],
-                        },
-                    ]
-                },
-            },
-        },
-        {
-            text => Slim::Utils::Strings::string('PLUGIN_SUGARCUBE_JIVE_SLEEP'),
-            choiceStrings => [
-                ucfirst( Slim::Utils::Strings::string('OFF') ),
-                ucfirst( Slim::Utils::Strings::string('ON') )
-            ],
-            selectedIndex => $prefs->client($client)->get('sugarcube_sleep') +
-              1,
-            actions => {
-                do => {
-                    choices => [
-                        {
-                            player => 0,
-                            cmd =>
-                              [ 'sugarcube', 'setting', 'sugarcube_sleep:0' ],
-                        },
-                        {
-                            player => 0,
-                            cmd =>
-                              [ 'sugarcube', 'setting', 'sugarcube_sleep:1' ],
-                        },
-                    ]
-                },
-            },
-        },
-        {
-            text =>
               Slim::Utils::Strings::string('PLUGIN_SUGARCUBE_JIVE_UPNEXT'),
             choiceStrings => [
                 ucfirst( Slim::Utils::Strings::string('OFF') ),
@@ -758,39 +698,12 @@ sub jiveSugarCubeMenu {
                 },
             },
         },
-
-        {
-            text =>
-              Slim::Utils::Strings::string('PLUGIN_SUGARCUBE_JIVE_SHUFFLE'),
-            choiceStrings => [
-                ucfirst( Slim::Utils::Strings::string('OFF') ),
-                ucfirst( Slim::Utils::Strings::string('ON') )
-            ],
-            selectedIndex => $prefs->client($client)->get('sugarcube_shuffle')
-              + 1,
-            actions => {
-                do => {
-                    choices => [
-                        {
-                            player => 0,
-                            cmd =>
-                              [ 'sugarcube', 'setting', 'sugarcube_shuffle:0' ],
-                        },
-                        {
-                            player => 0,
-                            cmd =>
-                              [ 'sugarcube', 'setting', 'sugarcube_shuffle:1' ],
-                        },
-                    ]
-                },
-            },
-        },
         {
             text =>
               Slim::Utils::Strings::string('PLUGIN_SUGARCUBE_JIVE_MIXTYPE'),
             selectedIndex => $prefs->client($client)->get('sugarcube_mix_type')
               + 1,
-            choiceStrings => [ "None", "Filter", "Genre", "Artist" ],
+            choiceStrings => [ "None", "Filter", "Genre" ],
             actions       => {
                 do => {
                     choices => [
@@ -809,22 +722,7 @@ sub jiveSugarCubeMenu {
                             cmd =>
                               [ 'sugarcube', 'setting', 'sugarcube_mixtype:2' ],
                         },
-                        {
-                            player => 0,
-                            cmd =>
-                              [ 'sugarcube', 'setting', 'sugarcube_mixtype:3' ],
-                        },
                     ],
-                },
-            },
-        },
-        {
-            text    => Slim::Utils::Strings::string('PLUGIN_ARTISTS'),
-            actions => {
-                go => {
-                    player => 0,
-                    cmd =>
-                      [ 'sugarcube', 'setting', 'sugarcube_artisttypes:0' ],
                 },
             },
         },
@@ -1048,57 +946,6 @@ sub filter_filter {
                 do => {
                     player => 0,
                     cmd    => [ 'sugarcube', 'filters', $filter ],
-                },
-            },
-          };
-    }
-
-    my $numitems = scalar(@filtermenu);
-
-    $request->addResult( "base", { window => { titleStyle => 'noidea' } } );
-    $request->addResult( "count",  $numitems );
-    $request->addResult( "offset", 0 );
-    my $cnt = 0;
-    for my $eachPreset ( @filtermenu[ 0 .. $#filtermenu ] ) {
-        $request->setResultLoopHash( 'item_loop', $cnt, $eachPreset );
-        $cnt++;
-    }
-
-    $request->setStatusDone();
-
-    Slim::Control::Jive::sliceAndShip( $request, $client, \@filtermenu );
-}
-
-sub artist_filter {
-    $log->debug("artist_filter\n");
-    my $request = shift;
-    my $client  = $request->client();
-
-    my $artists = Plugins::SugarCube::PlayerSettings::getArtistsList($client);
-
-    my @listRef = ();
-    foreach my $artist ( sort keys %$artists ) {
-        push @listRef, $artists->{$artist};
-    }
-
-    my $activefilter = $prefs->client($client)->get('sugarcube_artist');
-
-    my @filtermenu = ();
-    my $val;
-    foreach my $artist (@listRef) {
-        if ( $artist eq $activefilter ) {
-            $val = 1;
-        }
-        else { $val = 0; }
-        push @filtermenu,
-          {
-            id      => $artist,
-            text    => $artist,
-            radio   => $val,
-            actions => {
-                do => {
-                    player => 0,
-                    cmd    => [ 'sugarcube', 'artist', $artist ],
                 },
             },
           };
@@ -1364,25 +1211,6 @@ sub jive_menu_save_genre {
     $request->setStatusDone();
 }
 
-sub jive_menu_save_artist {
-    my $request = shift;
-    my $client  = $request->client();
-
-    $log->debug("jive_menu_save_artist\n");
-
-    if ( !defined $client ) {
-        $request->setStatusNeedsClient();
-        return;
-    }
-    if ( defined( $request->getParam('_artist') ) ) {
-        $log->debug("Save Artist . $request->getParam('_artist') \n");
-        $prefs->client($client)
-          ->set( 'sugarcube_artist', $request->getParam('_artist') );
-    }
-    $request->setStatusDone();
-}
-
-# Jive Menu Save Filter
 sub jive_menu_save_filter {
     my $request = shift;
     my $client  = $request->client();
@@ -1411,11 +1239,6 @@ sub jiveSugarCubeSetting {
 
     if ( !defined $client ) { $request->setStatusNeedsClient(); return; }
 
-    if ( defined( $request->getParam('sugarcube_volume_flag') ) ) {
-        $prefs->client($client)
-          ->set( 'sugarcube_volume_flag',
-            $request->getParam('sugarcube_volume_flag') );
-    }
     if ( defined( $request->getParam('sugarcube_next') ) ) {
         SugarCubeReplaceNext($client);
     }
@@ -1436,10 +1259,6 @@ sub jiveSugarCubeSetting {
     }
 
     # goes into a random loop for reasons unknown
-    if ( defined( $request->getParam('sugarcube_artisttypes') ) ) {
-        artist_filter($request);
-    }
-
     if ( defined( $request->getParam('sugarcube_filtertypes') ) ) {
         filter_filter($request);
     }
@@ -1460,10 +1279,6 @@ sub jiveSugarCubeSetting {
         my $request   = $player->execute( ["play"] );
     }
 
-    if ( defined( $request->getParam('sugarcube_sleep') ) ) {
-        $prefs->client($client)
-          ->set( 'sugarcube_sleep', $request->getParam('sugarcube_sleep') );
-    }
     if ( defined( $request->getParam('sugarcube_status') ) ) {
         $prefs->client($client)
           ->set( 'sugarcube_status', $request->getParam('sugarcube_status') );
@@ -1471,10 +1286,6 @@ sub jiveSugarCubeSetting {
             SugarCubeEnabled($client);
         }
         else { SugarCubeDisabled($client) }
-    }
-    if ( defined( $request->getParam('sugarcube_shuffle') ) ) {
-        $prefs->client($client)
-          ->set( 'sugarcube_shuffle', $request->getParam('sugarcube_shuffle') );
     }
     if ( defined( $request->getParam('sugarcube_upnext') ) ) {
         $prefs->client($client)
@@ -1551,10 +1362,6 @@ sub setMode {
     if ( $method eq 'pop' ) { Slim::Buttons::Common::popMode($client); return; }
     my $sugarcube_status = $prefs->client($client)->get('sugarcube_status');
     my $sugarcube_upnext = $prefs->client($client)->get('sugarcube_upnext');
-    my $sugarcube_volume_flag =
-      $prefs->client($client)->get('sugarcube_volume_flag');
-    my $sugarcube_sleep   = $prefs->client($client)->get('sugarcube_sleep');
-    my $sugarcube_shuffle = $prefs->client($client)->get('sugarcube_shuffle');
 
     my @topMenuItems = ();
     push @topMenuItems, '{PLUGIN_SUGARCUBE_KICKOFF}';
@@ -1568,33 +1375,14 @@ sub setMode {
     push @topMenuItems, '{PLUGIN_JIVE_NEXT}';
     push @topMenuItems, '{PLUGIN_SG_PLAYALBUM}';    #test
 
-    if ( $sugarcube_sleep == 1 ) {
-        push @topMenuItems, '{PLUGIN_SUGARCUBE_SLEEP_OFF}';
-    }
-    if ( $sugarcube_sleep == 0 ) {
-        push @topMenuItems, '{PLUGIN_SUGARCUBE_SLEEP_ON}';
-    }
-    if ( $sugarcube_volume_flag == 1 ) {
-        push @topMenuItems, '{PLUGIN_SUGARCUBE_VOLUME_FADE_OFF}';
-    }
-    if ( $sugarcube_volume_flag == 0 ) {
-        push @topMenuItems, '{PLUGIN_SUGARCUBE_VOLUME_FADE_ON}';
-    }
     if ( $sugarcube_upnext == 1 ) {
         push @topMenuItems, '{PLUGIN_SUGARCUBE_UPNEXT_OFF}';
     }
     if ( $sugarcube_upnext == 0 ) {
         push @topMenuItems, '{PLUGIN_SUGARCUBE_UPNEXT_ON}';
     }
-    if ( $sugarcube_shuffle == 1 ) {
-        push @topMenuItems, '{PLUGIN_SUGARCUBE_SHUFFLEOFF}';
-    }
-    if ( $sugarcube_shuffle == 0 ) {
-        push @topMenuItems, '{PLUGIN_SUGARCUBE_SHUFFLEON}';
-    }
     push @topMenuItems, '{PLUGIN_FILTERS}';
     push @topMenuItems, '{PLUGIN_GENRES}';
-    push @topMenuItems, '{PLUGIN_ARTISTS}';
 
     push @topMenuItems, '{PLUGIN_SC_MENU_MIXTYPE}';
 
@@ -1636,20 +1424,8 @@ sub enterCategoryItem {
 
     my $client = shift;
     my $item   = shift;
-    if ( $item eq '{PLUGIN_SUGARCUBE_VOLUME_FADE_ON}' ) {
-        ToggleVolume( $client, $item );
-    }
-    elsif ( $item eq '{PLUGIN_SUGARCUBE_KICKOFF}' ) {
+    if ( $item eq '{PLUGIN_SUGARCUBE_KICKOFF}' ) {
         AutoStartMix( $client, $item );
-    }
-    elsif ( $item eq '{PLUGIN_SUGARCUBE_VOLUME_FADE_OFF}' ) {
-        ToggleVolume( $client, $item );
-    }
-    elsif ( $item eq '{PLUGIN_SUGARCUBE_SLEEP_ON}' ) {
-        ToggleSleep( $client, $item );
-    }
-    elsif ( $item eq '{PLUGIN_SUGARCUBE_SLEEP_OFF}' ) {
-        ToggleSleep( $client, $item );
     }
     elsif ( $item eq '{PLUGIN_SUGARCUBE_INJECTOR_ON}' ) {
         ToggleInjector( $client, $item );
@@ -1662,12 +1438,6 @@ sub enterCategoryItem {
     }
     elsif ( $item eq '{PLUGIN_SUGARCUBE_UPNEXT_OFF}' ) {
         UpNext( $client, $item );
-    }
-    elsif ( $item eq '{PLUGIN_SUGARCUBE_SHUFFLEON}' ) {
-        Shuffle( $client, $item );
-    }
-    elsif ( $item eq '{PLUGIN_SUGARCUBE_SHUFFLEOFF}' ) {
-        Shuffle( $client, $item );
     }
     elsif ( $item eq '{PLUGIN_JIVE_NEXT}' ) {
         SugarCubeReplaceNext($client);
@@ -1771,61 +1541,11 @@ sub enterCategoryItem {
         );
         $client->update();
     }
-    elsif ( $item eq '{PLUGIN_ARTISTS}' ) {
-        my $genres =
-          Plugins::SugarCube::PlayerSettings::getArtistsList($client);
-        my @listRef = ();
-        foreach my $genre ( sort keys %$genres ) {
-            push @listRef, $genres->{$genre};
-        }
-        Slim::Buttons::Common::pushModeLeft(
-            $client,
-            'INPUT.Choice',
-            {
-                header         => '{PLUGIN_ARTISTS}',
-                headerAddCount => 1,
-                listRef        => \@listRef,
-                modeName       => 'MYSUGARCUBE',
-                overlayRef     => sub {
-                    my ( $client, $account ) = @_;
-                    my $curAccount =
-                      $prefs->client($client)->get('sugarcube_artist');
-                    if ( $account eq $curAccount ) {
-                        return [ undef, '[X]' ];
-                    }
-                    else {
-                        return [ undef, '[ ]' ];
-                    }
-                },
-                callback => sub {
-                    my ( $client, $exittype ) = @_;
-                    $exittype = uc $exittype;
-                    if ( $exittype eq 'LEFT' ) {
-                        Slim::Buttons::Common::popModeRight($client);
-                    }
-                    elsif ( $exittype eq 'RIGHT' ) {
-                        my $value = $client->modeParam('valueRef');
-
-                        $prefs->client($client)
-                          ->set( 'sugarcube_artist', "$value" );
-                        $client->update();
-
-                    }
-                    else {
-                        $client->bumpRight;
-                    }
-                },
-            }
-        );
-        $client->update();
-    }
-
     elsif ( $item eq '{PLUGIN_SC_MENU_MIXTYPE}' ) {
         my @listRef = ();
         push @listRef, '(None)';
         push @listRef, 'Filter Mixing';
         push @listRef, 'Genre Mixing';
-        push @listRef, 'Artist Mixing';
 
         Slim::Buttons::Common::pushModeLeft(
             $client,
@@ -1938,10 +1658,7 @@ sub kickoff {
       if length $track;                        # if Track isnt empty
 
 # Dynamic queuing - if we are playing the last track in the current playing queue
-    my $sugarcube_dynamicq = $prefs->client($client)->get('sugarcube_dynamicq')
-      ;                                        # Check dynamic queueing enabled
-
-    if ( $sugarcube_dynamicq == 1 ) {
+    {    # 9.0: dynamic queuing is always on (one track ahead)
         my $scposition = Plugins::SugarCube::Breakout::CheckPosition($client)
           ;    #  If we dont require a track exit the routine
 
@@ -1981,7 +1698,7 @@ sub kickoff {
         }
         my $seed = $untouchedtrack;
         my $sp   = Plugins::SugarCube::Breakout::smartPrefs($client);
-        if ( $sp->{sugarcube_smartpick} == 1 && $sp->{sugarcube_seedguard} == 1 )
+        if ( $sp->{sugarcube_seedguard} == 1 )
         {
             # A low-rated current track (e.g. after a fallback or a manual
             # choice) would pull the mix away. Seed from the last track that
@@ -2072,136 +1789,19 @@ sub FreeStyle {
     Plugins::SugarCube::Breakout::AlbumArtistTracker( $client, $PlayAlbum,
         $PlayArtist );    # Save current Album, Save current Artist
 
-    my $dbh           = Slim::Schema->storage->dbh();
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    ## When TrackStat is ENABLED
-    my $sugarlvTS = Plugins::SugarCube::Breakout::useTrackStat();
-    if ( $sugarlvTS == 1 ) {
-        my $query =
-"SELECT tracks.url, tracks.title, albums.title, genres.name, contributors.name, track_statistics.playCount, track_statistics.rating, track_statistics.lastPlayed, tracks.coverid, tracks.album, tracks.id FROM contributors, tracks INNER JOIN genre_track ON (genre_track.track = tracks.id) INNER JOIN track_statistics ON (tracks.url = track_statistics.url) INNER JOIN genres ON (genre_track.genre = genres.id) INNER JOIN albums ON (tracks.album = albums.id) INNER JOIN contributor_track ON tracks.id = contributor_track.track AND contributor_track.contributor = contributors.id AND contributor_track.role in (1,6) WHERE tracks.url = ";
-
-        my $changeindex = 0;
-        foreach (@unique) {
-            my $addme = $dbh->quote( $unique[$changeindex] );
-            $query = ( $query . $addme . " OR tracks.url = " );
-            $changeindex++;
-        }
-        $query = substr( $query, 0, -17 );
-        $query = $query
-          . " group by tracks.url"
-          ;    # Handles multiple genres, last genre is the dominate one
-        my $sth = $dbh->prepare($query);
-        $sth->execute();
-
-        while ( my @results = $sth->fetchrow_array() ) {
-            push @quickone, $results[0], $results[1], $results[2], $results[3],
-              $results[4], $results[5], $results[6], $results[7], $results[8],
-              $results[9], $results[10];
-        }
-        if ( $sth->rows == 0 ) {
-            $log->debug("Failed to obtain LMS metadata from database\n\n")
-              ;    # Need to do something probably :)
-        }
-
-    }
-    else {
-###
-        # NO TrackStat - When TrackStat is DISABLED - Normal Function
-###
-        my $query =
-"SELECT tracks.url, tracks.title, albums.title, genres.name, contributors.name, tracks.coverid, tracks.album, tracks.id FROM contributors, tracks INNER JOIN genre_track ON (genre_track.track = tracks.id) INNER JOIN genres ON (genre_track.genre = genres.id) INNER JOIN albums ON (tracks.album = albums.id) INNER JOIN contributor_track ON tracks.id = contributor_track.track AND contributor_track.contributor = contributors.id AND contributor_track.role in (1,6) WHERE tracks.url = ";
-
-        my $changeindex = 0;
-        foreach (@unique) {
-            my $addme = $dbh->quote( $unique[$changeindex] );
-            $query = ( $query . $addme . " OR tracks.url = " );
-            $changeindex++;
-        }
-        $query = substr( $query, 0, -17 );
-        $query = $query
-          . " group by tracks.url"
-          ;    # Handles multiple genres last genre is the dominate one
-        my $sth = $dbh->prepare($query);
-
-        $sth->execute();
-
-        while ( my @results = $sth->fetchrow_array ) {
-            push @quickone, $results[0], $results[1], $results[2], $results[3],
-              $results[4], ' ', ' ', ' ', $results[5], $results[6], $results[7];
-
-        }
-        if ( $sth->rows == 0 ) {
-            $log->debug("Failed to obtain LMS metadata from database\n\n")
-              ;    # Need to do something probably :)
-        }
-
-    }
-
-    Plugins::SugarCube::Breakout::myworkingset( $client, @quickone )
-      ;            # Save all our stuff
-    Plugins::SugarCube::Breakout::DropGenreAndXMas($client)
-      ;            # Drop Genres and Christmas
-    Plugins::SugarCube::Breakout::DropArtists($client);  # Drops blocked artists
-    Plugins::SugarCube::Breakout::DropAlbums($client);   # Drop Albums
-
+    # 9.0: FreeStyle uses the same rules as Smart Pick (stars, no-repeat
+    # days, queued tracks) instead of the old TrackStat block.
+    @quickone = Plugins::SugarCube::Breakout::fetchCandidates( $client, \@unique );
+    Plugins::SugarCube::Breakout::myworkingset( $client, @quickone );
+    Plugins::SugarCube::Breakout::DropGenreAndXMas($client);
     Plugins::SugarCube::Breakout::DropEmPunk($client);
-
-    # If TrackStat ENABLED
-    my $sugarlvTS = Plugins::SugarCube::Breakout::useTrackStat();
-
-    if ( $sugarlvTS == 1 ) {
-        $log->debug("Dropping as per TrackStat Block metrics\n");
-        Plugins::SugarCube::Breakout::droptsmetrics($client);
-
-        my $sugarcube_ts_recentplayed =
-          $prefs->client($client)->get('sugarcube_ts_recentplayed');
-        my $sugarcube_ts_playcount =
-          $prefs->client($client)->get('sugarcube_ts_playcount');
-        my $sugarcube_ts_rating =
-          $prefs->client($client)->get('sugarcube_ts_rating');
-
-        # TrackStat Settings default to 0 if not defined
-
-        if ( $sugarcube_ts_recentplayed eq '' ) {
-
-            #		$log->debug("sugarcube_ts_recentplayed; NOT defined\n");
-            $prefs->client($client)->set( 'sugarcube_ts_recentplayed', 0 );
-        }
-        if ( $sugarcube_ts_playcount eq '' ) {
-
-            #		$log->debug("sugarcube_ts_playcount; NOT defined\n");
-            $prefs->client($client)->set( 'sugarcube_ts_playcount', 0 );
-        }
-        if ( $sugarcube_ts_rating eq '' ) {
-
-            #		$log->debug("sugarcube_ts_rating; NOT defined\n");
-            $prefs->client($client)->set( 'sugarcube_ts_rating', 0 );
-        }
-
-        if (   ( $sugarcube_ts_playcount == 0 )
-            && ( $sugarcube_ts_rating == 0 )
-            && ( $sugarcube_ts_recentplayed == 0 ) )
-        {
-            #			$log->debug("TS 0 - Raw Pulling\n");
-            @myworkingset = Plugins::SugarCube::Breakout::mystuff($client)
-              ;    # Dont TS Sort just pull results
-
-        }
-        else {
-# Remove tracks TS rating between x  Remove tracks TS playcount x  Remove tracks TS played recently x
-            @myworkingset =
-              Plugins::SugarCube::Breakout::tssorting( $client,
-                $sugarcube_ts_recentplayed, $sugarcube_ts_playcount,
-                $sugarcube_ts_rating );
-        }
-    }
-    else {
-        #		$log->debug("No TrackStat Sorting Required Raw Pull\n");
-        @myworkingset = Plugins::SugarCube::Breakout::mystuff($client)
-          ;    # Dont TS Sort just pull results
-    }
+    Plugins::SugarCube::Breakout::DropQueued($client);
+    Plugins::SugarCube::Breakout::DropLowRating($client);
+    Plugins::SugarCube::Breakout::DropRecentlyPlayed($client);
+    Plugins::SugarCube::Breakout::DropArtists($client);
+    Plugins::SugarCube::Breakout::DropAlbums($client);
+    Plugins::SugarCube::Breakout::DropQueuedArtistsAlbums($client);
+    @myworkingset = Plugins::SugarCube::Breakout::mystuff($client);
 
 ###
     #    $log->debug("Normal SugarCube Mode\n\n");
@@ -2213,7 +1813,8 @@ sub FreeStyle {
     #$log->debug("First Track $song\n");
 
     if ( length($song) == 0 ) {
-        $song = randompuller($client);
+        $song = smartRandom($client);    # rated random, same rules
+        $song = randompuller($client) if !defined $song || $song eq '' || $song eq 'FAILED';
         $log->debug("Random Track Picked assumed Genre available\n");
 
         if ( $song eq 'FAILED' ) {
@@ -2257,11 +1858,7 @@ sub FreeStyle {
     # End of classic mode
 
     $#unique = -1;
-    my $sugarcube_volume_flag =
-      $prefs->client($client)->get('sugarcube_volume_flag');
-    if ( $sugarcube_volume_flag == 1 ) { slideVolume($client); }
     Plugins::SugarCube::Breakout::playlistcull($client);
-    sleepplayer($client);
 
 }
 ###
@@ -2402,275 +1999,51 @@ sub gotMIP {
 
     # END OF ALARM CHECK
 
-    my $sugarlvTS = Plugins::SugarCube::Breakout::useTrackStat();    # Show TrackStat
-    my $smart =
-      ( Plugins::SugarCube::Breakout::smartPrefs($client)->{sugarcube_smartpick}
-          == 1
-          && $creator ne 'SpiceflyONE' ) ? 1 : 0;
+    # 9.0: Smart Pick is the only selection. The one-off MusicIP mix
+    # (SpiceflyONE) still queues MusicIP's list as it comes, without drops.
+    my $smart = ( $creator ne 'SpiceflyONE' ) ? 1 : 0;
 
     # Metadata incl. rating/playcount/lastplayed, kept in MusicIP order
-    # (the original query returned the tracks sorted by path, so "first" and
-    # "wobble" did not mean "most similar")
     @quickone = Plugins::SugarCube::Breakout::fetchCandidates( $client, \@unique );
     if ( !@quickone ) {
         $log->debug("Failed to obtain LMS metadata from database\n\n");
     }
     Plugins::SugarCube::Breakout::myworkingset( $client, @quickone );
 
-    if ( $creator ne 'SpiceflyONE' ) {    # quick fire mix skips all drops
+    if ($smart) {
         # Hard reasons first, soft reasons (recent artist/album) last.
         # Each drop only touches rows that are still OK.
         Plugins::SugarCube::Breakout::DropGenreAndXMas($client);
         Plugins::SugarCube::Breakout::DropEmPunk($client);
         Plugins::SugarCube::Breakout::DropQueued($client);
-        if ($smart) {
-            Plugins::SugarCube::Breakout::DropLowRating($client);
-            Plugins::SugarCube::Breakout::DropRecentlyPlayed($client);
-        }
+        Plugins::SugarCube::Breakout::DropLowRating($client);
+        Plugins::SugarCube::Breakout::DropRecentlyPlayed($client);
         Plugins::SugarCube::Breakout::DropArtists($client);
         Plugins::SugarCube::Breakout::DropAlbums($client);
-        Plugins::SugarCube::Breakout::DropQueuedArtistsAlbums($client) if $smart;
-        if ( !$smart && $sugarlvTS == 1 ) {
-            Plugins::SugarCube::Breakout::droptsmetrics($client);
-        }
+        Plugins::SugarCube::Breakout::DropQueuedArtistsAlbums($client);
     }
+    @myworkingset = Plugins::SugarCube::Breakout::mystuff($client);
 
-    if ( !$smart && $sugarlvTS == 1 && $creator ne 'SpiceflyONE' ) {
-        my $sugarcube_ts_recentplayed =
-          $prefs->client($client)->get('sugarcube_ts_recentplayed');
-        my $sugarcube_ts_playcount =
-          $prefs->client($client)->get('sugarcube_ts_playcount');
-        my $sugarcube_ts_rating =
-          $prefs->client($client)->get('sugarcube_ts_rating');
-
-        # TrackStat Settings default to 0 if not defined
-        if ( $sugarcube_ts_recentplayed eq '' ) {
-            $prefs->client($client)->set( 'sugarcube_ts_recentplayed', 0 );
-        }
-        if ( $sugarcube_ts_playcount eq '' ) {
-            $prefs->client($client)->set( 'sugarcube_ts_playcount', 0 );
-        }
-        if ( $sugarcube_ts_rating eq '' ) {
-            $prefs->client($client)->set( 'sugarcube_ts_rating', 0 );
-        }
-
-        if (   ( $sugarcube_ts_playcount == 0 )
-            && ( $sugarcube_ts_rating == 0 )
-            && ( $sugarcube_ts_recentplayed == 0 ) )
-        {
-            @myworkingset = Plugins::SugarCube::Breakout::mystuff($client);
-        }
-        else {
-            @myworkingset =
-              Plugins::SugarCube::Breakout::tssorting( $client,
-                $sugarcube_ts_recentplayed, $sugarcube_ts_playcount,
-                $sugarcube_ts_rating );
-        }
-    }
-    else {
-        @myworkingset = Plugins::SugarCube::Breakout::mystuff($client);
-    }
-###
-### MUSICIP VINTAGE MODE
-### Limitations; Live View and tracks within the queue stack can be from the same album
-###
-    my $sugarcube_vintage = $prefs->client($client)->get('sugarcube_vintage');
-    if ( ( $sugarcube_vintage == 1 ) || ( $creator eq 'SpiceflyONE' ) ) {
+    if ( !$smart ) {
+        # One-off mix: queue the whole MusicIP list
         my $arraysize = scalar $#myworkingset + 1;
-
-        # Divide by 10 = number of tracks
         if ( $arraysize != 0 ) {
             my $stack_size = $arraysize / 10;
             for ( my $i = 0 ; $i < $stack_size ; $i++ ) {
-                if ( $creator eq 'SpiceflyONE' ) {
-                }
-                else {
-                    $log->debug(
-                        "Vintage Mode; Save History; $myworkingset[$i*10]\n");
-
-                    Plugins::SugarCube::Breakout::SaveHistory(
-                        $client,
-                        $myworkingset[ ( $i * 10 ) + 4 ],
-                        $myworkingset[ ( $i * 10 ) + 1 ],
-                        $myworkingset[ ( $i * 10 ) + 2 ],
-                        $myworkingset[ ( $i * 10 ) + 3 ],
-                        $myworkingset[ ( $i * 10 ) + 8 ],
-                        $myworkingset[ ( $i * 10 ) + 9 ]
-                    );
-                }
-                addtrack( $client, $myworkingset[ $i * 10 ] )
-                  ;    # song is hashed up
+                addtrack( $client, $myworkingset[ $i * 10 ] );
             }
         }
         else {
-            $log->debug("Vintage Mode with no Tracks\n");
+            $log->debug("One-off mix with no tracks\n");
             gotErrorContinue( $client, $http );
         }
-
     }
     else {
-###
-###	Just take a single track
-###
-
-        if ($smart) {
-            $song = smartSelect( $client, $creator, $params );
-            if ( defined $song && !ref $song && $song eq 'DEFER' ) {
-                $#unique = -1;    # a follow-up request is under way
-                return;
-            }
+        $song = smartSelect( $client, $creator, $params );
+        if ( defined $song && !ref $song && $song eq 'DEFER' ) {
+            $#unique = -1;    # a follow-up request is under way
+            return;
         }
-        else {    # original selection (first / wobble)
-        my $sugarcube_wobble = $prefs->client($client)->get('sugarcube_wobble');
-        if (   $sugarcube_wobble == 1
-            || $sugarcube_wobble == 2
-            || $sugarcube_wobble == 3 )
-        {
-
-            #	$log->debug("Wobble Mode Active\n");
-
-## 0 (Disabled)
-## 1 Tight Wobble (First 3)
-## 2 Medium Wobble (First 5)
-## 3 Loose Wobble (Any)
-
-            my $arraysize = scalar @myworkingset;
-
-            my $random_number = 0;
-
-            #divide by 10 = number of tracks
-            if ( $arraysize != 0 ) {
-
-                $random_number = ( $arraysize / 10 );
-
-                #		$log->debug("Random Sized array; $random_number\n");
-
-                if ( $sugarcube_wobble == 1 && $arraysize > 31 ) {
-                    $random_number = int( rand(3) );   ## Number between 0 and 3
-
-                    $random_number = $random_number * 10;
-                }
-                elsif ( $sugarcube_wobble == 2 && $arraysize > 51 ) {
-                    $random_number =
-                      int( rand($random_number) );     ## Number between 0 and 5
-
-                    $random_number = $random_number * 10;
-                }
-                else {
-                    $random_number = int( rand($random_number) )
-                      ;    ## Number between 0 and random_number (Max)
-
-                    $random_number = $random_number * 10;
-                }
-
-                $song = $myworkingset[$random_number];
-
-                #		$log->debug("Pushing to Save History;$song\n");
-                Plugins::SugarCube::Breakout::SaveHistory(
-                    $client,
-                    $myworkingset[ $random_number + 4 ],
-                    $myworkingset[ $random_number + 1 ],
-                    $myworkingset[ $random_number + 2 ],
-                    $myworkingset[ $random_number + 3 ],
-                    $myworkingset[ $random_number + 8 ],
-                    $myworkingset[ $random_number + 9 ]
-                );
-
-            }
-            else {
-                $log->debug(
-"Not enough tracks for Wobbling - Nothing to push to Save History\n"
-                );
-                $log->debug(
-                    "Getting a Random Track based on Playing Tracks Genre\n");
-                $song = randompuller($client);
-
-                if ( $song eq 'FAILED' ) {
-                    $log->debug(
-"RandomPuller (Genre) Failed, likely no playing track or track has no Genre to use\n"
-                    );
-                    $song = Plugins::SugarCube::Breakout::getRealRandom();
-                    $log->debug("getRealRandom returned with $song\n");
-                }
-            }
-            $log->debug("Asking LMS to Queue Track;$song\n");
-            $song = Slim::Schema->rs('Track')->objectForUrl($song);
-
-        }
-        else {
-
-            # SELECT THE FIRST TRACK AND ADD DETAILS INTO OUR HISTORY ARRAY
-            $song = $myworkingset[0];
-
-            if ( length($song) == 0 ) {
-
-                $log->debug(
-"No enough Tracks available could be selection has discounted all tracks, genre, artist blocking etc; $song\n"
-                );
-
-                my $creator = $params->{'caller'}
-                  ;    # CHECK WHETHER ASYNC WAS FROM ALARM or AUTOMIX
-
-                # ALARM CHECK
-                if (   ( $creator eq 'SpiceflyAutoMix' )
-                    || ( $creator eq 'SpiceflyAlarm' ) )
-                {
-                    my $scalarm_genre =
-                      $prefs->client($client)->get('scalarm_genre')
-                      ;    # Get Genre from prefs
-                    my (
-                        $SCTRACKURL,   $CurrentArtist, $CurrentTrack,
-                        $CurrentAlbum, $CurrentGenre,  $CurrentAlbumArt,
-                        $FullAlbum
-                      )
-                      = Plugins::SugarCube::Breakout::getRandom( $client,
-                        $scalarm_genre );    # Get Random based on prefs
-                    $song = $SCTRACKURL;
-                    $log->debug(
-"Get Track from LMS based on;$scalarm_genre and got track;$song\n"
-                    );
-                }
-                else {
-                    if ( length($song) == 0 ) {
-                        $song = randompuller($client)
-                          ; # Random track selector assuming that we have a track currently playing (otherwise it will fail)
-                        $log->debug(
-"First Track from MIP was empty.  Got Random Track instead;$song\n"
-                        );
-                    }
-                }
-                if ( ( length($song) == 0 ) || ( $song eq 'FAILED' ) ) {
-                    $log->debug(
-"Track still not good have;$song .Getting RealRandom track to use\n"
-                    );
-                    $song = Plugins::SugarCube::Breakout::getRealRandom();
-                    $log->debug("getRealRandom returned with $song\n");
-                }
-            }
-            else {
-                if ( length( $myworkingset[8] ) == 0 ) {
-                    $myworkingset[8] = "0";
-                }
-                $upnartist{$client}    = $myworkingset[4];
-                $upntrack{$client}     = $myworkingset[1];
-                $upnalbum{$client}     = $myworkingset[2];
-                $upngenre{$client}     = $myworkingset[3];
-                $upnalbumart{$client}  = $myworkingset[8];
-                $upnfullalbum{$client} = $myworkingset[9];
-                $log->debug(
-"\nInserting into Database; $myworkingset[4] : $myworkingset[1]\n"
-                );
-                Plugins::SugarCube::Breakout::SaveHistory(
-                    $client,          $myworkingset[4], $myworkingset[1],
-                    $myworkingset[2], $myworkingset[3], $myworkingset[8],
-                    $myworkingset[9]
-                );
-            }
-
-            $log->debug("Asking LMS to Queue Track;\n$song\n");
-            $song = Slim::Schema->rs('Track')->objectForUrl($song);
-        }
-        }    # end of original selection
 
         if ( length($song) == 0 ) {
             $log->info(
@@ -2684,11 +2057,7 @@ sub gotMIP {
     # End of classic mode
 
     $#unique = -1;
-    my $sugarcube_volume_flag =
-      $prefs->client($client)->get('sugarcube_volume_flag');
-    if ( $sugarcube_volume_flag == 1 ) { slideVolume($client); }
     Plugins::SugarCube::Breakout::playlistcull($client);
-    sleepplayer($client);
 
     my $creator = $params->{'caller'};
 
@@ -2826,7 +2195,6 @@ sub smartSelect {
 sub rhythmOffReason {
     my $client = shift;
     my $sp = Plugins::SugarCube::Breakout::smartPrefs($client);
-    return 'Smart Pick off' unless $sp->{sugarcube_smartpick} == 1;
     return "m=$sp->{sugarcube_rhythm_fast} n=$sp->{sugarcube_rhythm_slow}"
       unless $sp->{sugarcube_rhythm_fast} > 0 && $sp->{sugarcube_rhythm_slow} > 0;
     my $mode = $prefs->client($client)->get('sugarcube_mode');
@@ -2837,7 +2205,6 @@ sub rhythmOffReason {
 sub rhythmActive {
     my $client = shift;
     my $sp = Plugins::SugarCube::Breakout::smartPrefs($client);
-    return 0 unless $sp->{sugarcube_smartpick} == 1;
     return 0 unless $sp->{sugarcube_rhythm_fast} > 0 && $sp->{sugarcube_rhythm_slow} > 0;
     my $mode = $prefs->client($client)->get('sugarcube_mode');
     return 0 if defined $mode && $mode ne '' && $mode != 0;
@@ -3376,95 +2743,8 @@ sub isPluginsInstalled {
 # Random track selector assuming that we have a track currently playing (otherwise it will fail)
 # Random track based on Currently Playing Genre
 sub randompuller {
-    my $client = shift;
-    my $forceGenre = shift;
-
-    if ( Plugins::SugarCube::Breakout::smartPrefs($client)->{sugarcube_smartpick}
-        == 1 )
-    {
-        return smartRandom( $client, $forceGenre );
-    }
-
-    my $sugarcube_randomstatus = "Req. Random Track Based on Genre";
-    $prefs->client($client)
-      ->set( 'sugarcube_randomstatus', "$sugarcube_randomstatus" );
-
-    my $song = Slim::Player::Playlist::url($client)
-      ; # CHECK WHETHER ASYNC WAS FROM ALARM or AUTOMIX - IF SO THEN DONT SAVE CURRENT TRACK
-    $log->debug("\nLMS Reported Track Playing;\n$song\n");
-
-    if ( $song eq 'sugarcube:track' )
-    { # Breakout if there is no currently playing track we can pull the genre from
-        $song = "FAILED";
-        $log->debug("\nNo Currently Playing Track to get Genre from\n");
-        return $song;
-    }
-
-    ( my $NEWSCgenre ) =
-      Plugins::SugarCube::Breakout::getGenre( $client, $song );
-    $log->debug("\nCurrently Playing; $song\n");
-    $log->debug("\nCurrently Playing Genre; $NEWSCgenre\n");
-
-    (
-        my $SCTRACKURL,
-        my $RNDArtist,
-        my $RNDTrack,
-        my $RNDAlbum,
-        my $RNDGenre,
-        my $RNDAlbumArt,
-        my $RNDFullAlbum
-    ) = Plugins::SugarCube::Breakout::getRandom( $client, $NEWSCgenre );
-
-    if ( length($RNDAlbumArt) == 0 ) { $RNDAlbumArt = "0"; }
-
-    my $sugarcube_mode = $prefs->client($client)->get('sugarcube_mode');
-
-    if ( $sugarcube_mode == 0 || $sugarcube_mode eq '' )
-    {    # Standard MusicIP Mode so record random.  If FreeStyle dont record it
-
-        ## Random Recording Start
-        $log->debug(
-"\nInsert into Database Random fallback track: $RNDTrack by $RNDArtist\n"
-        );
-        $upnartist{$client}    = $RNDArtist;
-        $upntrack{$client}     = $RNDTrack;
-        $upnalbum{$client}     = $RNDAlbum;
-        $upngenre{$client}     = $RNDGenre;
-        $upnalbumart{$client}  = $RNDAlbumArt;
-        $upnfullalbum{$client} = $RNDFullAlbum;
-        $RNDGenre              = $RNDGenre . '    (SugarCube Random Selection)';
-        Plugins::SugarCube::Breakout::SaveHistory( $client, $RNDArtist,
-            $RNDTrack, $RNDAlbum, $RNDGenre, $RNDAlbumArt, $RNDFullAlbum );
-        $prefs->client($client)
-          ->set( 'sugarcube_randomtrack', "$RNDTrack by $RNDArtist" );
-
-        # Went Random
-        # Last Random Time
-        my @months   = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec);
-        my @weekDays = qw(Sun Mon Tue Wed Thu Fri Sat Sun);
-        my (
-            $second,     $min,       $hour,
-            $dayOfMonth, $month,     $yearOffset,
-            $dayOfWeek,  $dayOfYear, $daylightSavings
-        ) = localtime();
-        my $year = 1900 + $yearOffset;
-        if ( $hour < 10 )   { $hour   = '0' . $hour }
-        if ( $min < 10 )    { $min    = '0' . $min }
-        if ( $second < 10 ) { $second = '0' . $second }
-        my $theTime =
-"$hour:$min:$second on $weekDays[$dayOfWeek] $months[$month] $dayOfMonth, $year";
-        $prefs->client($client)
-          ->set( 'sugarcube_stats_random_time', "$theTime" );
-        my $sugarcube_randomcount =
-          $prefs->client($client)->get('sugarcube_randomcount');
-        $sugarcube_randomcount++;
-        $prefs->client($client)
-          ->set( 'sugarcube_randomcount', "$sugarcube_randomcount" );
-        ## Record randomcount and random track
-    }
-##        $song = Slim::Schema->rs('Track')->objectForUrl($SCTRACKURL);
-    return $SCTRACKURL;
-
+    my ( $client, $forceGenre ) = @_;
+    return smartRandom( $client, $forceGenre );    # 9.0: rated random only
 }
 
 sub SugarDelay {
@@ -3485,8 +2765,7 @@ sub SugarDelay {
         }
     }
 
-    my $shufflesetting = $prefs->client($client)->get('sugarcube_shuffle');
-    if ( $shufflesetting == 1 ) {
+    {    # 9.0: shuffle is always switched off while SugarCube mixes
         if (   Slim::Player::Playlist::shuffle($client) == 1
             || Slim::Player::Playlist::shuffle($client) == 2 )
         {
@@ -3558,13 +2837,6 @@ sub SugarPlayerCheck {
 
     if ( $playstatus eq 'play' && $request eq 'on' ) {
 
-        ## GOOGLE TRAFFIC START
-        my $traf_enable = $prefs->get('traf_enable');    # If Traffic Enabled
-        if ( $traf_enable == 1 ) {
-            require Plugins::SugarCube::Traffic;
-            Plugins::SugarCube::Traffic::start($client);
-        }
-        ## TRAFFIC END
 
 ## COMING UP NEXT BUILD FOR THE LIVE VIEW
         my $currentsong = Slim::Player::Playlist::url($client);
@@ -3900,29 +3172,6 @@ sub buildMIPReq {
             $mypageurl = $mypageurl . '&filter=' . $sugarcube_activefilter;
         }
     }
-    elsif ( $sugarcube_mix_type == 3 ) {    # Artist Mixing
-        my $sugarcube_artist = $prefs->client($client)->get('sugarcube_artist');
-        $log->debug("Artist Mixing:$sugarcube_artist\n");
-
-        if ( $sugarcube_artist eq '0' ) {
-            $log->debug("Artist Mixing but artist is set to NONE\n");
-        }
-        $mypageurl =
-          (     'http://'
-              . $miphosturl . ':'
-              . $sugarport
-              . '/api/mix?&sizetype=tracks&size='
-              . $sugarmipsize
-              . '&artist%3d'
-              . $sugarcube_artist
-              . $sugarcube_style
-              . $sugarcube_variety );
-    }
-    my $sugarcube_receipes =
-      '&recipe=' . $prefs->client($client)->get('sugarcube_receipes');
-    if ( $sugarcube_receipes ne '&recipe=0' ) {
-        $mypageurl = $mypageurl . $sugarcube_receipes;
-    }
     my $sugarcube_restrict_genre =
       $prefs->client($client)->get('sugarcube_restrict_genre');
     if ( $sugarcube_restrict_genre == 1 ) {
@@ -4248,33 +3497,9 @@ sub commandCallback {
     }
 
     if ( $request->isCommand( [ ['play'] ] ) ) {
-        my $sugarcube_sn = $prefs->client($client)->get('sugarcube_sn');
-        if ( $sugarcube_sn == 1 ) {
-
-            my $sugarcube_sn_active =
-              $prefs->client($client)->get('sugarcube_ns_active');
-
-            if ( $sugarcube_sn_active == 1 ) {
-                my $sugarcube_fade =
-                  $prefs->client($client)->get('sugarcube_fade');
-                $prefs->client($client)->set( 'sugarcube_ns_active', 0 );
-                my $aprefs = preferences('server');
-                $aprefs->client($client)
-                  ->set( 'transitionType', "$sugarcube_fade" );
-                $client->execute( [ "playlist", "repeat", 0 ] );
-            }
-
-        }
         Slim::Utils::Timers::setTimer( $client, Time::HiRes::time() + 10,
             \&SugarPlayerCheck );
 
-        my $sugarcube_fade_on_off =
-          $prefs->client($client)->get('sugarcube_fade_on_off')
-          ;    # Fade or not fade
-        if ( $sugarcube_fade_on_off == 1 ) {
-            Slim::Utils::Timers::setTimer( $client, Time::HiRes::time() + 20,
-                \&CheckSong );
-        }
 
         #		$log->debug("SugarCube Timer Set\n");
 
@@ -4282,10 +3507,6 @@ sub commandCallback {
 
     if ( $request->isCommand( [ ['playlist'], ['clear'] ] ) ) {
         if ( $rhythm{$client} ) { delete $rhythm{$client}{phase}; }
-        my $sugarcube_clear = $prefs->client($client)->get('sugarcube_clear');
-        if ( $sugarcube_clear == 1 ) {
-            Plugins::SugarCube::Breakout::wipeourtracks($client);
-        }
     }
 
     if ( $request->isCommand( [ ['playlist'], ['newsong'] ] ) ) {
@@ -4302,115 +3523,9 @@ sub commandCallback {
         Slim::Utils::Timers::setTimer( $client, Time::HiRes::time() + 15,
             \&SugarPlayerCheck );
 
-        my $sugarcube_fade_on_off =
-          $prefs->client($client)->get('sugarcube_fade_on_off')
-          ;    # Fade or not fade
-        if ( $sugarcube_fade_on_off == 1 ) {
-            if ( $global_slide_on{$client} eq "on" ) {    # We are fading
-                $log->debug("Already Fading during Track Change\n");
-                $log->debug("Killing CheckSong Timer\n");
-                $log->debug("Queued CheckSong in 20 secs\n");
-                Slim::Utils::Timers::killTimers( $client, \&CheckSong );
-                Slim::Utils::Timers::killTimers( $client, \&Volume_Save )
-                  ;                                       # Save Volume and Fade
-                Slim::Utils::Timers::setTimer( $client,
-                    Time::HiRes::time() + 20,
-                    \&CheckSong );
-            }
-            else {
-                $log->debug("Track Skipped reseting Clocks\n");
-                $log->debug("Killing CheckSong Timer\n");
-                Slim::Utils::Timers::killTimers( $client, \&CheckSong );
-                $log->debug("Killing StartFade Timer\n");
-                Slim::Utils::Timers::killTimers( $client, \&StartFade )
-                  ;                                       #Paranoia check
-                Slim::Utils::Timers::killTimers( $client, \&Volume_Save )
-                  ;                                       #Paranoia check
-
-#				Slim::Utils::Timers::killTimers( $client, \&ReverseFade );    #Paranoia check
-                $log->debug("Queued CheckSong in 20 secs\n");
-                Slim::Utils::Timers::setTimer( $client,
-                    Time::HiRes::time() + 20,
-                    \&CheckSong );
-            }
-
-        }
-    }
-    if ( $request->isCommand( [ ['stop'] ] ) ) {
-        $log->debug("We Stopped :(\n");
-        Slim::Utils::Timers::killTimers( $client, \&CheckSong ); #Paranoia check
-        Slim::Utils::Timers::killTimers( $client, \&StartFade ); #Paranoia check
-        Slim::Utils::Timers::killTimers( $client, \&Volume_Save )
-          ;                                                      #Paranoia check
-        Slim::Utils::Timers::killTimers( $client, \&ReverseFade )
-          ;                                                      #Paranoia check
-
-        my $volume_end = $slide_start_volume{$client};
-        Volume_Reset($client) if length $volume_end;             # Reset Volume
-    }
-    if ( $request->isCommand( [ ['pause'] ] ) ) {
-        $log->debug("We Paused :(\n");
-        Slim::Utils::Timers::killTimers( $client, \&Volume_Save )
-          ;                                                      #Paranoia check
-        Slim::Utils::Timers::killTimers( $client, \&CheckSong ); #Paranoia check
-        Slim::Utils::Timers::killTimers( $client, \&StartFade ); #Paranoia check
-        Slim::Utils::Timers::killTimers( $client, \&ReverseFade )
-          ;                                                      #Paranoia check
-        my $volume_end = $slide_start_volume{$client};
-        Volume_Reset($client) if length $volume_end;             # Reset Volume
-    }
-
-}
-
-sub slideVolume {
-    my $client = shift;
-    my $sugarcube_reducevolume =
-      $prefs->client($client)->get('sugarcube_reducevolume');
-    my $sugarcube_volumetimefrom =
-      $prefs->client($client)->get('sugarcube_volumetimefrom');
-    my $sugarcube_volumetimeto =
-      $prefs->client($client)->get('sugarcube_volumetimeto');
-    my $volumeslide = Slim::Player::Client::volume($client);
-    my ( $sec, $min, $hour, $mday, $mon, $year, $wday, $yday, $isdst ) =
-      localtime(time);
-    if (   $sugarcube_volumetimefrom - $hour <= 0
-        && $sugarcube_volumetimeto - $hour <= 0
-        || $sugarcube_volumetimefrom - $hour >= 0
-        && $sugarcube_volumetimeto - $hour > 0 )
-    {
-        $volumeslide = $volumeslide - $sugarcube_reducevolume;
-        if ( $volumeslide < 0 ) { $volumeslide = 0; }
-        $client->execute( [ "mixer", "volume", $volumeslide ] );
     }
 }
 
-sub sleepplayer {
-    my $client          = shift;
-    my $sugarcube_sleep = $prefs->client($client)->get('sugarcube_sleep');
-    if ( $sugarcube_sleep == 1 ) {
-        my $sleeper = $client->sleepTime();
-        if ( $sleeper == 0 ) {
-            my ( $sec, $min, $hour, $mday, $mon, $year, $wday, $yday, $isdst )
-              = localtime(time);
-            my $sugarcube_sleepfrom =
-              $prefs->client($client)->get('sugarcube_sleepfrom');
-            my $sugarcube_sleepto =
-              $prefs->client($client)->get('sugarcube_sleepto');
-            my $sugarcube_sleepduration =
-              $prefs->client($client)->get('sugarcube_sleepduration');
-            if (   $sugarcube_sleepfrom - $hour <= 0
-                && $sugarcube_sleepto - $hour <= 0
-                || $sugarcube_sleepfrom - $hour >= 0
-                && $sugarcube_sleepto - $hour > 0 )
-            {
-                $sugarcube_sleepduration = $sugarcube_sleepduration * 60;
-                $client->execute( [ "sleep", $sugarcube_sleepduration ] );
-            }
-        }
-    }
-}
-
-#  This always felt terrible but it did the job
 sub dirtyencoder {
     my $mytitle = shift;
 
@@ -4556,35 +3671,6 @@ sub dirtyencoder {
     return $mytitle;
 }
 
-sub Shuffle {
-    my ( $client, $item ) = @_;
-    my $sugarcube_shuffle;
-    my $line;
-
-    if ( $item eq '{PLUGIN_SUGARCUBE_SHUFFLEON}' ) {
-        $sugarcube_shuffle = 1;
-        my $players = Slim::Player::Client::name($client);
-        $prefs->client($client)
-          ->set( 'sugarcube_shuffle', "$sugarcube_shuffle" );
-        $line = $client->string('PLUGIN_SUGARCUBE_SHUFFLEENABLE');
-    }
-    else {
-        $sugarcube_shuffle = 0;
-        my $players = Slim::Player::Client::name($client);
-        $prefs->client($client)
-          ->set( 'sugarcube_shuffle', "$sugarcube_shuffle" );
-        $line = $client->string('PLUGIN_SUGARCUBE_SHUFFLEDISABLE');
-    }
-    $client->showBriefly(
-        {
-            'line1' => $client->string('PLUGIN_SUGARCUBE'),
-            'line2' => $line
-        },
-        { 'duration' => 5, 'block' => 0 }
-    );
-    return;
-}
-
 sub ToggleInjector {
     my ( $client, $item ) = @_;
     my $sugarcube_status;
@@ -4717,61 +3803,9 @@ sub AutoStartMix {
     $http->get($mypageurl);
 }
 
-sub ToggleVolume {
-    my ( $client, $item ) = @_;
-    my $sugarcubevolume_flag;
-    my $line;
-    if ( $item eq '{PLUGIN_SUGARCUBE_VOLUME_FADE_ON}' ) {
-        $sugarcubevolume_flag = 0;
-        $prefs->client($client)
-          ->set( 'sugarcubevolume_flag', "$sugarcubevolume_flag" );
-        $line = $client->string('PLUGIN_SUGARCUBE_MENU_VOL_DISABLED');
-    }
-    else {
-        $sugarcubevolume_flag = 1;
-        $prefs->client($client)
-          ->set( 'sugarcubevolume_flag', "$sugarcubevolume_flag" );
-        $line = $client->string('PLUGIN_SUGARCUBE_MENU_VOL_ENABLE');
-    }
-    $client->showBriefly(
-        {
-            'line1' => $client->string('PLUGIN_SUGARCUBE'),
-            'line2' => $line
-        },
-        { 'duration' => 5, 'block' => 0 }
-    );
-    return;
-}
-
-sub ToggleSleep {
-    my ( $client, $item ) = @_;
-    my $sugarcube_sleep;
-    my $line;
-    if ( $item eq '{PLUGIN_SUGARCUBE_MENU_SLEEP_ENABLE}' ) {
-        $sugarcube_sleep = 0;
-        $prefs->client($client)->set( 'sugarcube_sleep', "$sugarcube_sleep" );
-        $line = $client->string('PLUGIN_SUGARCUBE_MENU_SLEEP_DISABLED');
-    }
-    else {
-        $sugarcube_sleep = 1;
-        $prefs->client($client)->set( 'sugarcube_sleep', "$sugarcube_sleep" );
-        $line = $client->string('PLUGIN_SUGARCUBE_MENU_SLEEP_ENABLE');
-    }
-    $client->showBriefly(
-        {
-            'line1' => $client->string('PLUGIN_SUGARCUBE'),
-            'line2' => $line
-        },
-        { 'duration' => 5, 'block' => 0 }
-    );
-    return;
-}
-
 sub SugarCubeEnabled {
     my $client = shift;
-    my $sugarcube_albumoveride =
-      $prefs->client($client)->get('sugarcube_albumoveride');
-    if ( $sugarcube_albumoveride == 1 ) {
+    {    # 9.0: always
         my $aprefs = preferences('server');
         $aprefs->client($client)->set( 'playtrackalbum', 0 );
     }
@@ -4779,9 +3813,7 @@ sub SugarCubeEnabled {
 
 sub SugarCubeDisabled {
     my $client = shift;
-    my $sugarcube_albumoveride =
-      $prefs->client($client)->get('sugarcube_albumoveride');
-    if ( $sugarcube_albumoveride == 1 ) {
+    {    # 9.0: always
         my $aprefs = preferences('server');
         $aprefs->client($client)->set( 'playtrackalbum', 1 );
     }
@@ -5374,145 +4406,5 @@ sub handleWebList {
     return Slim::Web::HTTP::filltemplatefile( $htmlTemplateLV, $params );
 }
 
-sub CheckSong {
-    $log->debug("###CheckSong\n");
-    my $client      = shift;
-    my $currentsong = Slim::Player::Playlist::url($client);
-    $currentsong = Slim::Utils::Misc::pathFromFileURL($currentsong);
-    $currentsong = dirtyencoder($currentsong);
-
-    my $song_length =
-      Plugins::SugarCube::Breakout::get_track_length( $client, $currentsong );
-
-    my $songtime = Slim::Player::Source::songTime($client);
-
-    $log->debug("SongPosition; $songtime\n");
-
-    my $sugarcube_fade_time =
-      $prefs->client($client)->get('sugarcube_fade_time');    # Fade timeline
-
-    $log->debug("Fade Length; $sugarcube_fade_time\n");
-    $log->debug("Song Length; $song_length\n");
-    $song_length = $song_length - $sugarcube_fade_time - $songtime;
-
-    $log->debug("Sleeping waking back up in Secs; $song_length\n");
-
-    if ( $song_length > 30 ) {
-        Slim::Utils::Timers::setTimer( $client,
-            Time::HiRes::time() + $song_length,
-            \&Volume_Save );
-        $log->debug("Volume Timer Set\n");
-    }
-}
-
-sub Volume_Save {
-    $log->debug("In Volume Save\n");
-
-    my $client       = shift;
-    my $volume_start = Slim::Player::Client::volume($client);
-
-    my $sugarcube_fade_time =
-      $prefs->client($client)->get('sugarcube_fade_time');    # Fade timeline
-
-    if ( $global_slide_on{$client} eq "off" )
-    {    # If we are not fading save the volume
-        $slide_start_volume{$client} = $volume_start;
-        $log->debug("Saved slide_start_volume; $slide_start_volume{$client}\n");
-    }
-    elsif ( !exists $global_slide_on{$client} )
-    {    # If we are not fading save the volume
-        if ( $volume_start == 0 ) {
-            $log->debug("Volume; No Save\n");
-        }
-        else {
-            $slide_start_volume{$client} = $volume_start;
-            $log->debug("Saved defective hash; $slide_start_volume{$client}\n");
-        }
-    }
-
-    StartFade($client);
-
-}
-
-sub StartFade {
-    my $client = shift;
-    $log->debug("In StartFade\n");
-
-    $global_slide_on{$client} = "on";    # We are fading
-
-    my $sugarcube_fade_time =
-      $prefs->client($client)->get('sugarcube_fade_time');    # Fade timeline
-    my $volume_start = $slide_start_volume{$client};
-
-    my $volumeslide = Slim::Player::Client::volume($client);
-    $log->debug("Reported Volume; $volumeslide\n");
-    $volumeslide = $volumeslide - ( $volume_start / $sugarcube_fade_time );
-
-    $volumeslide = int($volumeslide);                         # Round Up
-
-    if ( $volumeslide < 0 ) {
-        $volumeslide = 0;
-    }
-    $log->debug("Dropping Volume to; $volumeslide\n");
-    $client->execute( [ "mixer", "volume", $volumeslide ] );
-
-    if ( $volumeslide <= 0 ) {
-
-   #	Slim::Utils::Timers::killTimers( $client, \&StartFade );    #Paranoia check
-        Slim::Utils::Timers::setTimer( $client, Time::HiRes::time() + 1,
-            \&ReverseFade );    # Fade Volume back up
-    }
-    else {
-        Slim::Utils::Timers::setTimer( $client, Time::HiRes::time() + 1,
-            \&StartFade );
-    }
-
-}
-
-sub ReverseFade {
-    my $client = shift;
-    $log->debug("In ReverseFade\n");
-
-    my $volumeslide = Slim::Player::Client::volume($client);
-    $log->debug("Current Volume; $volumeslide\n");
-
-    my $sugarcube_fade_time =
-      $prefs->client($client)->get('sugarcube_fade_time');    # Fade timeline
-
-    my $volume_end = $slide_start_volume{$client};
-    $log->debug("ReverseFade roll back to; $volume_end\n");
-
-    $volumeslide = $volumeslide + ( $volume_end / $sugarcube_fade_time );
-    $volumeslide = int($volumeslide);
-
-    if ( $volumeslide > 100 ) {
-        $volumeslide = 100;
-    }
-    $log->debug("Increasing Volume to; $volumeslide\n");
-    $client->execute( [ "mixer", "volume", $volumeslide ] );
-
-    if ( $volumeslide >= $volume_end ) {
-        Slim::Utils::Timers::killTimers( $client, \&StartFade );
-        Slim::Utils::Timers::killTimers( $client, \&ReverseFade );
-        $client->execute( [ "mixer", "volume", $volume_end ] )
-          ;    #  Set it incase we went above it
-        $global_slide_on{$client} = "off";    # We have finished fading
-    }
-    else {
-        Slim::Utils::Timers::setTimer( $client, Time::HiRes::time() + 1,
-            \&ReverseFade );
-    }
-}
-
-# Jump Volume back
-sub Volume_Reset {
-    my $client     = shift;
-    my $volume_end = $slide_start_volume{$client};
-
-    $client->execute( [ "mixer", "volume", $volume_end ] );
-    $global_slide_on{$client} = "off";    # We have finished fading
-    $log->debug("Volume_Reset; $volume_end\n");
-
-}
 
 1;

@@ -1,5 +1,10 @@
 # SugarCube for Lyrion Music Server
 
+> **Branch `dev-9.0`: development of SugarCube 9.0 (alpha, version 8.99.x).**
+> The released version is on `main`. Install the alpha only for testing, via
+> https://capricorn-lms.github.io/sugarcube/repository-test.xml
+> Pull requests for 9.0 please against this branch, one topic per pull request.
+
 A modified version of **SugarCube** by Charles Parker, the LMS plugin that keeps the music
 playing with tracks suggested by MusicIP Mixer. This version adds:
 
