@@ -14,6 +14,13 @@ Unverändert übernommen: alle übrigen Dateien, einschließlich `README.md` mit
 
 ---
 
+## 8.0.1 – Dezember 2026
+
+- **Live View:** Die Knöpfe Play Album, Add Album und Add Track funktionierten in keinem
+  Skin. Die Seite übergab die Player-ID URL-kodiert (`aa%3Abb…`) an den JSON-RPC-Aufruf,
+  und LMS fand den Player nicht. Die ID wird jetzt vor dem Aufruf dekodiert. Gemeldet von
+  frankd im Forum.
+
 ## 8.0 – Dezember 2026
 
 - **Versionssprung:** 8.0 setzt die Linie 6.10–6.20 fort. Die Nummern 7.x gehören zur

@@ -1,4 +1,4 @@
-# SugarCube 8.0 (geänderte Fassung von Capricorn)
+# SugarCube 8.0.1 (geänderte Fassung von Capricorn)
 
 SugarCube setzt die Wiedergabe in Lyrion Music Server (LMS) automatisch fort, sobald die
 Warteschlange zur Neige geht. Die Titel schlägt MusicIP Mixer vor. Diese Fassung ergänzt

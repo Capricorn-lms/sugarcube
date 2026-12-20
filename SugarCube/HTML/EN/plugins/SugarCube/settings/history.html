@@ -39,6 +39,7 @@
 			// which only exists in the Default skin.
 			function scCmd(player) {
 				var args = Array.prototype.slice.call(arguments, 1);
+				try { player = decodeURIComponent(player); } catch (e) {} // ids may arrive URI-encoded (aa%3Abb...)
 				try {
 					var r = new XMLHttpRequest();
 					r.open('POST', '/jsonrpc.js', true);
