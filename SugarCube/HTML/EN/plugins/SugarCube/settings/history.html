@@ -1,75 +1,23 @@
-[%- IF !ajaxUpdate %]
 [% pagetitle = 'PLUGIN_SUGARCUBEHIS' | string; pageicon = 'PLUGIN_SUGARCUBEHIS' %]
 [%- pwd_list = BLOCK -%]/
-	<a href="[% webroot %][% path %]?player=[% player | uri %][% statisticparameters %]">
+	<a href="[% webroot %][% path %]?player=[% player | uri %]">
 		[% "PLUGIN_SUGARCUBEHIS" | string %]
 	</a>
 [% END -%]
-[%- pageHeaderInfo = BLOCK %]
-
-[% END -%]
 [% PROCESS pageheader.html %]
 [% PROCESS plugins/SugarCube/HTML/css/sugarcube.css %]
-
-[% END %]		
-[% IF refresh > 0 %] 
-	<SCRIPT>
-	<!--
-	setTimeout("myReload()", [% refresh %] * [% refreshRate %]);
-
-	function myReload() {
-	  location.replace("[% webroot %][% path %]?player=[% player | uri %][% statisticparameters %]");
-	}
-	-->
-	</SCRIPT>
-[% END %]
-		<script type="text/javascript">
-			// Default skin: refresh the status frame. Other skins (e.g. Material)
-			// have no such frame; never let this break the page.
-			try {
-				for (var i=0; i < parent.frames.length; i++) {
-					if (parent.frames[i].name == "status") {
-						parent.frames[i].location.replace(parent.frames[i].location.pathname + "?player=[% player | uri %]&amp;refresh=1");
-					}
-				}
-			} catch (e) {}
-		</script>
-		<script type="text/javascript">
-			// Skin-independent playlist command (8.0): JSON-RPC instead of SqueezeJS,
-			// which only exists in the Default skin.
-			function scCmd(player) {
-				var args = Array.prototype.slice.call(arguments, 1);
-				try { player = decodeURIComponent(player); } catch (e) {} // ids may arrive URI-encoded (aa%3Abb...)
-				try {
-					var r = new XMLHttpRequest();
-					r.open('POST', '/jsonrpc.js', true);
-					r.setRequestHeader('Content-Type', 'application/json');
-					r.onload = function () {
-						try { if (window.SqueezeJS && SqueezeJS.Controller) SqueezeJS.Controller.getStatus(); } catch (e) {}
-						try { if (parent && parent.SqueezeJS && parent.SqueezeJS.Controller) parent.SqueezeJS.Controller.getStatus(); } catch (e) {}
-					};
-					r.send(JSON.stringify({ id: 1, method: 'slim.request', params: [player, ['playlistcontrol'].concat(args)] }));
-				} catch (e) {}
-				return false;
-			}
-		</script>
-	<table class='topside'>
-	<thead>
-	<tr><Th><strong>SugarCube Statistics</strong></Th></tr>
-	</thead>
-	<tbody>
-	<tr><td>Queued [% sugarcube_trackcount %] tracks, including [% sugarcube_randomcount %] random tracks.  [% sugarcube_randomcountpercentage %] of the total.</td></tr>
-	<tr><td>Random Track Last Chosen; [% sugarcube_randomtrack %] - [% sugarcube_stats_random_time %]</td></tr>
-	<tr><td>[% master %]</td></tr>
-	<tr><td>[% mixstatus %]</td></tr>
-	</tbody>
-	</table>
-	<HR>
-	[% WRAPPER settingGroup title="PLUGIN_SC_WEB_HISTORY_TEXT" %][% END %]
-	<table class='bottomside'>
-		[% filters %]
-	</table>	
-	
-[%- IF !ajaxUpdate %]
+[% PROCESS plugins/SugarCube/settings/sc_common.html %]
+<h3>[% 'PLUGIN_SC_WEB_HISTORY_TEXT' | string %]</h3>
+[% IF sc_history.size %]
+<table class="bottomside">
+	[% FOREACH r IN sc_history %]
+	<tr>
+		<td class="pic">[% PROCESS sc_cover t = r %]</td>
+		<td>[% PROCESS sc_track t = r %]
+			<div class="sc-row">[% PROCESS sc_buttons t = r %]</div></td>
+	</tr>
+	[% END %]
+</table>
+[% ELSIF sc_player %]<p>[% 'PLUGIN_SC_HISTORY_EMPTY' | string %]</p>[% END %]
+<p class="sc-dim">[% sc_stats | html %][% IF sc_lastrandom %]<br>[% sc_lastrandom | html %][% END %]</p>
 [% PROCESS pagefooter.html %]
-[% END %]

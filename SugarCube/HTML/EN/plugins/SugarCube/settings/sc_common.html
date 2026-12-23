@@ -1,0 +1,83 @@
+[%# Shared by Live View and History: refresh, commands, stars %]
+<script type="text/javascript">
+	var scPlayer = "[% sc_player | html %]";
+	try { scPlayer = decodeURIComponent(scPlayer); } catch (e) {}
+	function scRpc(cmd, done) {
+		try {
+			var r = new XMLHttpRequest();
+			r.open('POST', '/jsonrpc.js', true);
+			r.setRequestHeader('Content-Type', 'application/json');
+			r.onload = function () {
+				var res = null;
+				try { res = JSON.parse(r.responseText).result; } catch (e) {}
+				if (done) done(res);
+				// Default skin: refresh its player controls
+				try { if (parent && parent.SqueezeJS && parent.SqueezeJS.Controller) parent.SqueezeJS.Controller.getStatus(); } catch (e) {}
+			};
+			r.send(JSON.stringify({ id: 1, method: 'slim.request', params: [scPlayer, cmd] }));
+		} catch (e) {}
+		return false;
+	}
+	function scReload() { location.replace("[% webroot %][% path %]?player=[% player | uri %]"); }
+	function scCmd() { return scRpc(['playlistcontrol'].concat(Array.prototype.slice.call(arguments)), function () { setTimeout(scReload, 1500); }); }
+	// "Not this one": MusicIP needs a moment for the replacement
+	function scReplace(a) {
+		a.style.opacity = 0.4;
+		return scRpc(['sugarcube', 'replace'], function () { setTimeout(scReload, 2500); });
+	}
+	// More: the classic skin has a frame called "browser" - use it. Elsewhere stay in this window.
+	function scMore(url) {
+		try {
+			var w = window.top;
+			for (var i = 0; i < w.frames.length; i++) {
+				if (w.frames[i].name == "browser") { w.frames[i].location.href = url; return false; }
+			}
+		} catch (e) {}
+		window.location.href = url;
+		return false;
+	}
+	// Rate through Ratings Light in half stars; the same value again removes the rating
+	function scRate(ev, el) {
+		var box = el.getBoundingClientRect();
+		var pct = Math.min(100, Math.max(10, Math.ceil((ev.clientX - box.left) / box.width * 10) * 10));
+		if (pct == Number(el.getAttribute('data-rating'))) pct = 0;
+		el.style.opacity = 0.4;
+		return scRpc(['ratingslight', 'setratingpercent', el.getAttribute('data-id'), pct], function (res) {
+			el.style.opacity = 1;
+			if (!res || res.ratingpercentage === undefined) { alert("[% 'PLUGIN_SC_WEB_RATEFAILED' | string | replace('"', '') %]"); return; }
+			var all = document.querySelectorAll('.sc-stars[data-id="' + el.getAttribute('data-id') + '"]');
+			for (var i = 0; i < all.length; i++) {
+				all[i].setAttribute('data-rating', res.ratingpercentage);
+				all[i].firstElementChild.style.width = res.ratingpercentage + '%';
+			}
+		});
+	}
+	[% IF sc_player %]setTimeout(scReload, [% refreshRate %]);[% END %]
+</script>
+[% BLOCK sc_stars %]
+	<span class="sc-stars[% IF sc_canrate && t.id %] sc-canrate[% END %]" data-id="[% t.id %]" data-rating="[% t.ratingpct %]"
+		title="[% t.stars || '-' %][% IF sc_canrate && t.id %] &middot; [% 'PLUGIN_SC_WEB_RATE' | string | html %][% END %]"
+		[% IF sc_canrate && t.id %]onclick="return scRate(event, this);"[% END %]><span class="sc-fill" style="width:[% t.ratingpct || 0 %]%">&#9733;&#9733;&#9733;&#9733;&#9733;</span>&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+[% END %]
+[% BLOCK sc_cover %]<img class="sc-cover" width="[% size %]" height="[% size %]" alt="" src="[% webroot %]music/[% t.cover || 0 %]/cover_[% size %]x[% size %]_o.jpg">[% END %]
+[% BLOCK sc_track %]
+	<div class="heads">[% t.title | html %]</div>
+	<div>[% t.artist | html %]</div>
+	<div>[% t.album | html %]</div>
+	<div class="sc-dim">[% t.genres | html %][% IF t.note %] &middot; [% t.note | html %][% END %]</div>
+	[% IF t.sourcetext %]<div class="sc-dim">[% 'PLUGIN_SC_WEB_SOURCE' | string %]: [% t.sourcetext | html %]</div>[% END %]
+	[% IF t.id %]
+	<div>[% PROCESS sc_stars %]</div>
+	<div class="sc-dim">[% 'PLUGIN_SC_WEB_PLAYCOUNT' | string %]: [% t.playcount || 0 %] &middot; [% 'PLUGIN_SC_WEB_LASTPLAYED' | string %]: [% IF t.lastplayed %][% t.lastplayed | html %][% ELSE %][% 'PLUGIN_SC_WEB_NEVER' | string %][% END %]</div>
+	[% END %]
+[% END %]
+[% BLOCK sc_buttons %]
+	[% IF t.id %]<a href="#" class="myButton" onclick="return scCmd('cmd:add','track_id:[% t.id %]');">[% 'PLUGIN_SC_WEB_ADDTRACK' | string %]</a>[% END %]
+	[% IF t.albumid %]
+	<a href="#" class="myButton" onclick="return scCmd('cmd:load','album_id:[% t.albumid %]');">[% 'PLUGIN_SC_WEB_PLAYALBUM' | string %]</a>
+	<a href="#" class="myButton" onclick="return scCmd('cmd:add','album_id:[% t.albumid %]');">[% 'PLUGIN_SC_WEB_ADDALBUM' | string %]</a>
+	<a class="myButton" href="[% webroot %]clixmlbrowser/clicmd=browselibrary+items&amp;mode=tracks&amp;album_id=[% t.albumid %]&amp;player=[% sc_player | uri %]/index.html?index=0" onclick="return scMore(this.href);">[% 'PLUGIN_SC_WEB_MORE' | string %]</a>
+	[% END %]
+[% END %]
+[% IF sc_message %]<div class="sc-message">[% sc_message | html %]</div>[% END %]
+[% IF sc_master %]<div class="sc-message">[% sc_master | html %]</div>[% END %]

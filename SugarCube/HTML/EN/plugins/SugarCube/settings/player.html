@@ -1,50 +1,50 @@
 [% PROCESS settings/header.html %]
-[% WRAPPER setting title="PLUGIN_SC_WEB_SUGARCUBE" desc="" %]	<div class="prefDesc">[% "PLUGIN_SC_WEB_SUGARCUBETEXT" | string %][% END %]
+[% WRAPPER setting title="PLUGIN_SC_WEB_SUGARCUBE" desc="" %]	<div class="prefDesc">[% "PLUGIN_SC_WEB_SUGARCUBETEXT" | string %]</div>[% END %]
 	[% WRAPPER settingSection %]
 	[% WRAPPER settingGroup %]
-			<label class="stdlabel">[% prefs.master %]</label>
+			<label class="stdlabel">[% prefs.master | html %]</label>
 	[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SUGARCUBESTATUS" desc="PLUGIN_SC_WEB_SUGARCUBESTATUSDESC" %]
 			<select class="stdedit" name="sugarcube_status" id="sugarcube_status">
-				<option [% IF NOT prefs.sugarcube_status %]selected [% END %]value="0">[% 'Disabled' | getstring %]</option>
-				<option [% IF prefs.sugarcube_status %]selected [% END %]value="1">[% 'Enabled' | getstring %]</option>					
+				<option [% IF NOT prefs.sugarcube_status %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_OFF_OPT' | string %]</option>
+				<option [% IF prefs.sugarcube_status %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_ON' | string %]</option>					
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SUGARCUBE_MODE" desc="PLUGIN_SC_WEB_SUGARCUBE_MODEDESC" %]
 			<select class="stdedit" name="sugarcube_mode" id="sugarcube_mode">
-				<option [% IF NOT prefs.sugarcube_mode %]selected [% END %]value="0">[% 'Standard MusicIP' | getstring %]</option>
-				<option [% IF prefs.sugarcube_mode %]selected [% END %]value="1">[% 'FreeStyle Mode' | getstring %]</option>			
+				<option [% IF NOT prefs.sugarcube_mode %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_MODE_MIP' | string %]</option>
+				<option [% IF prefs.sugarcube_mode %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_MODE_FREE' | string %]</option>			
 			</select>
 		[% END %]
 		<HR><BR>
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SMART_HEADER" desc="" %]		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_MINSTARS" desc="PLUGIN_SC_WEB_MINSTARSDESC" %]
 			<select class="stdedit" name="sugarcube_minstars" id="sugarcube_minstars">
-				<option [% IF prefs.sugarcube_minstars == 0 %]selected [% END %]value="0">[% '0 (Off)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_minstars == 1 %]selected [% END %]value="1">[% '1 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_minstars == 2 %]selected [% END %]value="2">[% '2 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_minstars == 3 %]selected [% END %]value="3">[% '3 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_minstars == 4 %]selected [% END %]value="4">[% '4 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_minstars == 5 %]selected [% END %]value="5">[% '5 *' | getstring %]</option>
+				<option [% IF prefs.sugarcube_minstars == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_STARS0_OFF' | string %]</option>
+				<option [% IF prefs.sugarcube_minstars == 1 %]selected [% END %]value="1">1 &#9733;</option>
+				<option [% IF prefs.sugarcube_minstars == 2 %]selected [% END %]value="2">2 &#9733;</option>
+				<option [% IF prefs.sugarcube_minstars == 3 %]selected [% END %]value="3">3 &#9733;</option>
+				<option [% IF prefs.sugarcube_minstars == 4 %]selected [% END %]value="4">4 &#9733;</option>
+				<option [% IF prefs.sugarcube_minstars == 5 %]selected [% END %]value="5">5 &#9733;</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_MAXSTARS" desc="PLUGIN_SC_WEB_MAXSTARSDESC" %]
 			<select class="stdedit" name="sugarcube_maxstars" id="sugarcube_maxstars">
-				<option [% IF prefs.sugarcube_maxstars == 1 %]selected [% END %]value="1">[% '1 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_maxstars == 2 %]selected [% END %]value="2">[% '2 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_maxstars == 3 %]selected [% END %]value="3">[% '3 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_maxstars == 4 %]selected [% END %]value="4">[% '4 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_maxstars == 5 %]selected [% END %]value="5">[% '5 * (Off)' | getstring %]</option>
+				<option [% IF prefs.sugarcube_maxstars == 1 %]selected [% END %]value="1">1 &#9733;</option>
+				<option [% IF prefs.sugarcube_maxstars == 2 %]selected [% END %]value="2">2 &#9733;</option>
+				<option [% IF prefs.sugarcube_maxstars == 3 %]selected [% END %]value="3">3 &#9733;</option>
+				<option [% IF prefs.sugarcube_maxstars == 4 %]selected [% END %]value="4">4 &#9733;</option>
+				<option [% IF prefs.sugarcube_maxstars == 5 %]selected [% END %]value="5">[% 'PLUGIN_SC_WEB_STARS5_OFF' | string %]</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_UNRATEDSTARS" desc="PLUGIN_SC_WEB_UNRATEDSTARSDESC" %]
 			<select class="stdedit" name="sugarcube_unratedstars" id="sugarcube_unratedstars">
-				<option [% IF prefs.sugarcube_unratedstars == 0 %]selected [% END %]value="0">[% '0 (Exclude)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_unratedstars == 1 %]selected [% END %]value="1">[% '1 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_unratedstars == 2 %]selected [% END %]value="2">[% '2 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_unratedstars == 3 %]selected [% END %]value="3">[% '3 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_unratedstars == 4 %]selected [% END %]value="4">[% '4 *' | getstring %]</option>
-				<option [% IF prefs.sugarcube_unratedstars == 5 %]selected [% END %]value="5">[% '5 *' | getstring %]</option>
+				<option [% IF prefs.sugarcube_unratedstars == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_STARS0_EXCL' | string %]</option>
+				<option [% IF prefs.sugarcube_unratedstars == 1 %]selected [% END %]value="1">1 &#9733;</option>
+				<option [% IF prefs.sugarcube_unratedstars == 2 %]selected [% END %]value="2">2 &#9733;</option>
+				<option [% IF prefs.sugarcube_unratedstars == 3 %]selected [% END %]value="3">3 &#9733;</option>
+				<option [% IF prefs.sugarcube_unratedstars == 4 %]selected [% END %]value="4">4 &#9733;</option>
+				<option [% IF prefs.sugarcube_unratedstars == 5 %]selected [% END %]value="5">5 &#9733;</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_RATINGWEIGHT" desc="PLUGIN_SC_WEB_RATINGWEIGHTDESC" %]
@@ -58,8 +58,8 @@
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SEEDGUARD" desc="PLUGIN_SC_WEB_SEEDGUARDDESC" %]
 			<select class="stdedit" name="sugarcube_seedguard" id="sugarcube_seedguard">
-				<option [% IF prefs.sugarcube_seedguard == 0 %]selected [% END %]value="0">[% 'Disabled' | getstring %]</option>
-				<option [% IF prefs.sugarcube_seedguard == 1 %]selected [% END %]value="1">[% 'Enabled' | getstring %]</option>
+				<option [% IF prefs.sugarcube_seedguard == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_OFF_OPT' | string %]</option>
+				<option [% IF prefs.sugarcube_seedguard == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_ON' | string %]</option>
 			</select>
 		[% END %]
 		<HR><BR>
@@ -75,14 +75,14 @@
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_VARTIST" desc="PLUGIN_SC_WEB_VARTISTDESC" %]
 			<input type="checkbox" [% IF prefs.sugarcube_vartist %]checked [% END %] class="stdedit" name="sugarcube_vartist" id="sugarcube_vartist" value="1"/>
-			<label for="enabled" class="stdlabel">[% "PLUGIN_SC_WEB_VARTIST" | string %]</label>				
+			<label for="sugarcube_vartist" class="stdlabel">[% "PLUGIN_SC_WEB_ON" | string %]</label>				
 		[% END %]
 		<HR><BR>
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_RHYTHM" desc="PLUGIN_SC_WEB_RHYTHMDESC" %]		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_RHYTHM_SOURCE" desc="PLUGIN_SC_WEB_RHYTHM_SOURCEDESC" %]
 			<select class="stdedit" name="sugarcube_rhythm_source" id="sugarcube_rhythm_source">
-				<option [% IF prefs.sugarcube_rhythm_source == 0 %]selected [% END %]value="0">[% 'Slow/Fast Tags' | getstring %]</option>
-				<option [% IF prefs.sugarcube_rhythm_source == 1 %]selected [% END %]value="1">[% 'Two Anchors' | getstring %]</option>
+				<option [% IF prefs.sugarcube_rhythm_source == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_SRC_TAGS' | string %]</option>
+				<option [% IF prefs.sugarcube_rhythm_source == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_SRC_ANCHORS' | string %]</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_RHYTHM_FAST" desc="" %]
@@ -93,8 +93,8 @@
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_RHYTHM_JITTER" desc="PLUGIN_SC_WEB_RHYTHM_JITTERDESC" %]
 			<select class="stdedit" name="sugarcube_rhythm_jitter" id="sugarcube_rhythm_jitter">
-				<option [% IF prefs.sugarcube_rhythm_jitter == 0 %]selected [% END %]value="0">[% 'Disabled' | getstring %]</option>
-				<option [% IF prefs.sugarcube_rhythm_jitter == 1 %]selected [% END %]value="1">[% 'Enabled' | getstring %]</option>
+				<option [% IF prefs.sugarcube_rhythm_jitter == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_OFF_OPT' | string %]</option>
+				<option [% IF prefs.sugarcube_rhythm_jitter == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_ON' | string %]</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_RHYTHM_SUBSET" desc="PLUGIN_SC_WEB_RHYTHM_SUBSETDESC" %]
@@ -111,14 +111,14 @@
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_ANCHOR_GUARD" desc="PLUGIN_SC_WEB_ANCHOR_GUARDDESC" %]
 			<select class="stdedit" name="sugarcube_anchor_guard" id="sugarcube_anchor_guard">
-				<option [% IF prefs.sugarcube_anchor_guard == 0 %]selected [% END %]value="0">[% 'Disabled' | getstring %]</option>
-				<option [% IF prefs.sugarcube_anchor_guard == 1 %]selected [% END %]value="1">[% 'Enabled' | getstring %]</option>
+				<option [% IF prefs.sugarcube_anchor_guard == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_OFF_OPT' | string %]</option>
+				<option [% IF prefs.sugarcube_anchor_guard == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_ON' | string %]</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_ANCHOR_TAGGUARD" desc="PLUGIN_SC_WEB_ANCHOR_TAGGUARDDESC" %]
 			<select class="stdedit" name="sugarcube_anchor_tagguard" id="sugarcube_anchor_tagguard">
-				<option [% IF prefs.sugarcube_anchor_tagguard == 0 %]selected [% END %]value="0">[% 'Disabled' | getstring %]</option>
-				<option [% IF prefs.sugarcube_anchor_tagguard == 1 %]selected [% END %]value="1">[% 'Enabled' | getstring %]</option>
+				<option [% IF prefs.sugarcube_anchor_tagguard == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_OFF_OPT' | string %]</option>
+				<option [% IF prefs.sugarcube_anchor_tagguard == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_ON' | string %]</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_ANCHOR_STATS" desc="PLUGIN_SC_WEB_ANCHOR_STATSDESC" %]
@@ -158,19 +158,19 @@
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_MIX_SONG_ALBUM" desc="PLUGIN_SC_WEB_MIX_SONG_ALBUMDESC" %]
 			<select class="stdedit" name="sugarcube_album_song" id="sugarcube_album_song">
-				<option [% IF prefs.sugarcube_album_song == 0 %]selected [% END %]value="0">[% 'Album' | getstring %]</option>
-				<option [% IF prefs.sugarcube_album_song == 1 %]selected [% END %]value="1">[% 'Song' | getstring %]</option>					
+				<option [% IF prefs.sugarcube_album_song == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_ALBUM' | string %]</option>
+				<option [% IF prefs.sugarcube_album_song == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_SONG' | string %]</option>					
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_RESTRICTMIXING" desc="PLUGIN_SC_WEB_RESTRICTMIXINGDESC" %]	
 			<input type="checkbox" [% IF prefs.sugarcube_restrict_genre %]checked [% END %] class="stdedit" name="sugarcube_restrict_genre" id="sugarcube_restrict_genre" value="1"/>
-			<label for="enabled" class="stdlabel">[% "PLUGIN_SC_WEB_RESTRICTMIXING" | string %]</label>
+			<label for="sugarcube_restrict_genre" class="stdlabel">[% "PLUGIN_SC_WEB_ON" | string %]</label>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_MIXTYPE" desc="PLUGIN_SC_WEB_MIXTYPEDESC" %]
 			<select class="stdedit" name="sugarcube_mix_type" id="sugarcube_mix_type">
-				<option [% IF prefs.sugarcube_mix_type == 0 %]selected [% END %]value="0">[% '(None)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_mix_type == 1 %]selected [% END %]value="1">[% 'Filter Mixing' | getstring %]</option>
-				<option [% IF prefs.sugarcube_mix_type == 2 %]selected [% END %]value="2">[% 'Genre Mixing' | getstring %]</option>
+				<option [% IF prefs.sugarcube_mix_type == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_NONE' | string %]</option>
+				<option [% IF prefs.sugarcube_mix_type == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_MIX_FILTER' | string %]</option>
+				<option [% IF prefs.sugarcube_mix_type == 2 %]selected [% END %]value="2">[% 'PLUGIN_SC_MIX_GENRE' | string %]</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_FILTER" desc="PLUGIN_SC_WEB_FILTERDESC" %]
@@ -192,30 +192,30 @@
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_FREE_STYLE" desc="" %]		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SUGARCUBE_YEARON_OFF" desc="PLUGIN_SC_WEB_SUGARCUBE_YEARON_OFFDESC" %]
 			<select class="stdedit" name="sugarcube_year_on_off" id="sugarcube_year_on_off">
-				<option [% IF prefs.sugarcube_year_on_off == 0 %]selected [% END %]value="0">[% 'Any Year (Disabled)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_year_on_off == 1 %]selected [% END %]value="1">[% 'Specific Year Range (Strict)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_year_on_off == 2 %]selected [% END %]value="2">[% 'Specific Year Range (Allow Empty Years)' | getstring %]</option>
+				<option [% IF prefs.sugarcube_year_on_off == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_YEAR_ANY' | string %]</option>
+				<option [% IF prefs.sugarcube_year_on_off == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_YEAR_STRICT' | string %]</option>
+				<option [% IF prefs.sugarcube_year_on_off == 2 %]selected [% END %]value="2">[% 'PLUGIN_SC_WEB_YEAR_EMPTY' | string %]</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SUGARCUBE_STARTYEAR" desc="PLUGIN_SC_WEB_SUGARCUBE_YEARDESC" %]
-			<input type="text" class="stdedit sliderInput_1800_2020_1" name="sugarcube_startyear" id="sugarcube_startyear" value="[% prefs.sugarcube_startyear %]" size="1">
+			<input type="text" class="stdedit sliderInput_1900_2030_1" name="sugarcube_startyear" id="sugarcube_startyear" value="[% prefs.sugarcube_startyear %]" size="1">
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SUGARCUBE_ENDYEAR" desc="PLUGIN_SC_WEB_SUGARCUBE_YEARDESC" %]
-			<input type="text" class="stdedit sliderInput_1800_2020_1" name="sugarcube_endyear" id="sugarcube_endyear" value="[% prefs.sugarcube_endyear %]" size="1">	
+			<input type="text" class="stdedit sliderInput_1900_2030_1" name="sugarcube_endyear" id="sugarcube_endyear" value="[% prefs.sugarcube_endyear %]" size="1">	
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SUGARCUBE_CONTENT_TYPE" desc="PLUGIN_SC_WEB_SUGARCUBE_CONTENT_TYPEDESC" %]
 			<select class="stdedit" name="sugarcube_filetype" id="sugarcube_filetype">
-				<option [% IF prefs.sugarcube_filetype == 0 %]selected [% END %]value="0">[% 'Any Track Type (Default)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_filetype == 1 %]selected [% END %]value="1">[% 'Specific Track Type (MP3)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_filetype == 2 %]selected [% END %]value="2">[% 'Specific Track Type (FLAC)' | getstring %]</option>
+				<option [% IF prefs.sugarcube_filetype == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_TYPE_ANY' | string %]</option>
+				<option [% IF prefs.sugarcube_filetype == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_TYPE_MP3' | string %]</option>
+				<option [% IF prefs.sugarcube_filetype == 2 %]selected [% END %]value="2">[% 'PLUGIN_SC_WEB_TYPE_FLAC' | string %]</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SUGARCUBE_LENGTH_FILTER" desc="PLUGIN_SC_WEB_SUGARCUBE_LENGTH_FILTERDESC" %]
 			<select class="stdedit" name="sugarcube_fs_length" id="sugarcube_fs_length">
-				<option [% IF prefs.sugarcube_fs_length == 0 %]selected [% END %]value="0">[% 'Any Length (Disabled)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_fs_length == 1 %]selected [% END %]value="1">[% 'No Intro Tracks ( > 1 min)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_fs_length == 2 %]selected [% END %]value="2">[% 'Prefer Short Tracks ( < 5 min)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_fs_length == 3 %]selected [% END %]value="3">[% 'Prefer Long Tracks ( > 5 min)' | getstring %]</option>
+				<option [% IF prefs.sugarcube_fs_length == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_LEN_ANY' | string %]</option>
+				<option [% IF prefs.sugarcube_fs_length == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_LEN_INTRO' | string %]</option>
+				<option [% IF prefs.sugarcube_fs_length == 2 %]selected [% END %]value="2">[% 'PLUGIN_SC_WEB_LEN_SHORT' | string %]</option>
+				<option [% IF prefs.sugarcube_fs_length == 3 %]selected [% END %]value="3">[% 'PLUGIN_SC_WEB_LEN_LONG' | string %]</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup %]
@@ -234,8 +234,8 @@
 		<BR>
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_ALARM_TYPE" desc="PLUGIN_SC_WEB_ALARM_TYPEDESC" %]
 			<select class="stdedit" name="sugarcube_alarm_type" id="sugarcube_alarm_type">
-				<option [% IF prefs.sugarcube_alarm_type == 0 %]selected [% END %]value="0">[% 'Filter' | getstring %]</option>
-				<option [% IF prefs.sugarcube_alarm_type == 1 %]selected [% END %]value="1">[% 'Genre' | getstring %]</option>					
+				<option [% IF prefs.sugarcube_alarm_type == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_FILTER' | string %]</option>
+				<option [% IF prefs.sugarcube_alarm_type == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_GENRE' | string %]</option>					
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_ALARMFILTER" desc="PLUGIN_SC_WEB_ALARMFILTERDESC" %]
@@ -256,22 +256,22 @@
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_MISC" desc="" %]		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_DISPLAYOPTIONS" desc="PLUGIN_SC_WEB_DISPLAYOPTIONSDESC" %]
 			<select class="stdedit" name="sugarcube_display" id="sugarcube_display">
-				<option [% IF prefs.sugarcube_display == 0 %]selected [% END %]value="0">[% '(None)' | getstring %]</option>
-				<option [% IF prefs.sugarcube_display == 1 %]selected [% END %]value="1">[% 'Show Coming Up Next' | getstring %]</option>
-				<option [% IF prefs.sugarcube_display == 2 %]selected [% END %]value="2">[% 'Show Technical Information' | getstring %]</option>
-				<option [% IF prefs.sugarcube_display == 3 %]selected [% END %]value="3">[% 'When Random Track Selected' | getstring %]</option>
+				<option [% IF prefs.sugarcube_display == 0 %]selected [% END %]value="0">[% 'PLUGIN_SC_NONE' | string %]</option>
+				<option [% IF prefs.sugarcube_display == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_DISP_NEXT' | string %]</option>
+				<option [% IF prefs.sugarcube_display == 2 %]selected [% END %]value="2">[% 'PLUGIN_SC_WEB_DISP_TECH' | string %]</option>
+				<option [% IF prefs.sugarcube_display == 3 %]selected [% END %]value="3">[% 'PLUGIN_SC_WEB_DISP_RANDOM' | string %]</option>
 			</select>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_CLEARSTATS" desc="" %]
 			<input type="checkbox" [% IF prefs.sugarcube_clearstats %]checked [% END %] class="stdedit" name="sugarcube_clearstats" id="sugarcube_clearstats" value="1"/>
-			<label for="enabled" class="stdlabel">[% "PLUGIN_SC_WEB_CLEARSTATSDESC" | string %]</label>
+			<label for="sugarcube_clearstats" class="stdlabel">[% "PLUGIN_SC_WEB_CLEARSTATSDESC" | string %]</label>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_CLUTTER" desc="PLUGIN_SC_WEB_CLUTTERDESC" %]	
 			<input type="text" class="stdedit sliderInput_5_300_1" name="sugarcube_clutter" id="sugarcube_clutter" value="[% prefs.sugarcube_clutter %]" size="1">
 		[% END %]
-		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SETSAVE" desc="PLUGIN_SC_WEB_SETSAVEDESC" %]	
+		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_SETSAVE" desc="" %]	
 			<input type="checkbox" [% IF prefs.sugarcube_megasaver %]checked [% END %] class="stdedit" name="sugarcube_megasaver" id="sugarcube_megasaver" value="1"/>
-			<label for="enabled" class="stdlabel">[% "PLUGIN_SC_WEB_SETSAVEDESC" | string %]</label>
+			<label for="sugarcube_megasaver" class="stdlabel">[% "PLUGIN_SC_WEB_SETSAVEDESC" | string %]</label>
 		[% END %]
 		</details>
 	[% END %]

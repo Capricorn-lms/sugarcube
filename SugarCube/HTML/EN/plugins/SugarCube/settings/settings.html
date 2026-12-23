@@ -10,15 +10,9 @@
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_MAIN_HOST" desc="PLUGIN_SC_WEB_MAIN_HOSTDESC" %]
 		<input type="text" class="stdedit" name="miphosturl" id="miphosturl" value="[% prefs.miphosturl %]" size="10" />
 		[% END %]
-		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_RATINGSOURCE" desc="PLUGIN_SC_WEB_RATINGSOURCEDESC" %]
-			<select class="stdedit" name="sugarcube_ratingsource" id="sugarcube_ratingsource">
-				<option [% IF prefs.sugarcube_ratingsource != 1 %]selected [% END %]value="0">[% 'PLUGIN_SC_WEB_RATINGSOURCE_AUTO' | string %]</option>
-				<option [% IF prefs.sugarcube_ratingsource == 1 %]selected [% END %]value="1">[% 'PLUGIN_SC_WEB_RATINGSOURCE_LMS' | string %]</option>
-			</select>
-		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_DUPE10" desc="PLUGIN_SC_WEB_DUPE10DESC" %]
 			<input type="checkbox" [% IF prefs.sugarcube_dupe10 %]checked [% END %] class="stdedit" name="sugarcube_dupe10" id="sugarcube_dupe10" value="1"/>
-			<label for="sugarcube_dupe10" class="stdlabel">[% "PLUGIN_SC_WEB_DUPE10" | string %]</label>
+			<label for="sugarcube_dupe10" class="stdlabel">[% "PLUGIN_SC_WEB_ON" | string %]</label>
 		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_MIPSIZE" desc="PLUGIN_SC_WEB_MIPSIZEDESC" %]
 			<input type="text" class="stdedit sliderInput_10_100_1" name="sugarmipsize" id="sugarmipsize" value="[% prefs.sugarmipsize %]" size="1">
@@ -30,11 +24,11 @@
 			<input type="text" class="stdedit sliderInput_30_120_5" name="sqlitetimeout" id="sqlitetimeout" value="[% prefs.sqlitetimeout %]" size="1">
 		[% END %]	
 		<HR><BR>		
-		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_DYNAMICCONVERSION" desc="PLUGIN_SC_WEB_DYNAMICCONVERSION" %]
+		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_DYNAMICCONVERSION" desc="PLUGIN_SC_WEB_LOCALMEDIAPATHDESC" %]
 			<input type="checkbox" [% IF prefs.sugardpc %]checked [% END %] class="stdedit" name="sugardpc" id="sugardpc" value="1"/>
-			<label for="enabled" class="stdlabel">[% "PLUGIN_SC_WEB_DYNAMICCONVERSION" | string %]</label>
+			<label for="sugardpc" class="stdlabel">[% "PLUGIN_SC_WEB_ON" | string %]</label>
 		[% END %]			
-		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_LOCALMEDIAPATH" desc="PLUGIN_SC_WEB_LOCALMEDIAPATHDESC" %]	
+		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_LOCALMEDIAPATH" desc="" %]	
 			<input type="text" class="stdedit" name="localmediapath" id="localmediapath" value="[% prefs.localmediapath %]" size="30">
 		[% END %]		
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_NASCONVERTPATH" desc="PLUGIN_SC_WEB_NASCONVERTPATHDESC" %]	
@@ -60,10 +54,10 @@
 			
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_XMAS" desc="PLUGIN_SC_WEB_XMASDESC" %]
 			<input type="checkbox" [% IF prefs.sugarxmas %]checked [% END %] class="stdedit" name="sugarxmas" id="sugarxmas" value="1"/>
-			<label for="enabled" class="stdlabel">[% "PLUGIN_SC_WEB_XMAS" | string %]</label>
+			<label for="sugarxmas" class="stdlabel">[% "PLUGIN_SC_WEB_ON" | string %]</label>
 		[% END %]	
 		</details>
-		<br><b>All other settings are Per Player see Player Tab to configure them</b>
+		<br><b>[% "PLUGIN_SC_WEB_PERPLAYER" | string %]</b>
 		<br>	
 	[% END %]	
 	<br><div class="prefDesc" style="opacity:0.7">SugarCube [% sc_version %] &middot; [% "PLUGIN_SC_WEB_FOOTER" | string %] &middot; <a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">GitHub: Capricorn-lms/sugarcube</a></div>

@@ -90,99 +90,11 @@ sub blockedGenres {
         qw(scblockgenre_always scblockgenre_alwaystwo scblockgenre_alwaysthree) );
 }
 
-# Get a Random Track based on provided Genre
-sub getRandom {
-    my $client = shift;
-    my $genre  = shift;
-    my (
-        $SCTRACKURL,   $CurrentArtist,   $CurrentTrack, $CurrentAlbum,
-        $CurrentGenre, $CurrentAlbumArt, $FullAlbum
-    );
-    my @blocked = blockedArtists($client);
-
-    my $dbh           = Slim::Schema->storage->dbh();
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    $genre = $dbh->quote($genre);
-    my $notBlocked = @blocked
-      ? ' AND contributors.name NOT IN (' . join( ',', map { $dbh->quote($_) } @blocked ) . ')'
-      : '';
-
-    my $sql =
-"SELECT tracks.url, contributors.name, tracks.title, albums.title, genres.name, tracks.coverid, tracks.album FROM albums INNER JOIN contributors ON (albums.contributor = contributors.id) INNER JOIN tracks ON (tracks.album = albums.id) INNER JOIN genre_track ON tracks.id = genre_track.track INNER JOIN genres ON genre_track.genre = genres.id WHERE genres.name = $genre$notBlocked order by random() ASC limit 1";
-
-    my $sth = $dbh->prepare($sql);
-    $sth->execute();
-    $sth->bind_col( 1, \$SCTRACKURL );
-    $sth->bind_col( 2, \$CurrentArtist );
-    $sth->bind_col( 3, \$CurrentTrack );
-    $sth->bind_col( 4, \$CurrentAlbum );
-    $sth->bind_col( 5, \$CurrentGenre );
-    $sth->bind_col( 6, \$CurrentAlbumArt );
-    $sth->bind_col( 7, \$FullAlbum );
-
-    if ( $sth->fetch() ) {
-        $SCTRACKURL = Slim::Utils::Unicode::utf8decode( $SCTRACKURL, 'utf8' );
-        $CurrentArtist =
-          Slim::Utils::Unicode::utf8decode( $CurrentArtist, 'utf8' );
-        $CurrentTrack =
-          Slim::Utils::Unicode::utf8decode( $CurrentTrack, 'utf8' );
-        $CurrentAlbum =
-          Slim::Utils::Unicode::utf8decode( $CurrentAlbum, 'utf8' );
-        $CurrentGenre =
-          Slim::Utils::Unicode::utf8decode( $CurrentGenre, 'utf8' );
-        $CurrentAlbumArt =
-          Slim::Utils::Unicode::utf8decode( $CurrentAlbumArt, 'utf8' );
-        $FullAlbum = Slim::Utils::Unicode::utf8decode( $FullAlbum, 'utf8' );
-    }
-
-    $sth->finish();
-    return (
-        $SCTRACKURL,   $CurrentArtist,   $CurrentTrack, $CurrentAlbum,
-        $CurrentGenre, $CurrentAlbumArt, $FullAlbum
-    );
-}
-
-sub getalbum {
-    my $client = shift;
-    my $song   = shift;
-    my $SCAlbum;
-
-    my $dbh           = Slim::Schema->storage->dbh();
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth =
-      $dbh->prepare('SELECT tracks.album FROM tracks WHERE tracks.url = ?');
-    $sth->execute($song);
-    $sth->bind_col( 1, \$SCAlbum );
-    if ( $sth->fetch() ) {
-        $SCAlbum = Slim::Utils::Unicode::utf8decode( $SCAlbum, 'utf8' );
-    }
-    $sth->finish();
-    return ($SCAlbum);
-}
-
 sub getRealRandom {
-    my $randomtrack;
-    my $SCTitle;
-
-    my $dbh           = Slim::Schema->storage->dbh();
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sql = "SELECT tracks.url FROM tracks order by random() limit 1";
-
-    my $sth = $dbh->prepare($sql);
-    $sth->execute();
-    $sth->bind_col( 1, \$randomtrack );
-    if ( $sth->fetch() ) {
-        $randomtrack = Slim::Utils::Unicode::utf8decode( $randomtrack, 'utf8' );
-    }
-
-    $sth->finish();
-    return ($randomtrack);
+    my ($url) = _lmsdb()->selectrow_array(
+"SELECT url FROM tracks WHERE audio = 1 AND url LIKE 'file:%' ORDER BY random() LIMIT 1"
+    );
+    return $url;
 }
 
 # FreeStyle Mode Calls
@@ -466,284 +378,6 @@ sub FSgetRealRandomSubset {
     return @myworkingset;
 }
 
-#TrackStat
-sub getTSSongDetails {
-    my $song = shift;
-    my (
-        $CurrentArtist, $CurrentTrack,    $CurrentAlbum,
-        $CurrentGenre,  $CurrentAlbumArt, $FullAlbum,
-        $PC,            $Rat,             $LP
-    );
-
-    my $dbh           = Slim::Schema->storage->dbh();
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth = $dbh->prepare(
-'SELECT contributors.name, tracks.title, albums.title, genres.name, tracks.coverid, tracks.album, track_statistics.playCount, track_statistics.rating, track_statistics.lastPlayed FROM albums INNER JOIN contributors ON (albums.contributor = contributors.id) INNER JOIN tracks ON (tracks.album = albums.id)  INNER JOIN genres ON (genre_track.genre = genres.id) INNER JOIN genre_track ON (genre_track.track = tracks.id) INNER JOIN track_statistics ON (tracks.url = track_statistics.url) where tracks.url = ?'
-    );
-
-    $sth->execute($song);
-    $sth->bind_col( 1, \$CurrentArtist );
-    $sth->bind_col( 2, \$CurrentTrack );
-    $sth->bind_col( 3, \$CurrentAlbum );
-    $sth->bind_col( 4, \$CurrentGenre );
-    $sth->bind_col( 5, \$CurrentAlbumArt );
-    $sth->bind_col( 6, \$FullAlbum );
-    $sth->bind_col( 7, \$PC );
-    $sth->bind_col( 8, \$Rat );
-    $sth->bind_col( 9, \$LP );
-
-    if ( $sth->fetch() ) {
-
-        if ( !defined($PC) || $PC eq '' ) {
-            $PC = 'Never Played';
-        }
-        if ( !defined($Rat) || $Rat eq '' ) {
-            $Rat = 'Not Rated';
-        }
-
-        if ( !defined($LP) || $LP == -1 ) {
-            $LP = 'Never Played';
-        }
-        else {
-            $LP = localtime($LP);
-            my $testdate = index( $LP, "1970" );
-            if ( $testdate != -1 ) { $LP = "Never Played"; }
-        }
-
-        $CurrentArtist =
-          Slim::Utils::Unicode::utf8decode( $CurrentArtist, 'utf8' );
-        $CurrentTrack =
-          Slim::Utils::Unicode::utf8decode( $CurrentTrack, 'utf8' );
-        $CurrentAlbum =
-          Slim::Utils::Unicode::utf8decode( $CurrentAlbum, 'utf8' );
-        $CurrentGenre =
-          Slim::Utils::Unicode::utf8decode( $CurrentGenre, 'utf8' );
-        $CurrentAlbumArt =
-          Slim::Utils::Unicode::utf8decode( $CurrentAlbumArt, 'utf8' );
-        $FullAlbum = Slim::Utils::Unicode::utf8decode( $FullAlbum, 'utf8' );
-        $PC        = Slim::Utils::Unicode::utf8decode( $PC,        'utf8' );
-        $Rat       = Slim::Utils::Unicode::utf8decode( $Rat,       'utf8' );
-        $LP        = Slim::Utils::Unicode::utf8decode( $LP,        'utf8' );
-    }
-
-    $sth->finish();
-
-    return (
-        $CurrentArtist, $CurrentTrack,    $CurrentAlbum,
-        $CurrentGenre,  $CurrentAlbumArt, $FullAlbum,
-        $PC,            $Rat,             $LP
-    );
-}
-
-sub getmyTSNextSong {
-    no warnings 'numeric';
-
-    my $client = shift;
-    my $song;
-    my (
-        $CurrentArtist, $CurrentTrack,    $CurrentAlbum,
-        $CurrentGenre,  $CurrentAlbumArt, $FullAlbum,
-        $PC,            $Rat,             $LP
-    );
-    my $songIndex = Slim::Player::Source::streamingSongIndex($client);
-    $songIndex++;
-    my $listlength = Slim::Player::Playlist::count($client);
-    if ( $songIndex == $listlength ) { $songIndex--; }
-    my $url = Slim::Player::Playlist::song( $client, $songIndex );
-    my $track = Slim::Schema->rs('Track')->objectForUrl(
-        {
-            'url' => $url,
-        }
-    );
-    my $trackid = $track->id;
-
-    my $dbh           = Slim::Schema->storage->dbh();
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth = $dbh->prepare(
-'SELECT contributors.name, tracks.title, albums.title, genres.name, tracks.coverid, tracks.album, track_statistics.playCount, track_statistics.rating, track_statistics.lastPlayed FROM albums INNER JOIN contributors ON (albums.contributor = contributors.id) INNER JOIN tracks ON (tracks.album = albums.id)  INNER JOIN genres ON (genre_track.genre = genres.id) INNER JOIN genre_track ON (genre_track.track = tracks.id) INNER JOIN track_statistics ON (tracks.url = track_statistics.url) where tracks.id = ?'
-    );
-
-    $sth->execute($trackid);
-    $sth->bind_col( 1, \$CurrentArtist );
-    $sth->bind_col( 2, \$CurrentTrack );
-    $sth->bind_col( 3, \$CurrentAlbum );
-    $sth->bind_col( 4, \$CurrentGenre );
-    $sth->bind_col( 5, \$CurrentAlbumArt );
-    $sth->bind_col( 6, \$FullAlbum );
-    $sth->bind_col( 7, \$PC );
-    $sth->bind_col( 8, \$Rat );
-    $sth->bind_col( 9, \$LP );
-
-    if ( $sth->fetch() ) {
-
-        if ( !defined($PC) || $PC eq '' ) {
-            $PC = 'Never Played';
-        }
-        if ( !defined($Rat) || $Rat eq '' ) {
-            $Rat = 'Not Rated';
-        }
-
-        if ( !defined($LP) || $LP == -1 ) {
-            $LP = 'Never Played';
-        }
-        else {
-            $LP = localtime($LP);
-            my $testdate = index( $LP, "1970" );
-            if ( $testdate != -1 ) { $LP = "Never Played"; }
-        }
-
-        $CurrentArtist =
-          Slim::Utils::Unicode::utf8decode( $CurrentArtist, 'utf8' );
-        $CurrentTrack =
-          Slim::Utils::Unicode::utf8decode( $CurrentTrack, 'utf8' );
-        $CurrentAlbum =
-          Slim::Utils::Unicode::utf8decode( $CurrentAlbum, 'utf8' );
-        $CurrentGenre =
-          Slim::Utils::Unicode::utf8decode( $CurrentGenre, 'utf8' );
-        $CurrentAlbumArt =
-          Slim::Utils::Unicode::utf8decode( $CurrentAlbumArt, 'utf8' );
-        $FullAlbum = Slim::Utils::Unicode::utf8decode( $FullAlbum, 'utf8' );
-        $PC        = Slim::Utils::Unicode::utf8decode( $PC,        'utf8' );
-        $Rat       = Slim::Utils::Unicode::utf8decode( $Rat,       'utf8' );
-        $LP        = Slim::Utils::Unicode::utf8decode( $LP,        'utf8' );
-    }
-
-    $sth->finish();
-    return (
-        $CurrentArtist, $CurrentTrack,    $CurrentAlbum,
-        $CurrentGenre,  $CurrentAlbumArt, $FullAlbum,
-        $PC,            $Rat,             $LP
-    );
-}
-
-sub getSongDetails {
-    my $song = shift;
-    my (
-        $CurrentArtist, $CurrentTrack,    $CurrentAlbum,
-        $CurrentGenre,  $CurrentAlbumArt, $FullAlbum
-    );
-
-    my $dbh           = Slim::Schema->storage->dbh();
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth = $dbh->prepare(
-'SELECT contributors.name, tracks.title, albums.title, genres.name, tracks.coverid, tracks.album FROM albums INNER JOIN contributors ON (albums.contributor = contributors.id) INNER JOIN tracks ON (tracks.album = albums.id)  INNER JOIN genres ON (genre_track.genre = genres.id) INNER JOIN genre_track ON (genre_track.track = tracks.id) where tracks.url = ?'
-    );
-    $sth->execute($song);
-    $sth->bind_col( 1, \$CurrentArtist );
-    $sth->bind_col( 2, \$CurrentTrack );
-    $sth->bind_col( 3, \$CurrentAlbum );
-    $sth->bind_col( 4, \$CurrentGenre );
-    $sth->bind_col( 5, \$CurrentAlbumArt );
-    $sth->bind_col( 6, \$FullAlbum );
-
-    if ( $sth->fetch() ) {
-        $CurrentArtist =
-          Slim::Utils::Unicode::utf8decode( $CurrentArtist, 'utf8' );
-        $CurrentTrack =
-          Slim::Utils::Unicode::utf8decode( $CurrentTrack, 'utf8' );
-        $CurrentAlbum =
-          Slim::Utils::Unicode::utf8decode( $CurrentAlbum, 'utf8' );
-        $CurrentGenre =
-          Slim::Utils::Unicode::utf8decode( $CurrentGenre, 'utf8' );
-        $CurrentAlbumArt =
-          Slim::Utils::Unicode::utf8decode( $CurrentAlbumArt, 'utf8' );
-        $FullAlbum = Slim::Utils::Unicode::utf8decode( $FullAlbum, 'utf8' );
-    }
-
-    $sth->finish();
-    return (
-        $CurrentArtist, $CurrentTrack,    $CurrentAlbum,
-        $CurrentGenre,  $CurrentAlbumArt, $FullAlbum
-    );
-}
-
-sub getmyNextSong {
-    no warnings 'numeric';
-
-    my $client = shift;
-    my $song;
-    my (
-        $CurrentArtist, $CurrentTrack,    $CurrentAlbum,
-        $CurrentGenre,  $CurrentAlbumArt, $FullAlbum
-    );
-    my $songIndex = Slim::Player::Source::streamingSongIndex($client);
-    $songIndex++;
-    my $listlength = Slim::Player::Playlist::count($client);
-    if ( $songIndex == $listlength ) { $songIndex--; }
-    my $url = Slim::Player::Playlist::song( $client, $songIndex );
-    my $track = Slim::Schema->rs('Track')->objectForUrl(
-        {
-            'url' => $url,
-        }
-    );
-    my $trackid = $track->id;
-
-    my $dbh           = Slim::Schema->storage->dbh();
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth = $dbh->prepare(
-'SELECT contributors.name, tracks.title, albums.title, genres.name, tracks.coverid, tracks.album FROM albums INNER JOIN contributors ON (albums.contributor = contributors.id) INNER JOIN tracks ON (tracks.album = albums.id)  INNER JOIN genres ON (genre_track.genre = genres.id) INNER JOIN genre_track ON (genre_track.track = tracks.id) where tracks.id = ?'
-    );
-    $sth->execute($trackid);
-    $sth->bind_col( 1, \$CurrentArtist );
-    $sth->bind_col( 2, \$CurrentTrack );
-    $sth->bind_col( 3, \$CurrentAlbum );
-    $sth->bind_col( 4, \$CurrentGenre );
-    $sth->bind_col( 5, \$CurrentAlbumArt );
-    $sth->bind_col( 6, \$FullAlbum );
-
-    if ( $sth->fetch() ) {
-        $CurrentArtist =
-          Slim::Utils::Unicode::utf8decode( $CurrentArtist, 'utf8' );
-        $CurrentTrack =
-          Slim::Utils::Unicode::utf8decode( $CurrentTrack, 'utf8' );
-        $CurrentAlbum =
-          Slim::Utils::Unicode::utf8decode( $CurrentAlbum, 'utf8' );
-        $CurrentGenre =
-          Slim::Utils::Unicode::utf8decode( $CurrentGenre, 'utf8' );
-        $CurrentAlbumArt =
-          Slim::Utils::Unicode::utf8decode( $CurrentAlbumArt, 'utf8' );
-        $FullAlbum = Slim::Utils::Unicode::utf8decode( $FullAlbum, 'utf8' );
-    }
-
-    $sth->finish();
-
-    return (
-        $CurrentArtist, $CurrentTrack,    $CurrentAlbum,
-        $CurrentGenre,  $CurrentAlbumArt, $FullAlbum
-    );
-}
-
-sub getGenre {
-    my $client = shift;
-    my $song   = shift;
-    my $SCGENRE;
-
-    my $dbh           = Slim::Schema->storage->dbh();
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth = $dbh->prepare(
-'SELECT genres.name FROM contributor_track INNER JOIN tracks ON (contributor_track.track = tracks.id) INNER JOIN contributors ON (contributor_track.contributor = contributors.id) INNER JOIN genre_track ON (genre_track.track = tracks.id) INNER JOIN genres ON (genre_track.genre = genres.id) WHERE tracks.url = ?'
-    );
-    $sth->execute($song);
-    $sth->bind_col( 1, \$SCGENRE );
-    if ( $sth->fetch() ) {
-        $SCGENRE = Slim::Utils::Unicode::utf8decode( $SCGENRE, 'utf8' );
-    }
-
-    $sth->finish();
-
-    return ($SCGENRE);
-}
-
 sub getSongTechnical {
     my $client = shift;
     my $song   = shift;
@@ -775,27 +409,6 @@ sub getSongTechnical {
     return ( $SCTitle, $SCCover, $SCReplaygain, $SCAlbumgain );
 }
 
-sub wipeourtracks {
-    my $client   = shift;
-    my $clientid = Slim::Player::Client::id($client);
-
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    $dbh->do("DELETE FROM WorkingSet WHERE client = '$clientid' ");
-    $dbh->do("DELETE FROM AlbumTracker WHERE client = '$clientid' ");
-    $dbh->do("DELETE FROM ArtistTracker WHERE client = '$clientid' ");
-    $dbh->do("DELETE FROM TrackTracker WHERE client = '$clientid' ");
-    $dbh->do("DELETE FROM History WHERE client = '$clientid' ");
-
-    $dbh->disconnect;
-    return;
-}
 
 sub playlistcull {
     no warnings 'numeric';
@@ -821,13 +434,7 @@ sub CheckPosition {
 
 sub init {
     $log->info("Initialising SugarCube Database\n");
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
+    my $dbh = _scdb();
 
     $dbh->do(
 "CREATE TABLE IF NOT EXISTS sugarcubeclients (id INTEGER PRIMARY KEY, client, persona)"
@@ -873,6 +480,8 @@ sub init {
         $log->debug("Updating database table some more\n");
         $dbh->do("ALTER TABLE WorkingSet ADD trackid");
     }
+    my %h = map { $_->[1] => 1 } @{ $dbh->selectall_arrayref("PRAGMA table_info(History)") };
+    foreach my $c (qw(url note source)) { $dbh->do("ALTER TABLE History ADD $c") unless $h{$c}; }
     _bridgeTable($dbh);
     $dbh->do("DROP TABLE IF EXISTS sugarcubeversion");
     $dbh->do("DROP TABLE IF EXISTS MIPReturned");
@@ -886,13 +495,7 @@ sub myworkingset {
     my (@miparray) = @_;
 
     my $clientid = Slim::Player::Client::id($client);
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
+    my $dbh = _scdb();
 
     my $sth =
       $dbh->prepare("DELETE FROM WorkingSet WHERE client = '$clientid' ");
@@ -952,6 +555,7 @@ sub AlbumArtistTracker {
     my $client   = shift;
     my $album    = shift;
     my $artist   = shift;
+    my ($cmp)    = _enc($album);
     my $clientid = Slim::Player::Client::id($client);
 
     my $sugarcube_blockalbum =
@@ -974,28 +578,22 @@ sub AlbumArtistTracker {
           ->set( 'sugarcube_blockartist', "$sugarcube_blockartist" );
     }
 
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
+    my $dbh = _scdb();
 
     if (
-           $album ne "No Album"
-        && $album ne "Žádné album"
-        && $album ne "Intet album"
-        && $album ne "Kein Album"
-        && $album ne "Sin álbum"
-        && $album ne "Ei levyä"
-        && $album ne "Pas d'album"
-        && $album ne "Nessun album"
-        && $album ne "Geen album"
-        && $album ne "Ingen album"
-        && $album ne "Brak albumu"
-        && $album ne "Sem Álbum"
-        && $album ne "Inget album"
+           $cmp ne "No Album"
+        && $cmp ne "Žádné album"
+        && $cmp ne "Intet album"
+        && $cmp ne "Kein Album"
+        && $cmp ne "Sin álbum"
+        && $cmp ne "Ei levyä"
+        && $cmp ne "Pas d'album"
+        && $cmp ne "Nessun album"
+        && $cmp ne "Geen album"
+        && $cmp ne "Ingen album"
+        && $cmp ne "Brak albumu"
+        && $cmp ne "Sem Álbum"
+        && $cmp ne "Inget album"
 
       )
 
@@ -1058,13 +656,7 @@ sub TrackTracker {
 
     $log->debug("\nInsert into Database Playing Track:\n$track\n");
 
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      or die "SugarCube Database Not Ready.. Please Wait 5 secs and retry\n";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
+    my $dbh = _scdb();
 
     my $sql =
       qq{INSERT OR REPLACE INTO TrackTracker (client, track) VALUES (?,?)};
@@ -1082,63 +674,6 @@ sub TrackTracker {
     };
     $sth->finish();
     return;
-}
-
-sub mystuff {
-    my $client       = shift;
-    my @myworkingset = ();
-    my $clientid     = Slim::Player::Client::id($client);
-
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth = $dbh->prepare(
-"SELECT temptrack, SCTrack, SCalbum, SCgenres, SCartist, SCplaycount, SCrating, SClastplayed, cover, album FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid' ORDER BY id ASC"
-    );
-    $sth->execute();
-
-    my $array_ref = $sth->fetchall_arrayref();
-    foreach my $row (@$array_ref) {
-        push @myworkingset,
-          my (
-            $url,       $track,  $SCalbum,    $genres, $artist,
-            $playcount, $rating, $lastplayed, $cover,  $album
-          ) = @$row;
-    }
-    $sth->finish();
-    return @myworkingset;
-}
-
-# get tracks for dupper
-sub dup_tracks {
-    my $client       = shift;
-    my @myworkingset = ();
-    my $clientid     = Slim::Player::Client::id($client);
-
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth = $dbh->prepare(
-"SELECT temptrack, SCTrack, SCalbum, SCgenres, SCartist FROM WorkingSet WHERE WorkingSet.trackingno = 'OK' AND client ='$clientid'"
-    );
-    $sth->execute();
-
-    my $array_ref = $sth->fetchall_arrayref();
-    foreach my $row (@$array_ref) {
-        push @myworkingset,
-          my ( $url, $track, $SCalbum, $genres, $artist ) = @$row;
-    }
-
-    $sth->finish();
-    return @myworkingset;
 }
 
 sub DropGenreAndXMas {
@@ -1207,360 +742,49 @@ sub DropAlbums {
 
 # Drop tracks remembered in TrackTracker (played recently by this player)
 sub DropEmPunk {
-    my $client   = shift;
-    my $clientid = Slim::Player::Client::id($client);
-    my $dbh      = _scdb();
+    my $client = shift;
+    my $dbh    = _scdb();
     $dbh->do(
-"UPDATE WorkingSet SET trackingno = 'DROPPLAYEDALREADY' WHERE WorkingSet.client = ? AND WorkingSet.trackingno = 'OK' AND EXISTS (SELECT 1 FROM TrackTracker WHERE TrackTracker.client = WorkingSet.client AND WorkingSet.temptrack LIKE TrackTracker.track)",
-        undef, $clientid
+"UPDATE WorkingSet SET trackingno = 'DROPPLAYEDALREADY' WHERE client = ? AND trackingno = 'OK' AND temptrack IN (SELECT track FROM TrackTracker WHERE client = ?)",
+        undef, ( Slim::Player::Client::id($client) ) x 2
     );
     $dbh->disconnect;
 }
 
-sub update_duplicate {
-    my $client    = shift;
-    my $track_url = shift;
-
-    my $sth;
-
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $clientid = $dbh->quote( Slim::Player::Client::id($client) );
-    my $track    = $dbh->quote($track_url);
-
-    $sth = $dbh->prepare(
-"UPDATE WorkingSet SET trackingno = 'DROPDUP' WHERE WorkingSet.temptrack = $track AND WorkingSet.client = $clientid"
-    );
-    $sth->execute() || die "Could not execute: " . $dbh->errstr;
-}
-
-sub StatsPuller {
-    my $client   = shift;
-    my $clientid = Slim::Player::Client::id($client);
-    my (
-        $line, $col1, $col2, $col3,  $col4,  $col5, $col6,
-        $col7, $col8, $col9, $col10, $col11, $col12
-    );
-    my $sugarlvTS       = useTrackStat();
-    my $sugarlviconsize = $prefs->get('sugarlviconsize');
-
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth = $dbh->prepare(
-"SELECT trackingno, SCtrack, SCalbum, SCartist, SCgenres, SCplaycount, SCrating, SClastplayed, temptrack, cover, album, trackid FROM WorkingSet WHERE WorkingSet.client = '$clientid' ORDER BY WorkingSet.trackingno DESC"
-    );
-    $sth->execute();
-    $sth->bind_col( 1, \$col1 )
-      ;    # tracking status ie. played already, playcount etc
-    $sth->bind_col( 2,  \$col2 );     # track name
-    $sth->bind_col( 3,  \$col3 );     # album name
-    $sth->bind_col( 4,  \$col4 );     # artist name
-    $sth->bind_col( 5,  \$col5 );     # genres
-    $sth->bind_col( 6,  \$col6 );     # TS playcount
-    $sth->bind_col( 7,  \$col7 );     # TS rating
-    $sth->bind_col( 8,  \$col8 );     # TS lastplayed
-    $sth->bind_col( 9,  \$col9 );     # temptrack file url
-    $sth->bind_col( 10, \$col10 );    # albumart cover number
-    $sth->bind_col( 11, \$col11 );    # full album id
-    $sth->bind_col( 12, \$col12 );    # track id
-
-    my $clientid = $client->id;
-    $clientid =~ s/:/%3A/g;           # URI player id
-
-    if ( $sugarlvTS == 1 ) {
-
-        # TrackStat Enabled
-        while ( $sth->fetch ) {
-            if ( $col6 == -1 ) { $col6 = 'Never Played'; }
-            if ( $col7 == -1 ) { $col7 = 'Not Rated'; }
-            if ( $col1 eq 'DROPBLOCKEDARTIST' ) {
-                $col1 = 'Always Block Artist';
-            }
-            elsif ( $col1 eq 'DROPARTIST' )       { $col1 = 'Recent Artist'; }
-            elsif ( $col1 eq 'DROPALBUMS' )       { $col1 = 'Recent Album'; }
-            elsif ( $col1 eq 'DROPTSLASTPLAYED' ) { $col1 = 'Recently Played'; }
-            elsif ( $col1 eq 'DROPPLAYEDALREADY' ) { $col1 = 'Already Played'; }
-            elsif ( $col1 eq 'DROPBLOCKEDGENRE' ) {
-                $col1 = 'Always Block Genre';
-            }
-            elsif ( $col1 eq 'DROPTSPLAYCOUNT' ) {
-                $col1 = 'Blocked by Playcount';
-            }
-            elsif ( $col1 eq 'DROPTSRATING' ) { $col1 = 'Blocked by Rating'; }
-            elsif ( $col1 eq 'DROPDUP' )      { $col1 = 'Duplicate Track'; }
-            elsif ( $col1 eq 'DROPINQUEUE' )  { $col1 = 'Already in Playlist'; }
-
-            if ( $col8 == -1 ) {
-                $col8 = 'Never Played';
-            }
-            else {
-                $col8 = localtime($col8);
-            }
-
-            if ( length($col10) == 0 ) { $col10 = "0"; }
-            my $build =
-"<a href=\"#\" onclick=\"return scCmd('"
-              . $clientid
-              . "','cmd:load','album_id:"
-              . $col11
-              . "');\">";
-            my $build2 =
-"<a href=\"#\" onclick=\"return scCmd('"
-              . $clientid
-              . "','cmd:add','album_id:"
-              . $col11
-              . "');\">";
-            my $build3 =
-"<a href=\"/clixmlbrowser/clicmd=browselibrary+items&amp;mode=albums&amp;album_id="
-              . $col11
-              . "&amp;player="
-              . $clientid
-              . "'/index.html?index=0\" target=\"browser\"><img src=\"/html/images/b_mmmix.gif\"  alt=\"More\" title=\"More\"></a>";
-            my $build4 =
-"<a href=\"#\" onclick=\"return scCmd('"
-              . $clientid
-              . "','cmd:add','track_id:"
-              . $col12
-              . "');\">";
-
-            # THIS IS TRACKSTAT BUILD UP
-            $line =
-                $line
-              . '<tr><td rowspan=9 class=pic><img width='
-              . $sugarlviconsize
-              . ' height='
-              . $sugarlviconsize
-              . " src=/music/"
-              . $col10
-              . "/cover_"
-              . $sugarlviconsize . 'x'
-              . $sugarlviconsize
-              . '_o.jpg></td><td>'
-              . $build
-              . ' <img src="/html/images/b_play.gif" class="cmdLinkIcon" width="17" height="17" alt="Play Album" title="Play Album"></a> '
-              . $build2
-              . ' <img src="/html/images/b_add.gif" class="cmdLinkIcon" width="17" height="17" alt="Add Album" title="Add Album"></a> '
-              . $build4
-              . ' <img src="/plugins/SugarCube/HTML/images/sugarcube2.png" class="cmdLinkIcon" width="17" height="17" alt="Add Track" title="Add Track"></a> '
-              . $build3
-              . '</td></tr><tr><td class=txt>'
-              . $col1
-              . '</td></tr><tr><td style="vertical-align:middle">'
-              . $col2
-              . '</td></tr><tr><td style="vertical-align:middle">'
-              . $col3
-              . '</td></tr><tr><td style="vertical-align:middle">'
-              . $col4
-              . '</td></tr><tr><td style="vertical-align:middle">'
-              . $col5
-              . '</td></tr><tr><td style="vertical-align:middle">Playcount: '
-              . $col6
-              . '</td></tr><tr><td style="vertical-align:middle">Rating: '
-              . $col7
-              . '</td></tr><tr><td style="vertical-align:middle">Last Played: '
-              . $col8
-              . '</td></tr><tr><td colspan=2 class=end>&nbsp;</td></tr><tr><td colspan=2>&nbsp;</td></tr>';
-        }
-    }
-    else {
-        while ( $sth->fetch ) {
-            if ( $col1 eq 'DROPBLOCKEDARTIST' ) {
-                $col1 = 'Always Block Artist';
-            }
-            elsif ( $col1 eq 'DROPARTIST' )       { $col1 = 'Recent Artist'; }
-            elsif ( $col1 eq 'DROPALBUMS' )       { $col1 = 'Recent Album'; }
-            elsif ( $col1 eq 'DROPTSLASTPLAYED' ) { $col1 = 'Recently Played'; }
-            elsif ( $col1 eq 'DROPPLAYEDALREADY' ) { $col1 = 'Already Played'; }
-            elsif ( $col1 eq 'DROPBLOCKEDGENRE' ) {
-                $col1 = 'Always Block Genre';
-            }
-            elsif ( $col1 eq 'DROPTSPLAYCOUNT' ) {
-                $col1 = 'Blocked by Playcount';
-            }
-            elsif ( $col1 eq 'DROPTSRATING' ) { $col1 = 'Blocked by Rating'; }
-            elsif ( $col1 eq 'DROPDUP' )      { $col1 = 'Duplicate Track'; }
-            elsif ( $col1 eq 'DROPINQUEUE' )  { $col1 = 'Already in Playlist'; }
-
-            if ( length($col10) == 0 ) { $col10 = '0'; }
-
-            my $build =
-"<a href=\"#\" onclick=\"return scCmd('"
-              . $clientid
-              . "','cmd:load','album_id:"
-              . $col11
-              . "');\">";
-            my $build2 =
-"<a href=\"#\" onclick=\"return scCmd('"
-              . $clientid
-              . "','cmd:add','album_id:"
-              . $col11
-              . "');\">";
-            my $build4 =
-"<a href=\"#\" onclick=\"return scCmd('"
-              . $clientid
-              . "','cmd:add','track_id:"
-              . $col12
-              . "');\">";
-            my $build3 =
-"<a href=\"/clixmlbrowser/clicmd=browselibrary+items&amp;mode=albums&amp;album_id="
-              . $col11
-              . "&amp;player="
-              . $clientid
-              . "'/index.html?index=0\" target=\"browser\"><img src=\"/html/images/b_mmmix.gif\" alt=\"More\" title=\"More\"></a>";
-
-            $line =
-                $line
-              . '<tr><td rowspan=7 class=pic><img width='
-              . $sugarlviconsize
-              . ' height='
-              . $sugarlviconsize
-              . " src=/music/"
-              . $col10
-              . "/cover_"
-              . $sugarlviconsize . 'x'
-              . $sugarlviconsize
-              . '_o.jpg></td><td>'
-              . $build
-              . ' <img src="/html/images/b_play.gif" class="cmdLinkIcon" width="17" height="17" alt="Play Album" title="Play Album"></a> '
-              . $build2
-              . ' <img src="/html/images/b_add.gif" class="cmdLinkIcon" width="17" height="17" alt="Add Album" title="Add Album"></a> '
-              . $build4
-              . ' <img src="/plugins/SugarCube/HTML/images/sugarcube2.png" class="cmdLinkIcon" width="17" height="17" alt="Add Track" title="Add Track"></a> '
-              . $build3
-              . '</td></tr><tr><td class=txt>'
-              . $col1
-              . '</td></tr><tr><td style="vertical-align:middle">'
-              . $col2
-              . '</td></tr><tr><td style="vertical-align:middle">'
-              . $col3
-              . '</td></tr><tr><td style="vertical-align:middle">'
-              . $col4
-              . '</td></tr><tr><td style="vertical-align:middle">'
-              . $col5
-              . '</td></tr><tr><td colspan=2 class=end>&nbsp;</td></tr><tr><td colspan=2>&nbsp;</td></tr>';
-
-        }
-    }
-
-    $sth->finish();
-    return $line;
-}
-
-sub GrabHistory {
-    my $client       = shift;
-    my @myworkingset = ();
-    my $clientid     = Slim::Player::Client::id($client);
-
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth = $dbh->prepare(
-"SELECT artist, track, album, genre, albumart, fullalbum FROM History WHERE client ='$clientid' ORDER BY id DESC"
-    );
-    $sth->execute();
-
-    my $array_ref = $sth->fetchall_arrayref();
-    foreach my $row (@$array_ref) {
-        push @myworkingset,
-          my ( $artist, $track, $album, $genre, $albumart, $fullalbum ) = @$row;
-    }
-
-    $sth->finish();
-    return @myworkingset;
+# What SugarCube has queued for this player, newest first. Entries from
+# before 9.0 alpha 2 have no url: they show, but cannot be played.
+sub historyRows {
+    my $client = shift;
+    my $dbh    = _scdb();
+    my $rows   = $dbh->selectall_arrayref(
+"SELECT artist, track AS title, album, genre AS genres, albumart AS cover, fullalbum AS albumid, url, note, source FROM History WHERE client = ? ORDER BY id DESC LIMIT 30",
+        { Slice => {} }, Slim::Player::Client::id($client)
+    ) || [];
+    $dbh->disconnect;
+    my %live = map { $_->{url} => $_ } trackRows( grep { defined } map { $_->{url} } @$rows );
+    return map {
+        my $l = defined $_->{url} ? $live{ $_->{url} } : undef;
+        delete $_->{url} unless $l;
+        $l ? { %$l, note => $_->{note}, source => $_->{source} } : $_;
+    } @$rows;
 }
 
 sub SaveHistory {
-    my $client    = shift;
-    my $artist    = shift;
-    my $track     = shift;
-    my $album     = shift;
-    my $genre     = shift;
-    my $albumart  = shift;
-    my $fullalbum = shift;
-
+    my ( $client, $row, $note, $source ) = @_;
     my $clientid = Slim::Player::Client::id($client);
-
-    my $path ||= Slim::Utils::OSDetect::dirsFor('prefs');
-    $path = catfile( $path, 'plugin', 'sugarcube.db' );
-
-    my $dbh = DBI->connect("dbi:SQLite:$path")
-      || die "Cannot connect: $DBI::errstr";
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sql =
-qq{INSERT INTO History (client, artist, track, album, genre, albumart, fullalbum) VALUES (?,?,?,?,?,?,?)};
-    my $sth = $dbh->prepare($sql);
-    $sth->bind_param( 1, $clientid,  SQL_VARCHAR );
-    $sth->bind_param( 2, $artist,    SQL_VARCHAR );
-    $sth->bind_param( 3, $track,     SQL_VARCHAR );
-    $sth->bind_param( 4, $album,     SQL_VARCHAR );
-    $sth->bind_param( 5, $genre,     SQL_VARCHAR );
-    $sth->bind_param( 6, $albumart,  SQL_VARCHAR );
-    $sth->bind_param( 7, $fullalbum, SQL_VARCHAR );
-
-    $sth->execute;
-
-    my $sth =
-      $dbh->prepare("SELECT COUNT(*) FROM History WHERE client ='$clientid'");
-    eval {
-        $sth->execute();
-        my $songIndex = undef;
-        $sth->bind_col( 1, \$songIndex );
-        if ( $sth->fetch() ) {
-            if ( defined($songIndex) ) {
-                if ( $songIndex > 30 ) {
-                    for ( my $i = 0 ; $i < $songIndex - 30 ; $i++ ) {
-                        my $sth = $dbh->prepare(
-"delete from History where id in (select id from History order by id asc limit 1)"
-                        );
-                        $sth->execute();
-                    }
-                }
-            }
-        }
-    };
-
-    $sth->finish();
-    return;
+    my $dbh      = _scdb();
+    $dbh->do(
+"INSERT INTO History (client, artist, track, album, genre, albumart, fullalbum, url, note, source) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        undef, $clientid,
+        @$row{qw(artist title album genres cover albumid url)}, $note, $source
+    );
+    $dbh->do(
+"DELETE FROM History WHERE client = ? AND id NOT IN (SELECT id FROM History WHERE client = ? ORDER BY id DESC LIMIT 30)",
+        undef, $clientid, $clientid
+    );
+    $dbh->disconnect;
 }
 
-# Get number of seconds of track
-sub get_track_length {
-    my $client = shift;
-    my $song   = shift;
-    my $length;
-
-    my $dbh           = Slim::Schema->storage->dbh();
-    my $sqlitetimeout = $prefs->get('sqlitetimeout');
-    $dbh->sqlite_busy_timeout( $sqlitetimeout * 1000 );
-
-    my $sth = $dbh->prepare('SELECT secs FROM tracks WHERE tracks.url = ?');
-    $sth->execute($song);
-    $sth->bind_col( 1, \$length );
-    if ( $sth->fetch() ) {
-        $length = Slim::Utils::Unicode::utf8decode( $length, 'utf8' );
-    }
-    $sth->finish();
-    return ($length);
-
-}
 
 # =====================================================================
 # Smart Pick (2026-12)
@@ -1569,10 +793,8 @@ sub get_track_length {
 #   - hard floor: minimum stars, no repeat within N days
 #   - weighted random pick: similarity weight x rating weight
 #   - rated, mood-aware random fallback instead of plain random
-# Ratings come from TrackStat (track_statistics) if present (and the rating
-# source is not "LMS only"), otherwise
-# from LMS (tracks_persistent). Stars = floor((rating + 10) / 20), exactly as
-# TrackStat shows them on its 5-star scale: 0-9 unrated, 10-29 = 1, 30-49 = 2,
+# Ratings come from LMS (tracks_persistent), where Ratings Light writes them.
+# Stars = floor((rating + 10) / 20): 0-9 unrated, 10-29 = 1, 30-49 = 2,
 # 50-69 = 3, 70-89 = 4, 90-100 = 5. A half star counts up (70 = 3.5 -> 4).
 # =====================================================================
 
@@ -1650,7 +872,7 @@ sub scVersion {
     return ( $d && $d->{version} ) ? $d->{version} : '?';
 }
 
-# TrackStat/LMS rating -> stars, as TrackStat's 5-star display:
+# LMS rating -> stars:
 # floor((rating + 10) / 20). Below 10 = unrated (undef).
 # Rating 10 is 1 star; it marks a duplicate only if the setting is on
 # (see isDuplicateRating), and starsAllowed checks that first.
@@ -1737,6 +959,7 @@ sub _scdb {
         'plugin', 'sugarcube.db' );
     my $dbh = DBI->connect("dbi:SQLite:$path")
       || die "Cannot connect: $DBI::errstr";
+    $dbh->{sqlite_unicode} = 1;
     $dbh->sqlite_busy_timeout( ( $prefs->get('sqlitetimeout') || 30 ) * 1000 );
     return $dbh;
 }
@@ -1746,6 +969,11 @@ sub _lmsdb {
     $dbh->sqlite_busy_timeout( ( $prefs->get('sqlitetimeout') || 30 ) * 1000 );
     return $dbh;
 }
+
+# LMS hands out UTF-8 bytes: decode what we read, encode what we look up.
+# (Artists or genres with umlauts could not be blocked before.)
+sub _dec { return map { my $x = $_; utf8::decode($x) if defined $x && !utf8::is_utf8($x); $x } @_; }
+sub _enc { return map { my $x = $_; utf8::encode($x) if defined $x && utf8::is_utf8($x); $x } @_; }
 
 sub _hasTable {
     my ( $dbh, $table ) = @_;
@@ -1762,49 +990,19 @@ sub _hasTable {
     return $ok;
 }
 
-# Rating source (server-wide): 0 = automatic (TrackStat if its table exists,
-# otherwise LMS), 1 = LMS only (tracks_persistent, e.g. Ratings Light).
-sub ratingSource {
-    my $v = $prefs->get('sugarcube_ratingsource');
-    return ( defined $v && $v eq '1' ) ? 1 : 0;
-}
-
-sub useTrackStat {
-    # 9.0: no separate switch any more; TrackStat is used when the rating
-    # source is automatic and its table exists
-    return 0 if ratingSource();
-    my $ok = eval { _hasTable( _lmsdb(), 'track_statistics' ) };
-    return $ok ? 1 : 0;
-}
-
-# Returns (joins, rating expr, playcount expr, lastplayed expr)
+# Returns (join, rating expr, playcount expr, lastplayed expr). Ratings and
+# play counts come from the LMS database (tracks_persistent); Ratings Light
+# writes there.
 sub _ratingSQL {
     my $dbh = shift;
-    my $ts  = ratingSource() ? 0 : _hasTable( $dbh, 'track_statistics' );
-    my $tp  = _hasTable( $dbh, 'tracks_persistent' );
-    my @j;
-    # one row per track even if a statistics table holds several rows for it
-    push @j, 'LEFT JOIN (SELECT url, MAX(rating) AS rating, MAX(playCount) AS playCount, '
-      . 'MAX(lastPlayed) AS lastPlayed FROM track_statistics GROUP BY url) ts ON (ts.url = tracks.url)'
-      if $ts;
-    push @j, 'LEFT JOIN (SELECT urlmd5, MAX(rating) AS rating, MAX(playCount) AS playCount, '
-      . 'MAX(lastPlayed) AS lastPlayed FROM tracks_persistent GROUP BY urlmd5) tp ON (tp.urlmd5 = tracks.urlmd5)'
-      if $tp;
-    my ( $r, $pc, $lp ) = ( 'NULL', 'NULL', 'NULL' );
-    if ( $ts && $tp ) {
-        $r  = 'COALESCE(NULLIF(ts.rating,0), tp.rating)';
-        $pc = 'COALESCE(ts.playCount, tp.playCount)';
-        $lp = 'MAX(COALESCE(ts.lastPlayed,0), COALESCE(tp.lastPlayed,0))';
-    }
-    elsif ($ts) {
-        ( $r, $pc, $lp ) = ( 'ts.rating', 'ts.playCount', 'ts.lastPlayed' );
-    }
-    elsif ($tp) {
-        ( $r, $pc, $lp ) = ( 'tp.rating', 'tp.playCount', 'tp.lastPlayed' );
-    }
-    # force numeric comparison (a text value would compare greater than any number)
-    ( $r, $pc, $lp ) = map { $_ eq 'NULL' ? $_ : "CAST($_ AS INTEGER)" } ( $r, $pc, $lp );
-    return ( join( ' ', @j ), $r, $pc, $lp );
+    return ( '', 'NULL', 'NULL', 'NULL' ) unless _hasTable( $dbh, 'tracks_persistent' );
+    # one row per track even if the table holds several rows for it; cast to
+    # force numeric comparison (text would compare greater than any number)
+    return (
+        'LEFT JOIN (SELECT urlmd5, MAX(rating) AS rating, MAX(playCount) AS playCount, '
+          . 'MAX(lastPlayed) AS lastPlayed FROM tracks_persistent GROUP BY urlmd5) tp ON (tp.urlmd5 = tracks.urlmd5)',
+        map { "CAST($_ AS INTEGER)" } qw(tp.rating tp.playCount tp.lastPlayed)
+    );
 }
 
 my $ARTIST_SQL =
@@ -1821,7 +1019,7 @@ sub _genresById {
           . join( ',', ('?') x @ids ) . ")",
         undef, @ids
     ) || [];
-    push @{ $g{ $_->[0] } }, $_->[1] foreach @$rows;
+    push @{ $g{ $_->[0] } }, _dec( $_->[1] ) foreach @$rows;
     foreach my $id ( keys %g ) {    # base genres first, mood last
         my @all = @{ $g{$id} };
         $g{$id} = [ ( grep { !isMoodGenre($_) } @all ),
@@ -1829,6 +1027,111 @@ sub _genresById {
     }
     return \%g;
 }
+
+# A path from MusicIP as LMS url(s). LMS stores umlauts and other non-ASCII
+# characters percent-encoded as UTF-8; the old dirtyencoder() does not, so
+# such tracks were never found. Both spellings are looked up.
+sub urlsForPath {
+    my $path = shift;
+    my @u;
+    push @u, eval {
+        my $p = $path;
+        $p =~ s/\\/\//g;    # also MusicIP on Windows with LMS elsewhere
+        utf8::encode($p) if utf8::is_utf8($p) && !main::ISWINDOWS;
+        Slim::Utils::Misc::fileURLFromPath($p);
+    };
+    push @u, eval {    # LMS on Windows may use the system code page
+        require Encode;
+        my $p = Encode::encode( 'cp1252', $path, Encode::FB_CROAK() );
+        $p =~ s/\\/\//g;
+        Slim::Utils::Misc::fileURLFromPath($p);
+    } if main::ISWINDOWS;
+    push @u, Plugins::SugarCube::Plugin::dirtyencoder($path);
+    my %seen;
+    return grep { defined && $_ ne '' && !$seen{$_}++ } @u;
+}
+
+my @ROW = qw(url title album genres artist playcount rating lastplayed cover albumid id);
+
+# Metadata of tracks as hashes, by LMS url, in the given order
+sub trackRows {
+    my @m = fetchCandidates( undef, [@_] );
+    my @rows;
+    while (@m) {
+        my %r;
+        @r{@ROW} = splice( @m, 0, scalar @ROW );
+        push @rows, \%r;
+    }
+    return @rows;
+}
+
+# Row of a playlist entry, also for tracks that are not in the library
+sub _queueRow {
+    my ( $client, $index ) = @_;
+    my $url = Slim::Player::Playlist::url( $client, $index );
+    return undef unless defined $url && $url ne '';
+    $url =~ s/^tmp:/file:/i;
+    my ($row) = trackRows($url);
+    return $row if $row;
+    my $track = Slim::Player::Playlist::track( $client, $index );
+    return { url => $url, title => Slim::Music::Info::standardTitle( $client, $track ) };
+}
+
+# (playing track, next track, 1 if the next one can still be replaced)
+sub queueRows {
+    my $client = shift;
+    my $count  = Slim::Player::Playlist::count($client) || 0;
+    return () unless $count;
+    my $i = Slim::Player::Source::playingSongIndex($client) || 0;
+    my $s = Slim::Player::Source::streamingSongIndex($client);
+    $s = $i unless defined $s;
+    my $next = $i + 1 < $count ? _queueRow( $client, $i + 1 ) : undef;
+    return ( _queueRow( $client, $i ), $next, $next && $i + 1 > $s ? 1 : 0 );
+}
+
+# Tracks the listener has rejected ("not this one"): not queued again for
+# 12 hours, or until LMS restarts
+my %rejected;
+sub reject {
+    my ( $client, $url ) = @_;
+    $rejected{ Slim::Player::Client::id($client) }{$url} = time();
+    my $dbh = _scdb();    # it was not played, so it leaves the history
+    $dbh->do( "DELETE FROM History WHERE id = (SELECT MAX(id) FROM History WHERE client = ? AND url = ?)",
+        undef, Slim::Player::Client::id($client), $url );
+    $dbh->disconnect;
+}
+sub rejectedUrls {
+    my $client = shift;
+    my $r = $rejected{ Slim::Player::Client::id($client) } || {};
+    foreach ( keys %$r ) { delete $r->{$_} if time() - $r->{$_} > 12 * 3600; }
+    return keys %$r;
+}
+
+# Rating (0-100) as text in half stars, "" if unrated: 70 -> 3 1/2
+sub starsText {
+    my $r = shift;
+    return '' if !defined $r || $r !~ /^\d+$/ || $r < 10;
+    my $half = int( $r / 10 + 0.5 );
+    $half = 10 if $half > 10;
+    my $n = int( $half / 2 );
+    return ( $n || '' ) . ( $half % 2 ? "\x{BD}" : '' );
+}
+
+my %STATUS = (
+    OK                => 'PLUGIN_SC_ST_OK',
+    DROPBLOCKEDARTIST => 'PLUGIN_SC_ST_BLOCKEDARTIST',
+    DROPBLOCKEDGENRE  => 'PLUGIN_SC_ST_BLOCKEDGENRE',
+    DROPARTIST        => 'PLUGIN_SC_ST_ARTIST',
+    DROPALBUMS        => 'PLUGIN_SC_ST_ALBUM',
+    DROPTSLASTPLAYED  => 'PLUGIN_SC_ST_LASTPLAYED',
+    DROPPLAYEDALREADY => 'PLUGIN_SC_ST_PLAYED',
+    DROPTSRATING      => 'PLUGIN_SC_ST_RATING',
+    DROPDUP           => 'PLUGIN_SC_ST_DUP',
+    DROPINQUEUE       => 'PLUGIN_SC_ST_INQUEUE',
+    DROPREJECTED      => 'PLUGIN_SC_ST_REJECTED',
+);
+sub statusTokens { return %STATUS; }
+
 
 # Metadata for the MusicIP result, in MusicIP order (most similar first).
 # Flat list, 11 fields per track, as expected by myworkingset():
@@ -1853,8 +1156,9 @@ sub fetchCandidates {
               . "FROM tracks LEFT JOIN albums ON (tracks.album = albums.id) $joins "
               . "WHERE tracks.url IN ("
               . join( ',', ('?') x @uniq ) . ")",
-            undef, @uniq
+            undef, _enc(@uniq)
         ) || [];
+        @$_[ 0 .. 3 ] = _dec( @$_[ 0 .. 3 ] ) foreach @$rows;
         my $g = _genresById( $dbh, map { $_->[9] } @$rows );
         foreach my $row (
             sort {
@@ -1883,7 +1187,7 @@ sub getPool {
     my $clientid = Slim::Player::Client::id($client);
     my $dbh      = _scdb();
     my $rows     = $dbh->selectall_arrayref(
-"SELECT temptrack AS url, SCtrack AS title, SCalbum AS album, SCgenres AS genres, SCartist AS artist, SCplaycount AS playcount, SCrating AS rating, SClastplayed AS lastplayed, cover, album AS albumid, trackingno AS status FROM WorkingSet WHERE client = ? ORDER BY id ASC",
+"SELECT temptrack AS url, SCtrack AS title, SCalbum AS album, SCgenres AS genres, SCartist AS artist, SCplaycount AS playcount, SCrating AS rating, SClastplayed AS lastplayed, cover, album AS albumid, trackid AS id, trackingno AS status FROM WorkingSet WHERE client = ? ORDER BY id ASC",
         { Slice => {} }, $clientid
     ) || [];
     $dbh->disconnect;
@@ -1944,16 +1248,16 @@ sub _playlistUrls {
 # Hard: a track that is already in the playlist is never queued again
 sub DropQueued {
     my $client = shift;
-    my %inList = map { $_ => 1 } _playlistUrls($client);
-    return unless %inList;
+    my %drop = map { $_ => 'DROPREJECTED' } rejectedUrls($client);
+    $drop{$_} = 'DROPINQUEUE' foreach _playlistUrls($client);
+    return unless %drop;
     my $dbh  = _scdb();
     my $rows = $dbh->selectall_arrayref(
 "SELECT id, temptrack FROM WorkingSet WHERE client = ? AND trackingno = 'OK'",
         undef, Slim::Player::Client::id($client)
     ) || [];
-    my $upd = $dbh->prepare(
-        "UPDATE WorkingSet SET trackingno = 'DROPINQUEUE' WHERE id = ?");
-    foreach (@$rows) { $upd->execute( $_->[0] ) if $inList{ $_->[1] }; }
+    my $upd = $dbh->prepare("UPDATE WorkingSet SET trackingno = ? WHERE id = ?");
+    foreach (@$rows) { $upd->execute( $drop{ $_->[1] }, $_->[0] ) if $drop{ $_->[1] }; }
     $upd->finish();
     $dbh->disconnect;
 }
@@ -2078,7 +1382,7 @@ sub eligibleUrl {
     my $days = $sp->{sugarcube_norepeatdays};
     return undef
       if $days > 0 && ( $m[7] || 0 ) > time() - $days * 86400;
-    my %inList = map { $_ => 1 } _playlistUrls($client);
+    my %inList = map { $_ => 1 } _playlistUrls($client), rejectedUrls($client);
     return undef if $inList{$url};
     my %blockA = map { $_ => 1 } blockedArtists($client);
     return undef if defined $m[4] && $blockA{ $m[4] };
@@ -2285,7 +1589,7 @@ sub getGenres {
 "SELECT genres.name FROM tracks JOIN genre_track ON (genre_track.track = tracks.id) JOIN genres ON (genres.id = genre_track.genre) WHERE tracks.url = ?",
             undef, $url
         );
-        @g = @{ $r || [] };
+        @g = _dec( @{ $r || [] } );
         1;
     } or $log->error("SugarCube getGenres failed: $@");
     return @g;
@@ -2358,8 +1662,9 @@ sub getRatedRandom {
               . "FROM tracks LEFT JOIN albums ON (tracks.album = albums.id) $joins WHERE "
               . join( ' AND ', @where )
               . " ORDER BY random() LIMIT 200",
-            undef, @bind
+            undef, _enc(@bind)
         ) || [];
+        @$_[ 0 .. 3 ] = _dec( @$_[ 0 .. 3 ] ) foreach @$rows;
         return 1 unless @$rows;
 
         # Player memory from sugarcube.db
@@ -2383,7 +1688,7 @@ sub getRatedRandom {
         $sdb->disconnect;
         my %blockA = map { $_ => 1 } blockedArtists($client);
 
-        my %inList = map { $_ => 1 } _playlistUrls($client);
+        my %inList = map { $_ => 1 } _playlistUrls($client), rejectedUrls($client);
         my @base = grep {
                  !$inList{ $_->[0] }
               && !$playedT{ lc( $_->[0] ) }

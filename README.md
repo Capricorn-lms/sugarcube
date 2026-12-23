@@ -13,7 +13,9 @@ playing with tracks suggested by MusicIP Mixer. This version adds:
 - **Mood rhythm** – m fast, then n slow tracks, each mood following its own thread, with bridge
   tracks; based on Slow/Fast genre tags or on **two anchor tracks** without any tags
 - **Profiles** for all settings, selectable from the player menu
-- Star calculation as in TrackStat, rating source TrackStat or LMS (Ratings Light)
+- Ratings from the LMS database (Ratings Light); rate with a click in Live View
+- **Menu** under My Music and in the context menu of every track: replace a waiting track,
+  start a mix from a track, set the anchors
 - Many fixes to 6.01
 
 **Documentation:** https://capricorn-lms.github.io/sugarcube/en.html (English) ·

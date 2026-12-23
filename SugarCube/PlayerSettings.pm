@@ -96,9 +96,6 @@ sub handler {
 		my $sugarcube_status = $params->{'sugarcube_status'};
 		$prefs->client($client)->set('sugarcube_status', "$sugarcube_status");
 
-		my $sugarcube_upnext = $params->{'sugarcube_upnext'};
-		$prefs->client($client)->set('sugarcube_upnext', "$sugarcube_upnext");
-		
 		my $sugarcube_style = $params->{'sugarcube_style'};
 		$prefs->client($client)->set('sugarcube_style', "$sugarcube_style");
 
@@ -249,7 +246,6 @@ sub handler {
 				$prefs->client($player)->set('sugarcube_alarm_type', "$sugarcube_alarm_type");
 				$prefs->client($player)->set('scalarm_filter', "$scalarm_filter");
 				$prefs->client($player)->set('sugarcube_status', "$sugarcube_status");
-				$prefs->client($player)->set('sugarcube_upnext', "$sugarcube_upnext");
 				$prefs->client($player)->set('sugarcube_style', "$sugarcube_style");
 				$prefs->client($player)->set('sugarcube_variety', "$sugarcube_variety");
 				$prefs->client($player)->set('sugarcube_album_song', "$sugarcube_album_song");
@@ -273,16 +269,16 @@ sub handler {
 					$prefs->client($player)->set( $k, $prefs->client($client)->get($k) );
 				}
 
-				$prefs->client($client)->set('sugarcube_filetype',"$sugarcube_filetype");		# FreeStyle Mode (mp3/flac)
+				$prefs->client($player)->set('sugarcube_filetype',"$sugarcube_filetype");		# FreeStyle Mode (mp3/flac)
 
-				$prefs->client($client)->set('sugarcube_mode', "$sugarcube_mode");		# Standard MusicIP or Freestyle mode
+				$prefs->client($player)->set('sugarcube_mode', "$sugarcube_mode");		# Standard MusicIP or Freestyle mode
 
-				$prefs->client($client)->set('sugarcube_year_on_off',"$sugarcube_year_on_off");	# 0=any 1=strict 2=allow empty	
+				$prefs->client($player)->set('sugarcube_year_on_off',"$sugarcube_year_on_off");	# 0=any 1=strict 2=allow empty	
 
-				$prefs->client($client)->set('sugarcube_startyear',"$sugarcube_startyear");	# FS Start Year	
-				$prefs->client($client)->set('sugarcube_endyear',"$sugarcube_endyear");		# FS End Year
+				$prefs->client($player)->set('sugarcube_startyear',"$sugarcube_startyear");	# FS Start Year	
+				$prefs->client($player)->set('sugarcube_endyear',"$sugarcube_endyear");		# FS End Year
 
-				$prefs->client($client)->set('sugarcube_fs_length',"$sugarcube_fs_length");		# FS Length
+				$prefs->client($player)->set('sugarcube_fs_length',"$sugarcube_fs_length");		# FS Length
 				
 				$prefs->client($player)->set('sugarcube_display', "$sugarcube_display");
 
@@ -316,7 +312,7 @@ sub handler {
 			$params->{'prefs'}->{'master'}  = "";
 			} elsif ($slave == 1) {
 			my $sync_master = $client->master()->name();			
-			$params->{'prefs'}->{'master'}  = "#### Warning $name is a slave in sync group, make changes at $sync_master ####";
+			$params->{'prefs'}->{'master'}  = sprintf( Slim::Utils::Strings::string('PLUGIN_SC_WEB_SLAVE'), $name, $sync_master );
 			} else {$params->{'prefs'}->{'master'}  = "";}
 
 # Default set - minimum to work
@@ -360,7 +356,6 @@ sub handler {
 	
 #
 	$params->{'prefs'}->{'sugarcube_status'}  = $prefs->client($client)->get('sugarcube_status');
-	$params->{'prefs'}->{'sugarcube_upnext'}  = $prefs->client($client)->get('sugarcube_upnext');
 	$params->{'prefs'}->{'sugarcube_weighting'}  = $prefs->client($client)->get('sugarcube_weighting');	
 	$params->{'prefs'}->{'sugarcube_weightingtxt'}  = $prefs->client($client)->get('sugarcube_weightingtxt');
 	$params->{'prefs'}->{'sugarcube_style'}  = $prefs->client($client)->get('sugarcube_style');
@@ -408,7 +403,7 @@ sub handler {
 		$params->{'prefs'}->{"sugarcube_anchor_${w}_label"} = $u ne '' ? Plugins::SugarCube::Breakout::trackLabel($u) : '-';
 	}
 	my $as = Plugins::SugarCube::Breakout::anchorStats($client);
-	$params->{'prefs'}->{'sugarcube_anchorstats'} = sprintf( '%d passend, %d falsch, %d ohne Tag, %d durch Schutz ausgeschlossen',
+	$params->{'prefs'}->{'sugarcube_anchorstats'} = sprintf( Slim::Utils::Strings::string('PLUGIN_SC_WEB_ANCHORSTATS'),
 		$as->{match} || 0, $as->{mismatch} || 0, $as->{untagged} || 0, $as->{guarded} || 0 );
 
 	$params->{'filters'} = getFilterList();
@@ -418,17 +413,6 @@ sub handler {
 	$params->{'sc_version'} = Plugins::SugarCube::Breakout::scVersion();    # 6.19
 
 	return $class->SUPER::handler($client, $params);
-}
-sub isPluginsInstalled {
-        my $client = shift;
-        my $pluginList = shift;
-        my $enabledPlugin = 1;
-        foreach my $plugin (split /,/, $pluginList) {
-                if($enabledPlugin) {
-                        $enabledPlugin = grep(/$plugin/, Slim::Utils::PluginManager->enabledPlugins($client));
-                }
-        }
-        return $enabledPlugin;
 }
 sub getPrefs {return $prefs;}
 ###

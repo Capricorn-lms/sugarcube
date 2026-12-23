@@ -1,105 +1,38 @@
-[%- IF !ajaxUpdate %]
 [% pagetitle = 'PLUGIN_SUGARCUBELV' | string; pageicon = 'PLUGIN_SUGARCUBELV' %]
 [%- pwd_list = BLOCK -%]/
-	<a href="[% webroot %][% path %]?player=[% player | uri %][% statisticparameters %]">
+	<a href="[% webroot %][% path %]?player=[% player | uri %]">
 		[% "PLUGIN_SUGARCUBELV" | string %]
 	</a>
 [% END -%]
-[%- pageHeaderInfo = BLOCK %]
-[% END -%]
 [% PROCESS pageheader.html %]
 [% PROCESS plugins/SugarCube/HTML/css/sugarcube.css %]
-[% END %]		
-[% IF refresh > 0 %] 
-	<SCRIPT>
-	<!--
-	setTimeout("myReload()", [% refresh %] * [% refreshRate %]);
-
-	function myReload() {
-	  location.replace("[% webroot %][% path %]?player=[% player | uri %][% statisticparameters %]");
-	}
-	-->
-	</SCRIPT>
+[% PROCESS plugins/SugarCube/settings/sc_common.html %]
+[% IF sc_current %]
+<table class="midside"><tr>
+	<td class="pic">[% PROCESS sc_cover t = sc_current %]</td>
+	<td><div class="sc-dim">[% 'PLUGIN_SC_WEB_NOWPLAYING' | string %]</div>[% PROCESS sc_track t = sc_current %]</td>
+</tr>
+<tr>
+	[% IF sc_next %]
+	<td class="pic">[% PROCESS sc_cover t = sc_next %]</td>
+	<td><div class="sc-dim">[% 'PLUGIN_SUGARCUBE_UPNEXT' | string %]</div>[% PROCESS sc_track t = sc_next %]
+		[% IF sc_replaceable %]<div class="sc-row"><a href="#" class="myButton" onclick="return scReplace(this);">[% 'PLUGIN_SC_WEB_NOTTHIS' | string %]</a></div>[% END %]</td>
+	[% ELSE %]
+	<td></td><td class="sc-dim">[% 'PLUGIN_SC_WEB_NONEXT' | string %]</td>
+	[% END %]
+</tr></table>
 [% END %]
-		<script type="text/javascript">
-			// Default skin: refresh the status frame. Other skins (e.g. Material)
-			// have no such frame; never let this break the page.
-			try {
-				for (var i=0; i < parent.frames.length; i++) {
-					if (parent.frames[i].name == "status") {
-						parent.frames[i].location.replace(parent.frames[i].location.pathname + "?player=[% player | uri %]&amp;refresh=1");
-					}
-				}
-			} catch (e) {}
-		</script>
-		<script type="text/javascript">
-			// Skin-independent playlist command (8.0): JSON-RPC instead of SqueezeJS,
-			// which only exists in the Default skin.
-			function scCmd(player) {
-				var args = Array.prototype.slice.call(arguments, 1);
-				try { player = decodeURIComponent(player); } catch (e) {} // ids may arrive URI-encoded (aa%3Abb...)
-				try {
-					var r = new XMLHttpRequest();
-					r.open('POST', '/jsonrpc.js', true);
-					r.setRequestHeader('Content-Type', 'application/json');
-					r.onload = function () {
-						try { if (window.SqueezeJS && SqueezeJS.Controller) SqueezeJS.Controller.getStatus(); } catch (e) {}
-						try { if (parent && parent.SqueezeJS && parent.SqueezeJS.Controller) parent.SqueezeJS.Controller.getStatus(); } catch (e) {}
-					};
-					r.send(JSON.stringify({ id: 1, method: 'slim.request', params: [player, ['playlistcontrol'].concat(args)] }));
-				} catch (e) {}
-				return false;
-			}
-		</script>
-	<table class='topside'>
-	<thead>
-	<tr><th><strong>SugarCube Statistics</strong></th></tr>
-	</thead>
-	<tbody>
-	<tr><td>Queued [% sugarcube_trackcount %] tracks, including [% sugarcube_randomcount %] random tracks.  [% sugarcube_randomcountpercentage %] of the total.</td></tr>
-	<tr><td>Random Track Last Chosen; [% sugarcube_randomtrack %] - [% sugarcube_stats_random_time %]</td></tr>
-	<tr><td>[% master %]</td></tr>
-	<tr><td>[% mixstatus %]</td></tr>
-	</tbody>
-	</table>
-	[% IF track != '' %]
-	<hr>
-	<table class='midside'>
+[% IF sc_rows.size %]
+<h3>[% sc_mode %]</h3>
+<table class="bottomside">
+	[% FOREACH r IN sc_rows %]
 	<tr>
-	[% IF trackstat == 'ON' %]
-	<td rowspan=8><img width="[% size %]" height="[% size %]" src="[% webroot %]music/[% currentalbumart %]/cover_[% size %]x[% size %]_o.jpg"></td>
-	[% ELSE %]	
-	<td rowspan=5><img width="[% size %]" height="[% size %]" src="[% webroot %]music/[% currentalbumart %]/cover_[% size %]x[% size %]_o.jpg"></td>
-	[% END %]	
-
-	<td><div class='heads'>Currently Playing</div></td>
-	[% IF trackstat == 'ON' %]
-	<td rowspan=8><img width="[% size %]" height="[% size %]" src="[% webroot %]music/[% comingupnextalbumart %]/cover_[% size %]x[% size %]_o.jpg"></td>
-	[% ELSE %]	
-	<td rowspan=5><img width="[% size %]" height="[% size %]" src="[% webroot %]music/[% comingupnextalbumart %]/cover_[% size %]x[% size %]_o.jpg"></td>
-	[% END %]	
-	<td><div class='heads'>Coming Up Next</div></td>
+		<td class="pic">[% PROCESS sc_cover t = r %]</td>
+		<td><div class="sc-dim">[% r.statustext | html %]</div>[% PROCESS sc_track t = r %]
+			<div class="sc-row">[% PROCESS sc_buttons t = r %]</div></td>
 	</tr>
-	<tr><td>[% currenttrack %]</td><td>[% comingupnexttrack %]</td></tr>	
-	<tr><td>[% currentalbum %]</td><td>[% comingupnextalbum %]</td></tr>
-	<tr><td>[% currentartist %]</td><td>[% comingupnextartist %]</td></tr>
-	<tr><td>[% currentgenre %]</td><td>[% comingupnextgenre %]</td></tr>
-	[% IF trackstat == 'ON' %]
-	<tr><td>Playcount: [% currentpc %]</td><td>Playcount: [% comingupnextpc %]</td></tr>
-	<tr><td>Rating: [% currentrat %]</td><td>Rating: [% comingupnextrat %]</td></tr>
-	<tr><td title="Last Played">[% currentlp %]</td><td title="Last Played">[% comingupnextlp %]</td></tr>
-	[% END %]	
-	</table>
-	<hr>
-	
-	[% IF mixstatus == '' %]
-	[% WRAPPER settingGroup title= mode %][% END %]
-	<table class='bottomside'>
-		[% filters %]
-	</table>	
-		[% END %]	
-	[% END %]	
-	
-[%- IF !ajaxUpdate %]
-[% PROCESS pagefooter.html %]
+	[% END %]
+</table>
 [% END %]
+<p class="sc-dim">[% sc_stats | html %][% IF sc_lastrandom %]<br>[% sc_lastrandom | html %][% END %]</p>
+[% PROCESS pagefooter.html %]

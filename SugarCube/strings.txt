@@ -1,222 +1,315 @@
 PLUGIN_SUGARCUBE
 	EN	SugarCube
-PLUGIN_SUGARCUBE_DESC
-	EN	SugarCube Travel through your music Library using MusicIP
+	DE	SugarCube
 PLUGIN_SUGARCUBE_DESCINSTALL
-	EN	Travel through your music Library using MusicIPs recommendations or SugarCube FreeStyle Mode. Features Include Filter, Genre, Artist and Recipe Mixing, Trackstat Integration, Artist and Genre Blocking, Coming Up Next, Web Interface, Sleep Mode, Volume Fade, DSTM Provider and lots more.  Modified version by Capricorn, see <a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">capricorn-lms.github.io/sugarcube</a> for the change log
+	EN	Keeps the music playing with MusicIP: Smart Pick by similarity and rating, mood rhythm (Slow/Fast tags or two anchor tracks), profiles, FreeStyle mode without MusicIP. Modified version by Capricorn of SugarCube by Charles Parker, see <a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">capricorn-lms.github.io/sugarcube</a>
+	DE	Setzt die Wiedergabe mit MusicIP fort: Smart Pick nach Ähnlichkeit und Rating, Stimmungs-Rhythmus (Slow/Fast-Tags oder zwei Anker-Titel), Profile, FreeStyle-Modus ohne MusicIP. Von Capricorn geänderte Fassung von SugarCube von Charles Parker, siehe <a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">capricorn-lms.github.io/sugarcube</a>
 PLUGIN_SC_WEB_MAIN_HOST
 	EN	MusicIP Host Location
+	DE	MusicIP-Rechner
 PLUGIN_SC_WEB_MAIN_HOSTDESC
 	EN	Typically localhost and no need to change this setting
-PLUGIN_SUGARCUBE_TOGGLE
-	EN	Toggle SugarCube
+	DE	Meist localhost, dann ist nichts zu ändern
 PLUGIN_SC_MENU_MIXTYPE
 	EN	Mix Type
+	DE	Mix-Typ
 PLUGIN_SUGARCUBE_UPNEXT
 	EN	Coming Up Next
+	DE	Als Nächstes
 PLUGIN_SUGARCUBE_UPNEXT_ON
 	EN	Enable Coming Up Next
+	DE	„Als Nächstes“ einschalten
 PLUGIN_SUGARCUBE_UPNEXT_OFF
 	EN	Disable Coming Up Next
+	DE	„Als Nächstes“ ausschalten
 PLUGIN_UPNEXT_MENU_ENABLE
 	EN	UpNext Enabled
+	DE	„Als Nächstes“ eingeschaltet
 PLUGIN_UPNEXT_MENU_DISABLED
 	EN	UpNext Disabled
+	DE	„Als Nächstes“ ausgeschaltet
 PLUGIN_SC_MAIN_PORT
 	EN	MusicIP Port
+	DE	MusicIP-Port
 PLUGIN_SC_MAIN_PORTDESC
 	EN	MusicIP Port (Default 10002)
-PLUGIN_SUGARCUBE_INJECT
-	EN	SugarCube Status
+	DE	Port von MusicIP (Standard 10002)
 PLUGIN_SUGARCUBE_INJECTOR_ON
 	EN	Enable SugarCube
+	DE	SugarCube einschalten
 PLUGIN_SUGARCUBE_INJECTOR_OFF
 	EN	Disable SugarCube
+	DE	SugarCube ausschalten
 PLUGIN_INJECTORON_MENU_ENABLE
 	EN	SugarCube Enabled
+	DE	SugarCube eingeschaltet
 PLUGIN_INJECTOROFF_MENU_DISABLED
 	EN	SugarCube Disabled
+	DE	SugarCube ausgeschaltet
 PLUGIN_SUGARCUBE_JIVE_STATUS
 	EN	SugarCube Status
+	DE	SugarCube-Status
 PLUGIN_SUGARCUBE_JIVE_UPNEXT
 	EN	Coming Up Next
+	DE	Als Nächstes anzeigen
 PLUGIN_SUGARCUBE_JIVE_MIXTYPE
 	EN	Mix Type
+	DE	Mix-Typ
 PLUGIN_SUGARCUBE_JIVE_SONG_ALBUM
 	EN	Mix by Song or Album
+	DE	Mix nach Titel oder Album
 PLUGIN_SUGARCUBE_JIVE_MIXSTYLE
 	EN	Mix Style - 0=Ignore 200=Strict
+	DE	Mix-Stil – 0 = egal, 200 = streng
 PLUGIN_SUGARCUBE_JIVE_VARIETY
 	EN	Mix Variety - 0=Less 9=More
+	DE	Mix-Vielfalt – 0 = wenig, 9 = viel
 PLUGIN_JIVE_NEXT
 	EN	Replace Next Track
+	DE	Nächsten Titel ersetzen
 PLUGIN_SUGARCUBE_TRACK
 	EN	Use SugarCube
+	DE	SugarCube verwenden
 PLUGIN_FILTERS
 	EN	Select MusicIP Filter
+	DE	MusicIP-Filter wählen
 PLUGIN_GENRES
 	EN	Select MusicIP Genres
+	DE	MusicIP-Genre wählen
 PLUGIN_SUGARCUBE_KICKOFF
 	EN	Start Auto Mix
+	DE	Auto Mix starten
 PLUGIN_SUGARCUBE_START
 	EN	Starting Auto Mix
+	DE	Auto Mix wird gestartet
 PLUGIN_SG_MIXFROMHERE
-	EN	SugarCube Auto Mix
+	EN	Start a mix from this track
+	DE	Mix ab diesem Titel starten
 PLUGIN_SG_PLAYALBUM
 	EN	Play this Album
-PLUGIN_SG_MODE
-	EN	Change Mix Mode
+	DE	Dieses Album spielen
 PLUGIN_SG_SENDTOPLAYER
-	EN	Send this Track
+	EN	Play this track on another player
+	DE	Titel auf anderem Player spielen
 PLUGIN_SC_WEB_MAIN_DELAY
 	EN	Enable Delay Mode
+	DE	Verzögerung (Sekunden)
 PLUGIN_SC_WEB_MAIN_DELAYDESC
 	EN	Wait x seconds before SugarCube initiates selecting the next track may improve performance on certain systems
+	DE	So lange wartet SugarCube nach dem Titelwechsel, bevor es den nächsten Titel sucht. Mehr kann auf langsamen Systemen helfen
 PLUGIN_SC_WEB_FILTER
 	EN	Available MIP Filters
+	DE	MusicIP-Filter
 PLUGIN_SC_WEB_FILTERDESC
 	EN	Create filters in MusicIP and then select to apply that filter.  None means mix without any restrictions
+	DE	Filter werden in MusicIP angelegt und hier ausgewählt. Keiner = Mix ohne Einschränkung
 PLUGIN_SC_WEB_GENRE
 	EN	Available MIP Genres
+	DE	MusicIP-Genre
 PLUGIN_SC_WEB_GENREDESC
 	EN	Genres are taken from MusicIP
-PLUGIN_SC_WEB_DYNAMIC
-	EN	Dynamic Queuing
+	DE	Die Genres stammen aus MusicIP
 PLUGIN_SC_WEB_ALARM_TYPE
 	EN	Auto Mix and Alarm Clock Settings
+	DE	Auto Mix und Wecker
 PLUGIN_SC_WEB_ALARM_TYPEDESC
 	EN	Use MusicIP Filter or Genre for Alarm Clock Playlist and the Auto Start Mix	setting
+	DE	Auto Mix und Wecker beginnen mit einem MusicIP-Filter oder einem Genre
 PLUGIN_SC_WEB_ALARMFILTER
-	EN	Use MIP Filter
+	EN	Start filter
+	DE	Startfilter
 PLUGIN_SC_WEB_ALARMGENRE
-	EN	Use MIP Genre
+	EN	Start genre
+	DE	Start-Genre
 PLUGIN_SC_WEB_ALARMGENREDESC
 	EN	Use MusicIP Genre for the Alarm Clock Playlist and the Auto Start Mix setting
+	DE	MusicIP-Genre für den ersten Titel von Auto Mix und Wecker
 PLUGIN_SC_WEB_ALARMFILTERDESC
 	EN	Use MusicIP Filter for the Alarm Clock Playlist and the Auto Start Mix setting
+	DE	MusicIP-Filter für den ersten Titel von Auto Mix und Wecker
 PLUGIN_SC_WEB_BLOCKARTIST
 	EN	Block Artist Repeating for x Tracks
+	DE	Interpret erst nach x Titeln wieder
 PLUGIN_SC_WEB_BLOCKARTISTDESC
 	EN	Block the track if we have played the Artist within the specified number of Tracks
+	DE	Titel auslassen, wenn ihr Interpret innerhalb der letzten x Titel gespielt wurde
 PLUGIN_SC_WEB_VARTIST
-	EN	Do not Block "Various Artists"
+	EN	Exempt "Various Artists"
+	DE	„Various Artists“ ausnehmen
 PLUGIN_SC_WEB_VARTISTDESC
-	EN	Allow Artist "Various Artists" to be queued.  Otherwise "Various Artists" will be blocked as per the Block Artist Repeating function
+	EN	The artist "Various Artists" may repeat at once. Otherwise the artist lock above applies to it as well
+	DE	Der Interpret „Various Artists“ darf sich sofort wiederholen. Sonst gilt auch für ihn die Interpreten-Sperre oben
 PLUGIN_SC_WEB_BLOCKALBUM
-	EN	Block Album Repeating for x Tracks	
+	EN	Block Album Repeating for x Tracks
+	DE	Album erst nach x Titeln wieder
 PLUGIN_SC_WEB_BLOCKALBUMDESC
 	EN	Block the track if we have played its Album within the specified number of Tracks
+	DE	Titel auslassen, wenn ihr Album innerhalb der letzten x Titel gespielt wurde
 PLUGIN_SC_WEB_CLUTTER
 	EN	Tracks to keep in Playlist View
+	DE	Gespielte Titel in der Warteschlange
 PLUGIN_SC_WEB_CLUTTERDESC
 	EN	The minimum number of tracks to keep in the playlist view before we start removing the old tracks from the playlist
+	DE	So viele gespielte Titel bleiben stehen, ältere entfernt SugarCube
 PLUGIN_SC_WEB_SUGARCUBESTATUS
 	EN	SugarCube Status
+	DE	SugarCube-Status
 PLUGIN_SC_WEB_SUGARCUBESTATUSDESC
 	EN	Whether SugarCube is Enabled or Disabled for this player
+	DE	SugarCube für diesen Player ein- oder ausschalten
 PLUGIN_SC_WEB_STYLE
 	EN	How much Mix Style
+	DE	Mix-Stil
 PLUGIN_SC_WEB_STYLEDESC
 	EN	How much like the artist style ( 0 = Ignore (default), 200 = Strict )
+	DE	Wie stark MusicIP auf den Stil des Interpreten achtet (0 = gar nicht, 200 = streng)
 PLUGIN_SC_WEB_VARIETY
 	EN	How much Mix Variety
+	DE	Mix-Vielfalt
 PLUGIN_SC_WEB_VARIETYDESC
 	EN	How much variety in the mix ( 0 = Less (default), 9 = More )
+	DE	Wie abwechslungsreich MusicIP mischt (0 = wenig, 9 = viel)
 PLUGIN_SC_WEB_MIX_SONG_ALBUM
 	EN	Mix by Song or Album
+	DE	Mix nach Titel oder Album
 PLUGIN_SC_WEB_MIX_SONG_ALBUMDESC
 	EN	Use the Album as the Seed instead of the Song (Track)
+	DE	MusicIP geht vom laufenden Titel oder von seinem ganzen Album aus
 PLUGIN_SC_WEB_RESTRICTMIXING
 	EN	Restrict Mixing to Genre of Seed Track
+	DE	Nur Genre des laufenden Titels
 PLUGIN_SC_WEB_RESTRICTMIXINGDESC
 	EN	Will request tracks of the same Genre as the seed track, depending on the number of tracks of that Genre it may produce poor results
+	DE	MusicIP liefert nur Titel mit dem Genre des laufenden Titels. Bei kleinen Genres werden die Mixe dadurch schlechter
 PLUGIN_SC_WEB_CLEARSTATSDESC
 	EN	Reset SugarCube Statistics on Live View Page (Number of Tracks Queued and Random Count)
+	DE	Zähler auf der Live-View-Seite (eingereihte und zufällige Titel) auf null setzen
 PLUGIN_SC_WEB_CLEARSTATS
 	EN	Reset SugarCube Live View Stats
+	DE	Live-View-Statistik zurücksetzen
 PLUGIN_SC_WEB_MIXTYPE
 	EN	Select Mix Type
+	DE	Mix-Typ
 PLUGIN_SC_WEB_MIXTYPEDESC
-	EN	Mix using a MusicIP filter or a genre. None means mixing without restrictions.
-	DE	Mix über einen MusicIP-Filter oder ein Genre. Keine = ohne Einschränkung.
+	EN	Mix using a MusicIP filter or a genre. None means mixing without restrictions
+	DE	Mix über einen MusicIP-Filter oder ein Genre. Ohne = keine Einschränkung
 PLUGIN_SC_WEB_SUGARCUBE
 	EN	SugarCube
+	DE	SugarCube
 PLUGIN_SC_WEB_SUGARCUBETEXT
-	EN	SugarCube making MusicIP and Squeezebox work Sweeter
+	EN	SugarCube keeps the music playing with MusicIP
+	DE	SugarCube setzt die Wiedergabe mit MusicIP fort
 PLUGIN_SC_WEB_LIVEVIEW_ICONSIZE
 	EN	Album Art Size in SugarCube LiveView
+	DE	Cover-Größe in der Live View
 PLUGIN_SUGARCUBELV
 	EN	SugarCube Live View
+	DE	SugarCube Live View
 PLUGIN_SUGARCUBEHIS
 	EN	SugarCube History
+	DE	SugarCube-Verlauf
 PLUGIN_SUGARCUBEQP
-	EN	SugarCube Auto Mix	
+	EN	SugarCube Auto Mix
+	DE	SugarCube Auto Mix
 PLUGIN_SC_WEB_SETSAVE
 	EN	Sync Settings Across ALL Players
+	DE	Für alle Player übernehmen
 PLUGIN_SC_WEB_SETSAVEDESC
 	EN	On Apply overwrite SugarCube settings across all current known Players
+	DE	Beim Übernehmen die SugarCube-Einstellungen aller bekannten Player überschreiben
 PLUGIN_SC_WEB_HISTORY_TEXT
 	EN	SugarCube Queued Tracks
+	DE	Von SugarCube eingereihte Titel
 PLUGIN_SC_WEB_MIPSIZE
 	EN	MusicIP Request No. of Tracks
+	DE	Titelzahl pro MusicIP-Anfrage
 PLUGIN_SC_WEB_MIPSIZEDESC
 	EN	Number of Tracks to Request from MusicIP
+	DE	Aus so vielen Vorschlägen von MusicIP wählt Smart Pick
 PLUGIN_SC_WEB_XMAS
 	EN	Enable Christmas Genre Block
+	DE	Weihnachtsmusik nur im Dezember
 PLUGIN_SC_WEB_XMASDESC
 	EN	Only allow Tracks with Genre Christmas or XMas in December
+	DE	Titel mit dem Genre Christmas oder XMas nur im Dezember zulassen
 PLUGIN_SC_WEB_TIMEOUT
 	EN	SQLite Timeout in Seconds
+	DE	SQLite-Timeout (Sekunden)
 PLUGIN_SC_WEB_TIMEOUTDESC
 	EN	If SugarCube is installed on a NAS or low powered device it may be CPU constrained, changing the SQLite Busy Timeout will force SugarCube to wait longer for a response.  (LMS restart required to take affect)
+	DE	Auf einem NAS oder schwachen Rechner kann die Datenbank länger brauchen; ein höherer Wert lässt SugarCube länger warten (Neustart von LMS nötig)
 PLUGIN_SC_WEB_NASCONVERTPATH
 	EN	DPC (MusicIP) - Set #1 Source
+	DE	Pfad bei MusicIP, Satz 1
 PLUGIN_SC_WEB_NASCONVERTPATHDESC
 	EN	Dynamically Convert the File Path between MusicIP and LMS
+	DE	Anfang des Musikpfads, wie MusicIP ihn kennt
 PLUGIN_SC_WEB_LOCALMEDIAPATH
 	EN	DPC (LMS) - Set #1 Destination
+	DE	Pfad bei LMS, Satz 1
 PLUGIN_SC_WEB_LOCALMEDIAPATHDESC
 	EN	If LMS is installed on a different system than MusicIP, the LMS path to the music library is different to MusicIP's path to the music library. DPC enables the music paths to be different for LMS and MusicIP, dynamically converting the music path while communicating between MusicIP and Logitech Media Server.
+	DE	Läuft LMS auf einem anderen Rechner als MusicIP, unterscheiden sich die Pfade zur Musik. Die Pfadumsetzung tauscht den Anfang des Pfads in beide Richtungen aus
 PLUGIN_SC_WEB_NASCONVERTPATH_2
 	EN	DPC (MusicIP) - Set #2
+	DE	Pfad bei MusicIP, Satz 2
 PLUGIN_SC_WEB_LOCALMEDIAPATH_2
 	EN	DPC (LMS) - Set #2
+	DE	Pfad bei LMS, Satz 2
 PLUGIN_SC_WEB_LOCALMEDIAPATHDESCTWO
 	EN	Typical Install do not require a second Set.  Use Set #1 Only.
+	DE	Normalerweise genügt Satz 1
 PLUGIN_SC_WEB_DYNAMICCONVERSION
 	EN	Enable Dynamic Path Conversion
+	DE	Pfadumsetzung
 PLUGIN_SC_WEB_DISPLAYOPTIONS
 	EN	Player Display Options
+	DE	Anzeige am Player
 PLUGIN_SC_WEB_DISPLAYOPTIONSDESC
 	EN	Display Notifications on the Player
+	DE	Kurze Hinweise auf dem Display des Players
 PLUGIN_SC_WEB_SUGARCUBE_MODE
 	EN	SugarCube Mix Mode
+	DE	Mix-Modus
 PLUGIN_SC_WEB_SUGARCUBE_MODEDESC
 	EN	Switch between the normal mixing MusicIP mode or Random FreeStyle Track Selection Mode
+	DE	MusicIP schlägt ähnliche Titel vor. FreeStyle wählt zufällig aus der Bibliothek und braucht kein MusicIP
 PLUGIN_SC_WEB_SUGARCUBE_STARTYEAR
 	EN	Random Mixing Start Year
+	DE	FreeStyle: ab Jahr
 PLUGIN_SC_WEB_SUGARCUBE_ENDYEAR
 	EN	Random Mixing End Year
+	DE	FreeStyle: bis Jahr
 PLUGIN_SC_WEB_SUGARCUBE_YEARDESC
 	EN	When Random track selecting in FreeStyle Mode, try and take a track between these Years
+	DE	FreeStyle wählt Titel aus diesem Zeitraum
 PLUGIN_SC_WEB_SUGARCUBE_YEARON_OFF
 	EN	FreeStyle Random Track Selection Range
+	DE	FreeStyle: Zeitraum
 PLUGIN_SC_WEB_SUGARCUBE_YEARON_OFFDESC
 	EN	When Random track selecting in FreeStyle Mode, try and take a track between these Years.  Allow empty years when a Year is not specified in the music Year tag
+	DE	FreeStyle auf einen Zeitraum beschränken, auf Wunsch samt Titeln ohne Jahresangabe
 PLUGIN_SC_WEB_SUGARCUBE_CONTENT_TYPE
 	EN	FreeStyle Track Selection Type
+	DE	FreeStyle: Dateityp
 PLUGIN_SC_WEB_SUGARCUBE_CONTENT_TYPEDESC
 	EN	Limit FreeStyle Track Selection to MP3 or FLAC
+	DE	FreeStyle auf MP3 oder FLAC beschränken
 PLUGIN_SC_WEB_SUGARCUBE_LENGTH_FILTER
 	EN	FreeStyle Track Length Preference
+	DE	FreeStyle: Titellänge
 PLUGIN_SC_WEB_SUGARCUBE_LENGTH_FILTERDESC
 	EN	Limit FreeStyle Selection for Track Length
+	DE	FreeStyle nach Titellänge beschränken
 PLUGIN_SC_WEB_FREE_STYLE
 	EN	SugarCube Mix Mode : FreeStyle Mode
+	DE	FreeStyle-Modus
 PLUGIN_SC_WEB_MIP_SETTINGS
 	EN	SugarCube Mix Mode : Standard MusicIP
+	DE	MusicIP-Modus
 PLUGIN_SC_WEB_MISC
 	EN	Miscellaneous Settings
+	DE	Verschiedenes
 PLUGIN_SC_WEB_SMART_HEADER
 	EN	SugarCube Smart Pick (similarity and rating)
 	DE	SugarCube Smart Pick (Ähnlichkeit und Rating)
@@ -230,14 +323,14 @@ PLUGIN_SC_WEB_UNRATEDSTARS
 	EN	Unrated Tracks Count As
 	DE	Unbewertete Titel zählen als
 PLUGIN_SC_WEB_UNRATEDSTARSDESC
-	EN	Stars assumed for tracks without a rating. Below the minimum they are excluded
-	DE	Angenommene Sterne für Titel ohne Rating. Unter dem Minimum werden sie ausgeschlossen
+	EN	Stars assumed for tracks without a rating, for the minimum as well as for the weight. If this is below the minimum, unrated tracks are never queued. Example: minimum 4, unrated 3 = only tracks rated 4 or 5 stars
+	DE	Angenommene Sterne für Titel ohne Rating, beim Minimum wie beim Gewicht. Liegt der Wert unter dem Minimum, werden unbewertete Titel nie eingereiht. Beispiel: Minimum 4, unbewertet 3 = nur Titel mit 4 oder 5 Sternen
 PLUGIN_SC_WEB_RATINGWEIGHT
 	EN	Rating Weight
 	DE	Gewicht des Ratings
 PLUGIN_SC_WEB_RATINGWEIGHTDESC
-	EN	How strongly higher rated tracks are preferred. 0 = rating only used as a floor, 2 = strong (default), 4 = very strong
-	DE	Wie stark höher bewertete Titel bevorzugt werden. 0 = Rating nur als Untergrenze, 2 = stark (Standard), 4 = sehr stark
+	EN	How strongly higher rated tracks are preferred among those allowed. 0 = the rating only decides whether a track is allowed, 2 = strong (default), 4 = very strong. Example with 2: at equal similarity, a 5-star track is chosen almost three times as often as a 3-star track
+	DE	Wie stark höher bewertete unter den erlaubten Titeln bevorzugt werden. 0 = das Rating entscheidet nur, ob ein Titel erlaubt ist, 2 = stark (Standard), 4 = sehr stark. Beispiel mit 2: Bei gleicher Ähnlichkeit wird ein 5-Sterne-Titel fast dreimal so oft gewählt wie ein 3-Sterne-Titel
 PLUGIN_SC_WEB_SIMFOCUS
 	EN	Similarity Focus
 	DE	Ähnlichkeits-Fokus
@@ -248,8 +341,8 @@ PLUGIN_SC_WEB_NOREPEATDAYS
 	EN	No Repeat Within x Days
 	DE	Keine Wiederholung innerhalb von x Tagen
 PLUGIN_SC_WEB_NOREPEATDAYSDESC
-	EN	Uses the last played date from TrackStat or LMS, so manual plays count too and it survives restarts. 0 = off
-	DE	Nutzt das letzte Abspieldatum aus TrackStat oder LMS, zählt also auch manuell gespielte Titel und gilt über Neustarts hinweg. 0 = aus
+	EN	Uses the last played date from LMS, so manual plays count too and it survives restarts. 0 = off
+	DE	Nutzt das letzte Abspieldatum aus LMS, zählt also auch von Hand gestartete Titel und gilt über Neustarts hinweg. 0 = aus
 PLUGIN_SC_WEB_SEEDGUARD
 	EN	Seed Guard
 	DE	Seed-Schutz
@@ -263,8 +356,8 @@ PLUGIN_SC_WEB_MAXSTARS
 	EN	Maximum Stars
 	DE	Höchst-Sterne
 PLUGIN_SC_WEB_MAXSTARSDESC
-	EN	Tracks above this rating are not queued, e.g. 3 to rediscover average tracks. 5 = off. Duplicates (rating 10) are never queued
-	DE	Titel über diesem Rating werden nicht eingereiht, z. B. 3, um mittlere Titel wiederzuentdecken. 5 = aus. Duplikate (Rating 10) werden nie eingereiht
+	EN	Tracks above this rating are not queued, e.g. 3 to rediscover average tracks. 5 = off
+	DE	Titel über diesem Rating werden nicht eingereiht, z. B. 3, um mittlere Titel wiederzuentdecken. 5 = aus
 PLUGIN_SC_WEB_RHYTHM
 	EN	Mood Rhythm: Fast, then Slow
 	DE	Stimmungs-Rhythmus: Fast, dann Slow
@@ -329,8 +422,8 @@ PLUGIN_SC_WEB_ANCHOR_B
 	EN	Anchor B
 	DE	Anker B
 PLUGIN_SC_WEB_ANCHORDESC
-	EN	Set in the player menu (SugarCube: playing track as anchor) or in the desktop app
-	DE	Festlegen im Player-Menü (SugarCube: laufenden Titel als Anker) oder in der Desktop-App
+	EN	Set in the context menu of any track ("More", SugarCube) or in the SugarCube menu under My Music
+	DE	Festlegen im Kontextmenü eines Titels („Mehr“, SugarCube) oder im SugarCube-Menü unter „Eigene Musik“
 PLUGIN_SC_WEB_ANCHOR_RESEED
 	EN	Anchors: Back to the Anchor Every x Tracks
 	DE	Anker: alle x Titel zurück zum Anker
@@ -355,18 +448,6 @@ PLUGIN_SC_WEB_ANCHOR_STATS
 PLUGIN_SC_WEB_ANCHOR_STATSDESC
 	EN	Queued anchor-mode tracks compared with their Slow/Fast tag. Tick to reset on Apply
 	DE	Im Anker-Betrieb eingereihte Titel im Vergleich mit ihrem Slow/Fast-Tag. Ankreuzen, um beim Übernehmen zurückzusetzen
-PLUGIN_SC_WEB_RATINGSOURCE
-	EN	Rating Source
-	DE	Rating-Quelle
-PLUGIN_SC_WEB_RATINGSOURCEDESC
-	EN	Automatic: TrackStat if installed, otherwise LMS. LMS only: ratings from the LMS database, e.g. written by Ratings Light; old TrackStat data is ignored, also by "Enable TrackStat"
-	DE	Automatisch: TrackStat, falls vorhanden, sonst LMS. Nur LMS: Ratings aus der LMS-Datenbank, z. B. von Ratings Light; alte TrackStat-Daten werden ignoriert, auch von „Enable TrackStat“
-PLUGIN_SC_WEB_RATINGSOURCE_AUTO
-	EN	Automatic (TrackStat, otherwise LMS)
-	DE	Automatisch (TrackStat, sonst LMS)
-PLUGIN_SC_WEB_RATINGSOURCE_LMS
-	EN	LMS only (e.g. Ratings Light)
-	DE	Nur LMS (z. B. Ratings Light)
 PLUGIN_SC_WEB_FOOTER
 	EN	modified version by Capricorn, based on SugarCube 6.01 by Charles Parker, GPL v3
 	DE	geänderte Fassung von Capricorn, Grundlage SugarCube 6.01 von Charles Parker, GPL v3
@@ -374,8 +455,8 @@ PLUGIN_SC_WEB_DUPE10
 	EN	Rating 10 = duplicate
 	DE	Rating 10 = Duplikat
 PLUGIN_SC_WEB_DUPE10DESC
-	EN	Tracks rated exactly 10 (half a star in Ratings Light, 1 of 10 in TrackStat) are treated as duplicates and never queued, whatever the star limits. Off: rating 10 is an ordinary 1-star rating
-	DE	Titel mit genau Rating 10 (½ Stern in Ratings Light, 1 von 10 in TrackStat) gelten als Duplikate und werden nie eingereiht, unabhängig von den Sternen-Grenzen. Aus: Rating 10 ist eine gewöhnliche 1-Stern-Bewertung
+	EN	Tracks rated exactly 10 (half a star) are treated as duplicates and never queued, whatever the star limits. Off: half a star counts as 1 star
+	DE	Titel mit genau Rating 10 (½ Stern) gelten als Duplikate und werden nie eingereiht, unabhängig von den Sternen-Grenzen. Aus: ½ Stern zählt als 1 Stern
 PLUGIN_SC_WEB_MOREOPTIONS
 	EN	More options (blocked artists and genres, Auto Mix and alarm, display, playlist)
 	DE	Weitere Optionen (gesperrte Interpreten und Genres, Auto Mix und Wecker, Anzeige, Playlist)
@@ -409,3 +490,303 @@ PLUGIN_SC_WEB_BLOCKGENRESDESC
 PLUGIN_SC_WEB_FREESTYLE_RULES
 	EN	FreeStyle picks random tracks from the library and follows the same rules as Smart Pick: star limits, no-repeat days, blocked artists and genres.
 	DE	FreeStyle wählt Zufallstitel aus der Bibliothek und folgt denselben Regeln wie Smart Pick: Sterngrenzen, Wiederholungssperre, gesperrte Interpreten und Genres.
+PLUGIN_SC_WEB_ON
+	EN	On
+	DE	Ein
+PLUGIN_SC_WEB_OFF_OPT
+	EN	Off
+	DE	Aus
+PLUGIN_SC_NONE
+	EN	None
+	DE	Ohne
+PLUGIN_SC_FILTER
+	EN	Filter
+	DE	Filter
+PLUGIN_SC_GENRE
+	EN	Genre
+	DE	Genre
+PLUGIN_SC_ALBUM
+	EN	Album
+	DE	Album
+PLUGIN_SC_SONG
+	EN	Track
+	DE	Titel
+PLUGIN_SC_MIX_FILTER
+	EN	By filter
+	DE	Nach Filter
+PLUGIN_SC_MIX_GENRE
+	EN	By genre
+	DE	Nach Genre
+PLUGIN_SC_WEB_MODE_MIP
+	EN	MusicIP
+	DE	MusicIP
+PLUGIN_SC_WEB_MODE_FREE
+	EN	FreeStyle
+	DE	FreeStyle
+PLUGIN_SC_WEB_STARS0_OFF
+	EN	0 (off)
+	DE	0 (aus)
+PLUGIN_SC_WEB_STARS0_EXCL
+	EN	0 (exclude)
+	DE	0 (ausschließen)
+PLUGIN_SC_WEB_STARS5_OFF
+	EN	5 (off)
+	DE	5 (aus)
+PLUGIN_SC_WEB_SRC_TAGS
+	EN	Slow/Fast tags
+	DE	Slow/Fast-Tags
+PLUGIN_SC_WEB_SRC_ANCHORS
+	EN	Two anchors
+	DE	Zwei Anker
+PLUGIN_SC_WEB_YEAR_ANY
+	EN	Any year
+	DE	Alle Jahre
+PLUGIN_SC_WEB_YEAR_STRICT
+	EN	Only this period
+	DE	Nur dieser Zeitraum
+PLUGIN_SC_WEB_YEAR_EMPTY
+	EN	This period and tracks without a year
+	DE	Dieser Zeitraum und Titel ohne Jahr
+PLUGIN_SC_WEB_TYPE_ANY
+	EN	All file types
+	DE	Alle Dateitypen
+PLUGIN_SC_WEB_TYPE_MP3
+	EN	Only MP3
+	DE	Nur MP3
+PLUGIN_SC_WEB_TYPE_FLAC
+	EN	Only FLAC
+	DE	Nur FLAC
+PLUGIN_SC_WEB_LEN_ANY
+	EN	Any length
+	DE	Jede Länge
+PLUGIN_SC_WEB_LEN_INTRO
+	EN	Longer than 1 minute (no intros)
+	DE	Länger als 1 Minute (keine Intros)
+PLUGIN_SC_WEB_LEN_SHORT
+	EN	Up to 5 minutes
+	DE	Bis 5 Minuten
+PLUGIN_SC_WEB_LEN_LONG
+	EN	Longer than 5 minutes
+	DE	Länger als 5 Minuten
+PLUGIN_SC_WEB_DISP_NEXT
+	EN	Coming up next
+	DE	Als Nächstes
+PLUGIN_SC_WEB_DISP_TECH
+	EN	Technical information
+	DE	Technische Angaben
+PLUGIN_SC_WEB_DISP_RANDOM
+	EN	When a random track was chosen
+	DE	Wenn ein Zufallstitel gewählt wurde
+PLUGIN_SC_WEB_PERPLAYER
+	EN	All other settings are kept per player: Settings, Player, SugarCube
+	DE	Alle anderen Einstellungen gelten je Player: Einstellungen, Player, SugarCube
+PLUGIN_SC_WEB_ANCHORSTATS
+	EN	%d match, %d wrong, %d without tag, %d excluded by the guard
+	DE	%d passend, %d falsch, %d ohne Tag, %d durch den Schutz ausgeschlossen
+PLUGIN_SC_WEB_SLAVE
+	EN	%s is synchronized. SugarCube follows the settings of %s.
+	DE	%s ist synchronisiert. SugarCube richtet sich nach den Einstellungen von %s.
+PLUGIN_SC_DONE
+	EN	Done
+	DE	Erledigt
+PLUGIN_SC_REPLACE_THIS
+	EN	Replace this track
+	DE	Diesen Titel ersetzen
+PLUGIN_SC_REPLACING
+	EN	Looking for another track
+	DE	Ein anderer Titel wird gesucht
+PLUGIN_SC_REPLACE_NONE
+	EN	There is no track to replace yet
+	DE	Es gibt noch keinen Titel zum Ersetzen
+PLUGIN_SC_REPLACE_LATE
+	EN	The player is already loading the next track, it can no longer be replaced
+	DE	Der Player lädt den nächsten Titel schon, er lässt sich nicht mehr ersetzen
+PLUGIN_SC_REPLACE_STREAM
+	EN	SugarCube only works with tracks from your library
+	DE	SugarCube arbeitet nur mit Titeln aus der eigenen Bibliothek
+PLUGIN_SC_MIXSTART
+	EN	Mix from here
+	DE	Mix ab hier
+PLUGIN_SC_MIXFROMPLAYING
+	EN	Start a mix from the playing track
+	DE	Mix ab dem laufenden Titel starten
+PLUGIN_SC_ALBUM_QUEUED
+	EN	Album is playing
+	DE	Album wird gespielt
+PLUGIN_SG_MODE_FREE
+	EN	Switch to FreeStyle mode
+	DE	Auf FreeStyle-Modus umschalten
+PLUGIN_SG_MODE_MIP
+	EN	Switch to MusicIP mode
+	DE	Auf MusicIP-Modus umschalten
+PLUGIN_SC_MODE_FREE_ON
+	EN	FreeStyle mode on
+	DE	FreeStyle-Modus eingeschaltet
+PLUGIN_SC_MODE_MIP_ON
+	EN	MusicIP mode on
+	DE	MusicIP-Modus eingeschaltet
+PLUGIN_SC_RANDOM_CHOSEN
+	EN	Random track chosen
+	DE	Zufallstitel gewählt
+PLUGIN_SC_COVER_EMBEDDED
+	EN	embedded
+	DE	eingebettet
+PLUGIN_SC_COVER_FOLDER
+	EN	in the folder
+	DE	im Ordner
+PLUGIN_SC_PROFILE
+	EN	Profile
+	DE	Profil
+PLUGIN_SC_NOPROFILES
+	EN	No profiles saved yet
+	DE	Noch keine Profile gespeichert
+PLUGIN_SC_ANCHORS
+	EN	Anchors A and B
+	DE	Anker A und B
+PLUGIN_SC_ANCHOR_SETTO
+	EN	Anchor %s: %s
+	DE	Anker %s: %s
+PLUGIN_SC_ANCHOR_A_THIS
+	EN	Set this track as anchor A
+	DE	Diesen Titel als Anker A setzen
+PLUGIN_SC_ANCHOR_B_THIS
+	EN	Set this track as anchor B
+	DE	Diesen Titel als Anker B setzen
+PLUGIN_SC_ANCHOR_A_CLEAR
+	EN	Remove anchor A
+	DE	Anker A entfernen
+PLUGIN_SC_ANCHOR_B_CLEAR
+	EN	Remove anchor B
+	DE	Anker B entfernen
+PLUGIN_SC_HISTORY_EMPTY
+	EN	SugarCube has not queued any tracks yet
+	DE	SugarCube hat noch keine Titel eingereiht
+PLUGIN_SC_MIP_NOANSWER
+	EN	MusicIP does not answer. SugarCube plays rated random tracks until it is back
+	DE	MusicIP antwortet nicht. Bis es wieder da ist, spielt SugarCube bewertete Zufallstitel
+PLUGIN_SC_MIP_REFUSED
+	EN	MusicIP could not mix from this track. SugarCube chose a rated random track
+	DE	MusicIP konnte von diesem Titel aus nicht mischen. SugarCube hat einen bewerteten Zufallstitel gewählt
+PLUGIN_SC_WEB_QP_STARTED
+	EN	Mix started for player %s.
+	DE	Mix für Player %s gestartet.
+PLUGIN_SC_WEB_QP_OFF
+	EN	SugarCube is switched off for this player, so only the first track is chosen. Switch it on in the player settings to let the mix continue.
+	DE	SugarCube ist für diesen Player ausgeschaltet, deshalb wird nur der erste Titel gewählt. Damit der Mix weitergeht, in den Player-Einstellungen einschalten.
+PLUGIN_SC_WEB_OPENLIVE
+	EN	Open Live View
+	DE	Live View öffnen
+PLUGIN_SC_WEB_NOPLAYER
+	EN	No player selected.
+	DE	Kein Player ausgewählt.
+PLUGIN_SC_WEB_STATS
+	EN	%d tracks queued so far, %d of them rated random tracks (%.1f %%).
+	DE	Bisher %d Titel eingereiht, davon %d bewertete Zufallstitel (%.1f %%).
+PLUGIN_SC_WEB_LASTRANDOM
+	EN	Last random track: %s, %s
+	DE	Letzter Zufallstitel: %s, %s
+PLUGIN_SC_WEB_OFF
+	EN	SugarCube is switched off for this player.
+	DE	SugarCube ist für diesen Player ausgeschaltet.
+PLUGIN_SC_WEB_STREAM
+	EN	A radio station or online service is playing. SugarCube waits.
+	DE	Es läuft ein Radiosender oder Online-Dienst. SugarCube wartet.
+PLUGIN_SC_WEB_WAITING
+	EN	There are still tracks in the queue. SugarCube continues when the last one plays.
+	DE	Es warten noch Titel in der Warteschlange. SugarCube macht weiter, sobald der letzte läuft.
+PLUGIN_SC_WEB_NOGENRE
+	EN	Mix type is "by genre", but no genre is selected in the player settings.
+	DE	Der Mix-Typ ist „Nach Genre“, in den Player-Einstellungen ist aber kein Genre gewählt.
+PLUGIN_SC_WEB_NOFILTER
+	EN	Mix type is "by filter", but no filter is selected in the player settings.
+	DE	Der Mix-Typ ist „Nach Filter“, in den Player-Einstellungen ist aber kein Filter gewählt.
+PLUGIN_SC_WEB_LIST
+	EN	Other suggestions from %s
+	DE	Weitere Vorschläge von %s
+PLUGIN_SC_WEB_SOURCE
+	EN	Source
+	DE	Quelle
+PLUGIN_SC_SRC_MUSICIP
+	EN	MusicIP
+	DE	MusicIP
+PLUGIN_SC_SRC_COMPOSER
+	EN	Composer
+	DE	Composer
+PLUGIN_SC_SRC_FREESTYLE
+	EN	FreeStyle
+	DE	FreeStyle
+PLUGIN_SC_SRC_RANDOM
+	EN	fallback (random track)
+	DE	Rückfall (Zufallstitel)
+PLUGIN_SC_SRC_BRIDGE
+	EN	collected bridge
+	DE	gesammelte Brücke
+PLUGIN_SC_WEB_NOWPLAYING
+	EN	Now playing
+	DE	Läuft gerade
+PLUGIN_SC_WEB_NONEXT
+	EN	Nothing is waiting yet.
+	DE	Es wartet noch kein Titel.
+PLUGIN_SC_WEB_NOTTHIS
+	EN	Not this one
+	DE	Den nicht
+PLUGIN_SC_WEB_ADDTRACK
+	EN	Add track
+	DE	Titel anhängen
+PLUGIN_SC_WEB_PLAYALBUM
+	EN	Play album
+	DE	Album spielen
+PLUGIN_SC_WEB_ADDALBUM
+	EN	Add album
+	DE	Album anhängen
+PLUGIN_SC_WEB_MORE
+	EN	More
+	DE	Mehr
+PLUGIN_SC_WEB_PLAYCOUNT
+	EN	Played
+	DE	Gespielt
+PLUGIN_SC_WEB_LASTPLAYED
+	EN	last
+	DE	zuletzt
+PLUGIN_SC_WEB_NEVER
+	EN	never
+	DE	nie
+PLUGIN_SC_WEB_RATE
+	EN	click to rate, the same value again removes the rating
+	DE	Klick bewertet, derselbe Wert noch einmal entfernt das Rating
+PLUGIN_SC_WEB_RATEFAILED
+	EN	The rating was not saved. Is Ratings Light active, or is a library scan running?
+	DE	Das Rating wurde nicht gespeichert. Ist Ratings Light aktiv, oder läuft gerade ein Scan?
+PLUGIN_SC_ST_OK
+	EN	Would have fitted too
+	DE	Hätte auch gepasst
+PLUGIN_SC_ST_BLOCKEDARTIST
+	EN	Artist is always blocked
+	DE	Interpret dauerhaft gesperrt
+PLUGIN_SC_ST_BLOCKEDGENRE
+	EN	Genre is blocked
+	DE	Genre gesperrt
+PLUGIN_SC_ST_ARTIST
+	EN	Artist played recently
+	DE	Interpret lief vor Kurzem
+PLUGIN_SC_ST_ALBUM
+	EN	Album played recently
+	DE	Album lief vor Kurzem
+PLUGIN_SC_ST_LASTPLAYED
+	EN	Within the no-repeat days
+	DE	Innerhalb der Wiederholungssperre
+PLUGIN_SC_ST_PLAYED
+	EN	Just played
+	DE	Gerade erst gespielt
+PLUGIN_SC_ST_RATING
+	EN	Outside the star limits
+	DE	Außerhalb der Sternen-Grenzen
+PLUGIN_SC_ST_DUP
+	EN	Duplicate
+	DE	Duplikat
+PLUGIN_SC_ST_INQUEUE
+	EN	Already in the queue
+	DE	Schon in der Warteschlange
+PLUGIN_SC_ST_REJECTED
+	EN	Rejected by you
+	DE	Von dir abgelehnt

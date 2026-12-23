@@ -69,9 +69,6 @@ sub handler {
         $prefs->set( 'sugardelay', "$sugardelay" );
         my $sugarlviconsize = $params->{'sugarlviconsize'};
         $prefs->set( 'sugarlviconsize', "$sugarlviconsize" );
-        my $ratingsource = $params->{'sugarcube_ratingsource'};    # 6.50
-        $prefs->set( 'sugarcube_ratingsource', $ratingsource )
-          if defined $ratingsource && $ratingsource =~ /^[01]$/;
         $prefs->set( 'sugarcube_dupe10', $params->{'sugarcube_dupe10'} ? 1 : 0 );    # 6.18
         my $sugarmipsize = $params->{'sugarmipsize'};
         $prefs->set( 'sugarmipsize', "$sugarmipsize" );

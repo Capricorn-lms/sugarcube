@@ -3,6 +3,7 @@
 <name>PLUGIN_SUGARCUBE</name>
 <creator>Charles Parker (original), Capricorn (6.10+)</creator>
 <defaultState>Enabled</defaultState>
+<canConflictWithDSTM>1</canConflictWithDSTM>
 <description>PLUGIN_SUGARCUBE_DESCINSTALL</description>
 <module>Plugins::SugarCube::Plugin</module>
 <homepageURL>https://capricorn-lms.github.io/sugarcube/</homepageURL>
@@ -14,5 +15,5 @@
 <minVersion>7.0a</minVersion>
 </targetApplication>
 <type>2</type>
-<version>8.99.1</version>
+<version>8.99.3</version>
 </extension>

@@ -1,34 +1,12 @@
-[%- IF !ajaxUpdate %]
 [% pagetitle = 'PLUGIN_SUGARCUBEQP' | string; pageicon = 'PLUGIN_SUGARCUBEQP' %]
 [%- pwd_list = BLOCK -%]/
-	<a href="[% webroot %][% path %]?player=[% player | uri %][% statisticparameters %]">
+	<a href="[% webroot %][% path %]?player=[% player | uri %]">
 		[% "PLUGIN_SUGARCUBEQP" | string %]
 	</a>
 [% END -%]
-[%- pageHeaderInfo = BLOCK %]
-
-[% END -%]
 [% PROCESS pageheader.html %]
-[% END %]		
-
-		<script type="text/javascript">
-			// Default skin: refresh the status frame. Other skins (e.g. Material)
-			// have no such frame; never let this break the page.
-			try {
-				for (var i=0; i < parent.frames.length; i++) {
-					if (parent.frames[i].name == "status") {
-						parent.frames[i].location.replace(parent.frames[i].location.pathname + "?player=[% player | uri %]&amp;refresh=1");
-					}
-				}
-			} catch (e) {}
-		</script>
-
-	[% WRAPPER settingGroup title="SugarCube - Auto Mix" %][% END %]
-	<TABLE border=0 cellpadding=2 cellspacing=3>
-		<tr><td><a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">SugarCube: capricorn-lms.github.io/sugarcube</a></td></tr>
-		</TABLE>	
-	<P><BR>&nbsp;</BR></P>
-	
-[%- IF !ajaxUpdate %]
+[% PROCESS plugins/SugarCube/HTML/css/sugarcube.css %]
+<div class="sc-message">[% sc_message | html %]</div>
+[% IF sc_off %]<div class="sc-message">[% sc_off | html %]</div>[% END %]
+[% IF sc_live %]<p><a class="myButton" href="[% webroot %][% sc_live | html %]">[% 'PLUGIN_SC_WEB_OPENLIVE' | string %]</a></p>[% END %]
 [% PROCESS pagefooter.html %]
-[% END %]

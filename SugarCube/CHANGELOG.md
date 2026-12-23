@@ -8,11 +8,58 @@ Gewährleistung weitergegeben.
 
 Geänderte Dateien: `Plugin.pm`, `Breakout.pm`, `PlayerSettings.pm`, `Settings.pm`,
 `strings.txt`, `HTML/EN/plugins/SugarCube/settings/player.html`, `settings.html`,
-`basic.html`, `install.xml`.
-Neu: `CHANGELOG.md`, `LIESMICH.md`.
+`liveview.html`, `history.html`, `quickplay.html`, `sugarcube.css`, `ProtocolHandler.pm`, `install.xml`.
+Neu: `CHANGELOG.md`, `LIESMICH.md`, `Menu.pm`, `HomeExtra.pm`, `sc_common.html`.
 Unverändert übernommen: alle übrigen Dateien, einschließlich `README.md` mit dem Lizenztext.
 
 ---
+
+## 9.0 – Alpha 2 (8.99.3), Dezember 2026
+
+**Neu**
+
+- **Menü unter „Eigene Musik“** (Material, Apps, Weboberfläche): nächster Titel, ersetzen, Mix ab
+  dem laufenden Titel, Auto Mix, Verlauf als abspielbare Liste, Profile, Anker, Ein/Aus, Live View.
+  In Material lässt sich der Verlauf außerdem als Zeile auf der Startseite einblenden.
+- **Kontextmenü eines Titels:** „Nächsten Titel ersetzen“ steht nur noch beim laufenden und beim
+  nächsten Titel, bei späteren heißt es „Diesen Titel ersetzen“, und der Ersatz kommt an dieselbe
+  Stelle. Alles andere liegt im Untermenü „SugarCube“: Mix ab diesem Titel, als Anker A oder B
+  setzen und wieder entfernen, Album spielen, Modus, Ein/Aus, auf anderem Player spielen.
+- **Live View** liest die Warteschlange selbst und stimmt damit sofort. Neu sind der Knopf
+  „Den nicht“ (ersetzt den nächsten Titel), Sterne in halben Schritten und das **Bewerten per
+  Klick**. Gespeichert wird über Ratings Light; ohne Ratings Light werden die Sterne nur angezeigt.
+- **Quelle je Titel** in Live View und Verlauf: MusicIP, FreeStyle, gesammelte Brücke oder Rückfall.
+- **Abgelehnte Titel** schlägt SugarCube 12 Stunden lang nicht wieder vor. Sie zählen nicht für
+  den Stimmungs-Rhythmus und verschwinden aus dem Verlauf.
+- **Don't Stop The Music** hält sich heraus, solange SugarCube für den Player zuständig ist.
+- **Auto Mix** meldet auf seiner Seite, für welchen Player der Mix gestartet wurde.
+- **Alle Texte auf Deutsch und Englisch.** Die Hilfen zu Rating-Gewicht und unbewerteten Titeln
+  haben Beispiele.
+
+- Antwortet auf dem MusicIP-Port ein MusicIP-kompatibler Dienst mit `/health`, erhält er zusätzlich
+  den Titel, auf den der neue folgt (`&prev=`), wenn der Mix von einem anderen ausgeht. MusicIP
+  selbst bekommt den Zusatz nicht.
+
+**Entfallen**
+
+- **TrackStat als Rating-Quelle.** Ratings, Playcounts und Abspieldaten kommen nur noch aus der
+  LMS-Datenbank, in die auch Ratings Light schreibt. Wer seine Ratings nur in TrackStat hat,
+  muss sie vor dem Update nach LMS übertragen.
+
+**Behoben**
+
+- **Umlaute und andere Sonderzeichen im Dateipfad:** SugarCube fand solche Titel in der
+  Bibliothek nicht wieder und ließ sie aus der MusicIP-Liste fallen. Ebenso griffen die
+  Sperrlisten bei Interpreten mit Umlauten nicht.
+- Mehrere Startsignale für denselben Titel lösen nur noch eine MusicIP-Anfrage aus. Antworten,
+  die zu spät kommen, werden verworfen.
+- Antwortet MusicIP nicht, spielt SugarCube sofort einen bewerteten Zufallstitel, statt weitere
+  Startpunkte zu probieren. Auto Mix und Wecker starten jetzt auch dann.
+- Der Seed wird mit `&song=` übergeben statt mit `&song%3d`.
+- Auf Samplern gilt die Interpreten-Sperre für den Interpreten des Titels, nicht für „Various Artists“.
+- „Für alle Player übernehmen“ überträgt auch Mix-Modus und FreeStyle-Einstellungen.
+- „Als Nächstes“ im Player-Menü hatte keine Wirkung mehr.
+- Der Wecker wartet wie vorgesehen eine Sekunde, statt einen Fehler ins Log zu schreiben.
 
 ## 9.0 – Alpha 1 (8.99.1), Dezember 2026
 
@@ -41,6 +88,18 @@ ersetzt oder was mit Musikauswahl nichts zu tun hat, ist entfernt – samt Code.
 - Einstellungsseiten neu gegliedert; selten Gebrauchtes unter „Weitere Optionen“.
 - SugarCube-Steuerung 2.0 passt dazu (ohne Smart-Pick-Schalter, mit Entdeckungsreise).
 - Live View: Das Bild am Knopf „Add Track“ wird wieder angezeigt.
+- Live View: „More“ öffnet in Material und den Apps kein zusätzliches Browserfenster mehr
+  (im Classic-Skin weiter im Bibliotheksbereich). Gemeldet von frankd.
+
+## 8.0.2 – Dezember 2026
+
+- **Umlaute und andere Sonderzeichen im Dateipfad:** SugarCube fand solche Titel in der
+  LMS-Bibliothek nicht wieder. Vorschläge von MusicIP mit Umlauten im Pfad fielen deshalb
+  weg, und beim laufenden Titel fehlten Interpret und Album für die Wiederholungssperren. Der
+  Fehler steckte schon in 6.01.
+- **Live View und Verlauf** zeigen Umlaute in Titel, Album und Interpret richtig an.
+- Dauerhaft gesperrte Interpreten mit Umlauten im Namen bleiben auch bei Zufallstiteln gesperrt.
+- Der Wecker wartet wie vorgesehen eine Sekunde, statt einen Fehler ins Log zu schreiben.
 
 ## 8.0.1 – Dezember 2026
 

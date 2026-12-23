@@ -15,9 +15,11 @@ package Plugins::SugarCube::ProtocolHandler;
 use strict;
 use Plugins::SugarCube::Plugin;
 use Slim::Utils::Log;
+use Slim::Utils::Timers;
+use Time::HiRes;
 my $log = Slim::Utils::Log->addLogCategory({
 	'category'     => 'plugin.sugarcube',
-	'defaultLevel' => 'DEBUG',
+	'defaultLevel' => 'WARN',
 	'description'  => getDisplayName(),
 });
 
@@ -30,7 +32,9 @@ sub overridePlayback {
 		return undef;
 	}
 	$log->debug("ProtocolHandler; Firing");
-    Slim::Utils::Timers::setTimer($client, Time::HiRes::time() + 1, \&Plugins::SugarCube::Plugin::AlarmFired($client),);
+	# one second later, when the placeholder is in the playlist
+	Slim::Utils::Timers::killTimers($client, \&Plugins::SugarCube::Plugin::AlarmFired);
+	Slim::Utils::Timers::setTimer($client, Time::HiRes::time() + 1, \&Plugins::SugarCube::Plugin::AlarmFired);
 	return 1;
 }
 
