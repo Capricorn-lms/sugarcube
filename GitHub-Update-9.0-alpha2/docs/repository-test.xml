@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extensions>
+	<details>
+		<title lang="EN">Capricorn-lms (alpha test)</title>
+	</details>
+	<plugins>
+		<plugin name="SugarCube" category="playlists" version="8.99.3" minTarget="7.5" maxTarget="*">
+			<title lang="EN">SugarCube</title>
+			<desc lang="EN">ALPHA of SugarCube 9.0 – for testing only.</desc>
+			<desc lang="DE">ALPHA von SugarCube 9.0 – nur zum Testen.</desc>
+			<url>https://github.com/Capricorn-lms/sugarcube/releases/download/9.0-alpha2/SugarCube-8.99.3.zip</url>
+			<creator>Charles Parker, Capricorn</creator>
+			<link>https://capricorn-lms.github.io/sugarcube/</link>
+			<sha>c7f8a4487e0b4b194341bf01e542bca2a1fd0d73</sha>
+		</plugin>
+		<plugin name="RL2MIP" category="information" version="1.1.2" minTarget="8.0" maxTarget="*">
+			<title lang="EN">RL2MIP</title>
+			<desc lang="EN">Sends Ratings Light ratings to MusicIP (test version).</desc>
+			<desc lang="DE">Überträgt Ratings aus Ratings Light nach MusicIP (Testfassung).</desc>
+			<url>https://github.com/Capricorn-lms/sugarcube/releases/download/rl2mip-1.1.2/RL2MIP-1.1.2.zip</url>
+			<creator>Capricorn</creator>
+			<link>https://capricorn-lms.github.io/sugarcube/</link>
+			<sha>cf04231093db7819bde5ab3de7de2bf66e22ba08</sha>
+		</plugin>
+	</plugins>
+</extensions>
