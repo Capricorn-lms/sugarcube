@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SugarCube für Lyrion Music Server – Capricorn</title>
-    <meta name="description" content="SugarCube 8.0.1: geänderte Fassung des LMS-Plugins mit Smart Pick, Stimmungs-Rhythmus und Profilen. Installation über das Repository auf GitHub.">
+    <meta name="description" content="SugarCube 8.0.3: geänderte Fassung des LMS-Plugins mit Smart Pick, Stimmungs-Rhythmus und Profilen. Installation über das Repository auf GitHub.">
     <link rel="alternate" hreflang="de" href="https://capricorn-lms.github.io/sugarcube/">
     <link rel="alternate" hreflang="en" href="https://capricorn-lms.github.io/sugarcube/en.html">
     <style>
@@ -631,9 +631,9 @@
                     <span class="ver-name">SugarCube</span>
                     <span class="badge">aktuell</span>
                 </div>
-                <div class="ver-num">8.0.1</div>
+                <div class="ver-num">8.0.3</div>
                 <p>Das Plugin selbst. Grundlage ist SugarCube 6.01.</p>
-                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/8.0.1/SugarCube-8.0.1.zip">↓ SugarCube-8.0.1.zip</a>
+                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/8.0.3/SugarCube-8.0.3.zip">↓ SugarCube-8.0.3.zip</a>
             </div>
             <div class="ver">
                 <div class="ver-head">
@@ -856,10 +856,43 @@ WantedBy=multi-user.target</pre>
 
         <hr>
 
+        <!-- ===== FAQ ===== -->
+        <h2 id="faq">Häufige Fragen</h2>
+
+        <h3>Wie zählen unbewertete Titel?</h3>
+        <p>So viele Sterne, wie unter „Unbewertete Titel zählen als“ eingestellt sind, ab Werk 3. Das gilt für die Mindest-Sterne wie für das Rating-Gewicht. Beispiel: Bei Mindest-Sternen 4 und unbewertet 3 kommen nur Titel mit 4 oder 5 Sternen, unbewertete nie.</p>
+
+        <h3>Was bewirkt das Rating-Gewicht?</h3>
+        <p>Es bevorzugt unter den erlaubten Titeln die besser bewerteten. Bei Gewicht 2 und gleicher Ähnlichkeit wird ein 5-Sterne-Titel fast dreimal so oft gewählt wie ein 3-Sterne-Titel. Bei 0 entscheidet das Rating nur, ob ein Titel überhaupt erlaubt ist.</p>
+
+        <h3>Warum kommen so viele Zufallstitel?</h3>
+        <p>SugarCube greift auf einen bewerteten Zufallstitel zurück, wenn MusicIP nicht antwortet oder keiner seiner Vorschläge die Regeln erfüllt. Prüfe zuerst, ob MusicIP läuft und die Titel analysiert sind. Dann helfen niedrigere Mindest-Sterne, eine kürzere Wiederholungssperre oder mehr Titel pro MusicIP-Anfrage.</p>
+
+        <h3>Verträgt sich SugarCube mit „Don't Stop The Music“?</h3>
+        <p>Es sollte nur einer von beiden nachlegen. Entweder ist SugarCube für den Player eingeschaltet und bei „Don't Stop The Music“ kein Anbieter gewählt, oder SugarCube ist dort als Anbieter gewählt und sein eigener Status steht auf aus.</p>
+
+        <h3>Wo finde ich die Live View in Material?</h3>
+        <p>Im Menü ☰ unter „Extras“, zusammen mit dem Verlauf und Auto Mix.</p>
+
+        <h3>Geht es auch ohne MusicIP?</h3>
+        <p>Eingeschränkt: Der FreeStyle-Modus wählt Zufallstitel aus der eigenen Bibliothek. Ähnlichkeit, Rhythmus und Anker brauchen MusicIP.</p>
+
+        <hr>
+
         <!-- ===== Changelog für Leser ===== -->
         <h2>Was sich geändert hat</h2>
 
         <div class="log">
+
+            <div class="log-entry">
+                <div class="log-ver">8.0.3<span class="log-date">Dez. 2026</span></div>
+                <ul>
+                    <li>Live View: „More“ öffnet das Album jetzt in der laufenden Oberfläche, auch in Material, statt in einem neuen Tab mit der alten Oberfläche.</li>
+                    <li>Titel mit Umlauten und anderen Sonderzeichen im Dateipfad fielen bisher aus den Vorschlägen von MusicIP heraus. Jetzt kommen sie mit.</li>
+                    <li>Live View und Verlauf zeigen Umlaute richtig an.</li>
+                    <li>Dauerhaft gesperrte Interpreten mit Umlauten bleiben auch bei Zufallstiteln gesperrt.</li>
+                </ul>
+            </div>
 
             <div class="log-entry">
                 <div class="log-ver">8.0.1<span class="log-date">Dez. 2026</span></div>

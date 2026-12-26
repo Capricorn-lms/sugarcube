@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SugarCube for Lyrion Music Server – Capricorn</title>
-    <meta name="description" content="SugarCube 8.0.1: modified version of the LMS plugin with Smart Pick, mood rhythm and profiles. Install from the Capricorn-lms repository on GitHub.">
+    <meta name="description" content="SugarCube 8.0.3: modified version of the LMS plugin with Smart Pick, mood rhythm and profiles. Install from the Capricorn-lms repository on GitHub.">
     <link rel="alternate" hreflang="de" href="https://capricorn-lms.github.io/sugarcube/">
     <link rel="alternate" hreflang="en" href="https://capricorn-lms.github.io/sugarcube/en.html">
     <style>
@@ -625,9 +625,9 @@
                     <span class="ver-name">SugarCube</span>
                     <span class="badge">current</span>
                 </div>
-                <div class="ver-num">8.0.1</div>
+                <div class="ver-num">8.0.3</div>
                 <p>The plugin itself, based on SugarCube 6.01.</p>
-                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/8.0.1/SugarCube-8.0.1.zip">↓ SugarCube-8.0.1.zip</a>
+                <a class="ver-dl" href="https://github.com/Capricorn-lms/sugarcube/releases/download/8.0.3/SugarCube-8.0.3.zip">↓ SugarCube-8.0.3.zip</a>
             </div>
             <div class="ver">
                 <div class="ver-head">
@@ -849,10 +849,43 @@ WantedBy=multi-user.target</pre>
 
         <hr>
 
+        <!-- ===== FAQ ===== -->
+        <h2 id="faq">Frequently asked questions</h2>
+
+        <h3>How do unrated tracks count?</h3>
+        <p>As many stars as set under “Unrated Tracks Count As”, 3 by default. This applies to the minimum stars as well as to the rating weight. Example: with minimum stars 4 and unrated 3, only tracks rated 4 or 5 stars are played, unrated ones never.</p>
+
+        <h3>What does the rating weight do?</h3>
+        <p>It favours the better rated tracks among those allowed. With weight 2 and equal similarity, a 5-star track is chosen almost three times as often as a 3-star track. With 0, the rating only decides whether a track is allowed at all.</p>
+
+        <h3>Why do I get so many random tracks?</h3>
+        <p>SugarCube falls back to a rated random track if MusicIP does not answer or none of its suggestions meets the rules. First check that MusicIP is running and your tracks are analysed. Then lower the minimum stars, shorten the no-repeat period, or request more tracks from MusicIP.</p>
+
+        <h3>Does SugarCube get along with “Don't Stop The Music”?</h3>
+        <p>Only one of them should add tracks. Either SugarCube is enabled for the player and no provider is selected in “Don't Stop The Music”, or SugarCube is selected there as provider and its own status is set to disabled.</p>
+
+        <h3>Where is Live View in Material?</h3>
+        <p>In the ☰ menu under “Extras”, together with History and Auto Mix.</p>
+
+        <h3>Does it work without MusicIP?</h3>
+        <p>In part: FreeStyle mode picks random tracks from your library. Similarity, rhythm and anchors need MusicIP.</p>
+
+        <hr>
+
         <!-- ===== Changelog ===== -->
         <h2>What has changed</h2>
 
         <div class="log">
+
+            <div class="log-entry">
+                <div class="log-ver">8.0.3<span class="log-date">Dec 2026</span></div>
+                <ul>
+                    <li>Live View: "More" now opens the album in the skin in use, including Material, instead of a new tab with the old web interface.</li>
+                    <li>Tracks with umlauts, accents or other non-ASCII characters in their file path were dropped from MusicIP's suggestions. They are included now.</li>
+                    <li>Live View and History show such characters correctly.</li>
+                    <li>Always-blocked artists with such characters in their name stay blocked for random tracks, too.</li>
+                </ul>
+            </div>
 
             <div class="log-entry">
                 <div class="log-ver">8.0.1<span class="log-date">Dec 2026</span></div>
