@@ -33,6 +33,21 @@
 			} catch (e) {}
 		</script>
 		<script type="text/javascript">
+			// More (8.0.3): Material offers its own album view, the classic skins have a
+			// frame called "browser". Elsewhere stay in this window.
+			function scMore(a) {
+				var id = a.getAttribute('data-album');
+				try {
+					var m = document.lmsMaterialSkin;
+					if (m && m.browseAlbum && id) { m.browseAlbum(id, a.getAttribute('data-name')); return false; }
+					var w = window.top;
+					for (var i = 0; i < w.frames.length; i++) {
+						if (w.frames[i].name == "browser") { w.frames[i].location.href = a.href; return false; }
+					}
+				} catch (e) {}
+				window.location.href = a.href;
+				return false;
+			}
 			// Skin-independent playlist command (8.0): JSON-RPC instead of SqueezeJS,
 			// which only exists in the Default skin.
 			function scCmd(player) {

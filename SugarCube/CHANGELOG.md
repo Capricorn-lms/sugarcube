@@ -8,11 +8,26 @@ Gewährleistung weitergegeben.
 
 Geänderte Dateien: `Plugin.pm`, `Breakout.pm`, `PlayerSettings.pm`, `Settings.pm`,
 `strings.txt`, `HTML/EN/plugins/SugarCube/settings/player.html`, `settings.html`,
-`basic.html`, `install.xml`.
+`basic.html`, `ProtocolHandler.pm`, `install.xml`.
 Neu: `CHANGELOG.md`, `LIESMICH.md`.
 Unverändert übernommen: alle übrigen Dateien, einschließlich `README.md` mit dem Lizenztext.
 
 ---
+
+## 8.0.3 – Dezember 2026
+
+(8.0.2 wurde nicht veröffentlicht, ihre Korrekturen sind hier enthalten.)
+
+- **Live View, „More“:** Der Knopf öffnet das Album jetzt in der Oberfläche, die gerade läuft. In
+  Material führte er in einen neuen Browser-Tab mit der alten Oberfläche.
+- **Einstellungen:** Bei der Cover-Größe der Live View fehlte der Hilfetext.
+- **Umlaute und andere Sonderzeichen im Dateipfad:** SugarCube fand solche Titel in der
+  LMS-Bibliothek nicht wieder. Vorschläge von MusicIP mit Umlauten im Pfad fielen deshalb
+  weg, und beim laufenden Titel fehlten Interpret und Album für die Wiederholungssperren. Der
+  Fehler steckte schon in 6.01.
+- **Live View und Verlauf** zeigen Umlaute in Titel, Album und Interpret richtig an.
+- Dauerhaft gesperrte Interpreten mit Umlauten im Namen bleiben auch bei Zufallstiteln gesperrt.
+- Der Wecker wartet wie vorgesehen eine Sekunde, statt einen Fehler ins Log zu schreiben.
 
 ## 8.0.1 – Dezember 2026
 

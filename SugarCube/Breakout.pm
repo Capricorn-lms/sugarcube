@@ -24,6 +24,8 @@
 #   2026-12  v8.0   fixes from AF's fork (skin-independent links, warnings),
 #                   Vintage Mode moved up with warning, Spicefly name dropped
 #   2026-12  v8.0.1 Live View: album/track buttons work again (player id fix)
+#   2026-12  v8.0.3 tracks with umlauts etc. in their path; umlauts on the web pages
+#   2026-12  v8.0.3 "More" in the Live View opens the album in the skin in use
 # Details: CHANGELOG.md. Distributed at https://github.com/Capricorn-lms/sugarcube
 # This modified version is released under the GNU General Public License
 # v3.0 (full text in README.md), WITHOUT ANY WARRANTY.
@@ -49,6 +51,16 @@ use Slim::Utils::Log;
 use Slim::Utils::DateTime;
 use File::Spec::Functions qw(:ALL);
 use DBI qw(:sql_types);
+
+# start of the "More" link, with the album name for the skin's own album view
+sub _moreLink {
+    my $name = defined $_[0] ? $_[0] : '';
+    $name =~ s/&/&amp;/g;
+    $name =~ s/"/&quot;/g;
+    $name =~ s/</&lt;/g;
+    $name =~ s/>/&gt;/g;
+    return "<a data-name=\"$name\" ";
+}
 
 # same category and default level as in Plugin.pm (whichever file loads
 # first registers it, so both must agree)
@@ -1749,6 +1761,7 @@ sub StatsPuller {
 
         # TrackStat Enabled
         while ( $sth->fetch ) {
+            my ( $col2, $col3, $col4, $col5 ) = _dec( $col2, $col3, $col4, $col5 );
             if ( $col6 == -1 ) { $col6 = 'Never Played'; }
             if ( $col7 == -1 ) { $col7 = 'Not Rated'; }
             if ( $col1 eq 'DROPBLOCKEDARTIST' ) {
@@ -1789,11 +1802,12 @@ sub StatsPuller {
               . $col11
               . "');\">";
             my $build3 =
-"<a href=\"/clixmlbrowser/clicmd=browselibrary+items&amp;mode=albums&amp;album_id="
+_moreLink( $col3 )
+              . "href=\"/clixmlbrowser/clicmd=browselibrary+items&amp;mode=tracks&amp;album_id="
               . $col11
               . "&amp;player="
               . $clientid
-              . "'/index.html?index=0\" target=\"browser\"><img src=\"/html/images/b_mmmix.gif\"  alt=\"More\" title=\"More\"></a>";
+              . "/index.html?index=0\" data-album=\"$col11\" onclick=\"return scMore(this);\"><img src=\"/html/images/b_mmmix.gif\"  alt=\"More\" title=\"More\"></a>";
             my $build4 =
 "<a href=\"#\" onclick=\"return scCmd('"
               . $clientid
@@ -1842,6 +1856,7 @@ sub StatsPuller {
     }
     else {
         while ( $sth->fetch ) {
+            my ( $col2, $col3, $col4, $col5 ) = _dec( $col2, $col3, $col4, $col5 );
             if ( $col1 eq 'DROPBLOCKEDARTIST' ) {
                 $col1 = 'Always Block Artist';
             }
@@ -1880,11 +1895,12 @@ sub StatsPuller {
               . $col12
               . "');\">";
             my $build3 =
-"<a href=\"/clixmlbrowser/clicmd=browselibrary+items&amp;mode=albums&amp;album_id="
+_moreLink( $col3 )
+              . "href=\"/clixmlbrowser/clicmd=browselibrary+items&amp;mode=tracks&amp;album_id="
               . $col11
               . "&amp;player="
               . $clientid
-              . "'/index.html?index=0\" target=\"browser\"><img src=\"/html/images/b_mmmix.gif\" alt=\"More\" title=\"More\"></a>";
+              . "/index.html?index=0\" data-album=\"$col11\" onclick=\"return scMore(this);\"><img src=\"/html/images/b_mmmix.gif\" alt=\"More\" title=\"More\"></a>";
 
             $line =
                 $line
@@ -1945,7 +1961,7 @@ sub GrabHistory {
     my $array_ref = $sth->fetchall_arrayref();
     foreach my $row (@$array_ref) {
         push @myworkingset,
-          my ( $artist, $track, $album, $genre, $albumart, $fullalbum ) = @$row;
+          my ( $artist, $track, $album, $genre, $albumart, $fullalbum ) = _dec(@$row);
     }
 
     $sth->finish();
@@ -2140,7 +2156,7 @@ sub smartTextDefaults { return {%SMART_TEXT_DEFAULTS}; }
 sub trackLabel {
     my $url = shift;
     return '' unless defined $url && $url ne '';
-    my @m = fetchCandidates( undef, [$url] );
+    my @m = _dec( fetchCandidates( undef, [$url] ) );
     return $url unless @m;
     return ( defined $m[4] ? $m[4] : '?' ) . ' - ' . ( defined $m[1] ? $m[1] : '?' );
 }
@@ -2182,6 +2198,16 @@ sub _lmsdb {
     my $dbh = Slim::Schema->storage->dbh();
     $dbh->sqlite_busy_timeout( ( $prefs->get('sqlitetimeout') || 30 ) * 1000 );
     return $dbh;
+}
+
+# names read from a database are UTF-8 bytes; decode them for comparison
+# with the settings and for the web pages
+sub _dec {
+    return map {
+        my $x = $_;
+        utf8::decode($x) if defined $x && !utf8::is_utf8($x);
+        $x
+    } @_;
 }
 
 sub _hasTable {
@@ -2322,6 +2348,9 @@ sub getPool {
         { Slice => {} }, $clientid
     ) || [];
     $dbh->disconnect;
+    foreach my $r (@$rows) {
+        @$r{qw(title album genres artist)} = _dec( @$r{qw(title album genres artist)} );
+    }
     return $rows;
 }
 
@@ -2795,6 +2824,7 @@ sub getRatedRandom {
             undef, @bind
         ) || [];
         return 1 unless @$rows;
+        @$_[ 1 .. 3 ] = _dec( @$_[ 1 .. 3 ] ) foreach @$rows;
 
         # Player memory from sugarcube.db
         my $clientid = Slim::Player::Client::id($client);
@@ -2804,16 +2834,16 @@ sub getRatedRandom {
                 "SELECT track FROM TrackTracker WHERE client = ?",
                 undef, $clientid ) || []
         };
-        my %recentA = map { $_ => 1 } @{
+        my %recentA = map { $_ => 1 } _dec( @{
             $sdb->selectcol_arrayref(
                 "SELECT SCartist FROM ArtistTracker WHERE client = ?",
                 undef, $clientid ) || []
-        };
-        my %recentL = map { $_ => 1 } @{
+        } );
+        my %recentL = map { $_ => 1 } _dec( @{
             $sdb->selectcol_arrayref(
                 "SELECT SCalbum FROM AlbumTracker WHERE client = ?",
                 undef, $clientid ) || []
-        };
+        } );
         $sdb->disconnect;
         my %blockA = map { $_ => 1 }
           grep { defined $_ && $_ ne '' }
@@ -2856,7 +2886,7 @@ sub getRatedRandom {
         my $g = _genresById( $dbh, $pick->[6] );
         @res = (
             $pick->[0], $pick->[1], $pick->[2], $pick->[3],
-            join( ';', @{ $g->{ $pick->[6] } || [] } ),
+            join( ';', _dec( @{ $g->{ $pick->[6] } || [] } ) ),
             $pick->[4], $pick->[5]
         );
         1;

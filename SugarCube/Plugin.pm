@@ -40,6 +40,7 @@
 #   2026-12  v8.0   fixes from AF's fork (skin-independent links, warnings),
 #                   Vintage Mode moved up with warning, Spicefly name dropped
 #   2026-12  v8.0.1 Live View: album/track buttons work again (player id fix)
+#   2026-12  v8.0.3 tracks with umlauts etc. in their path; umlauts on the web pages
 # Details: CHANGELOG.md. Distributed at https://github.com/Capricorn-lms/sugarcube
 # This modified version is released under the GNU General Public License
 # v3.0 (full text in README.md), WITHOUT ANY WARRANTY.
@@ -2334,8 +2335,18 @@ sub gotMIP {
 
         }
 
-        $element = dirtyencoder($element);
+        my $path = $element;
+        $element = dirtyencoder($path);
         push( @unique, $element );
+        if ( main::ISWINDOWS && $path =~ /[^\x00-\x7f]/ ) {
+
+            # LMS on Windows may have stored the url in the system code page
+            my $ansi = eval {
+                require Encode;
+                Encode::encode( 'cp1252', $path, Encode::FB_CROAK() );
+            };
+            push( @unique, dirtyencoder($ansi) ) if defined $ansi;
+        }
         $changeindex++;
     }
 
@@ -4411,7 +4422,27 @@ sub sleepplayer {
 }
 
 #  This always felt terrible but it did the job
+# Path -> url as LMS stores it (8.0.3). The replacement table below misses
+# umlauts and other non-ASCII characters, so such tracks were never found in
+# the LMS database. LMS itself knows how it builds the url.
 sub dirtyencoder {
+    my $path = shift;
+    if ( !main::ISWINDOWS && defined $path && $path =~ m{^/} ) {
+        my $bytes = $path;
+        $bytes =~ s/\\/\//g;    # MusicIP on Windows, converted path
+        utf8::encode($bytes) if utf8::is_utf8($bytes);
+        my $url = eval { Slim::Utils::Misc::fileURLFromPath($bytes) };
+        return $url if defined $url && $url =~ m{^file:///};
+    }
+    my $url = _oldencoder($path);
+
+    # Windows: whatever the table left over, as UTF-8
+    utf8::encode($url) if utf8::is_utf8($url);
+    $url =~ s/([\x80-\xff])/sprintf( '%%%02X', ord($1) )/ge;
+    return $url;
+}
+
+sub _oldencoder {
     my $mytitle = shift;
 
     #$log->debug("Pre-Conversion; $mytitle\n");

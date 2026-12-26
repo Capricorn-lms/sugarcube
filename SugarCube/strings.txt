@@ -734,3 +734,6 @@ PLUGIN_SC_WEB_IGNORED_SMART
 PLUGIN_SC_WEB_IGNORED_SMART_TS
 	EN	The sorting and blocking options below have no effect while Smart Pick is enabled; Smart Pick uses its own star limits and no-repeat days.
 	DE	Sortierung und Sperren in diesem Block wirken nicht, solange Smart Pick eingeschaltet ist; Smart Pick nutzt seine eigenen Sterngrenzen und Wiederholungssperre.
+PLUGIN_SC_WEB_LIVEVIEW_ICONSIZEDESC
+	EN	Size of the album art in Live View, in pixels.
+	DE	Größe der Cover in der Live View, in Pixeln.

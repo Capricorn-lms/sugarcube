@@ -24,6 +24,7 @@
 #   2026-12  v8.0   fixes from AF's fork (skin-independent links, warnings),
 #                   Vintage Mode moved up with warning, Spicefly name dropped
 #   2026-12  v8.0.1 Live View: album/track buttons work again (player id fix)
+#   2026-12  v8.0.3 tracks with umlauts etc. in their path; umlauts on the web pages
 # Details: CHANGELOG.md. Distributed at https://github.com/Capricorn-lms/sugarcube
 # This modified version is released under the GNU General Public License
 # v3.0 (full text in README.md), WITHOUT ANY WARRANTY.
