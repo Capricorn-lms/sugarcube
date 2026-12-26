@@ -15,8 +15,8 @@
 		</plugin>
 		<plugin name="RL2MIP" category="information" version="1.1.2" minTarget="8.0" maxTarget="*">
 			<title lang="EN">RL2MIP</title>
-			<desc lang="EN">Sends Ratings Light ratings to MusicIP (test version).</desc>
-			<desc lang="DE">Überträgt Ratings aus Ratings Light nach MusicIP (Testfassung).</desc>
+			<desc lang="EN">Sends ratings from Ratings Light (and optionally play counts) to MusicIP as soon as they change, so MusicIP filters and mixes use current ratings – with or without SugarCube.</desc>
+			<desc lang="DE">Überträgt Ratings aus Ratings Light (und auf Wunsch Playcounts) sofort nach MusicIP, damit MusicIP-Filter und Mixe aktuelle Ratings nutzen – mit oder ohne SugarCube.</desc>
 			<url>https://github.com/Capricorn-lms/sugarcube/releases/download/rl2mip-1.1.2/RL2MIP-1.1.2.zip</url>
 			<creator>Capricorn</creator>
 			<link>https://capricorn-lms.github.io/sugarcube/</link>
