@@ -14,6 +14,35 @@ Unverändert übernommen: alle übrigen Dateien, einschließlich `README.md` mit
 
 ---
 
+## 9.0 – Alpha 3 (8.99.7), Dezember 2026
+
+- **Steuerung in der Live View:** Vier Startknöpfe, ein Klick genügt:
+  - **Ähnlich wie jetzt:** Titel, die klingen wie der laufende
+  - **Brücke zwischen A und B:** wechselt zwischen zwei Klangwelten hin und her
+  - **Schwung und Ruhe:** lebhafte und ruhige Titel im Wechsel (braucht Fast und Slow im Genre)
+  - **Freie Wahl:** aus der ganzen Bibliothek, ohne MusicIP
+- Darunter lassen sich die Anker A und B, die Titel am Stück, die Mindeststerne und das Profil direkt
+  einstellen. Die Seite lädt nicht neu, solange eine Liste aufgeklappt ist.
+- Dieselben vier Startarten stehen im SugarCube-Menü (Material, Apps) unter „Mix starten“.
+- Neuer Befehl für Skripte: `<player> sugarcube start similar|anchors|moods|free`.
+
+## 9.0 – Alpha 2.3 (8.99.6), Dezember 2026
+
+- **„Mehr“ in Material:** Der Knopf öffnet jetzt das Album in der Material-Ansicht. Bisher führte er auf
+  die alte Web-Ansicht, in der die Bewertungssterne von Ratings Light nur als Kästchen erschienen.
+
+## 9.0 – Alpha 2.2 (8.99.5), Dezember 2026
+
+- **Neues Logo:** ein Würfel statt des Atoms. In Material passt es sich der Farbe des Designs an.
+- **Material, „Meine Musik“:** Der SugarCube-Eintrag zeigt jetzt das Logo statt einer Note.
+
+## 9.0 – Alpha 2.1 (8.99.4), Dezember 2026
+
+- **Live View, „Weitere Vorschläge“:** Eine geänderte Bewertung sprang dort nach dem nächsten Neuladen
+  auf den alten Wert zurück. Gespeichert war sie richtig, die Liste zeigte nur den Stand vom Zeitpunkt
+  der MusicIP-Antwort. Bewertung und Abspieldaten kommen jetzt immer frisch aus der LMS-Datenbank,
+  auch wenn SugarCube aus der Liste einen Ersatztitel wählt.
+
 ## 9.0 – Alpha 2 (8.99.3), Dezember 2026
 
 **Neu**
@@ -91,7 +120,7 @@ ersetzt oder was mit Musikauswahl nichts zu tun hat, ist entfernt – samt Code.
 - Live View: „More“ öffnet in Material und den Apps kein zusätzliches Browserfenster mehr
   (im Classic-Skin weiter im Bibliotheksbereich). Gemeldet von frankd.
 
-## 8.0.2 – Dezember 2026
+## 8.0.3 – Dezember 2026
 
 - **Umlaute und andere Sonderzeichen im Dateipfad:** SugarCube fand solche Titel in der
   LMS-Bibliothek nicht wieder. Vorschläge von MusicIP mit Umlauten im Pfad fielen deshalb

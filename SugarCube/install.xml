@@ -8,12 +8,12 @@
 <module>Plugins::SugarCube::Plugin</module>
 <homepageURL>https://capricorn-lms.github.io/sugarcube/</homepageURL>
 <optionsURL>plugins/SugarCube/settings/settings.html</optionsURL>
-<icon>plugins/SugarCube/HTML/images/sugarcube.png</icon>
+<icon>plugins/SugarCube/html/images/sugarcube_svg.png</icon>
 <targetApplication>
 <id>SlimServer</id>
 <maxVersion>*</maxVersion>
 <minVersion>7.0a</minVersion>
 </targetApplication>
 <type>2</type>
-<version>8.99.3</version>
+<version>8.99.7</version>
 </extension>

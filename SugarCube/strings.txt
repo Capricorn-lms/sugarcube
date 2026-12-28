@@ -790,3 +790,57 @@ PLUGIN_SC_ST_INQUEUE
 PLUGIN_SC_ST_REJECTED
 	EN	Rejected by you
 	DE	Von dir abgelehnt
+PLUGIN_SC_WAYS
+	EN	Start a mix
+	DE	Mix starten
+PLUGIN_SC_WAY_SIMILAR
+	EN	More like this
+	DE	Ähnlich wie jetzt
+PLUGIN_SC_WAY_SIMILAR_DESC
+	EN	Tracks that sound like the one playing
+	DE	Titel, die klingen wie der laufende
+PLUGIN_SC_WAY_ANCHORS
+	EN	Bridge A and B
+	DE	Brücke zwischen A und B
+PLUGIN_SC_WAY_ANCHORS_DESC
+	EN	Moves back and forth between two worlds of sound
+	DE	Wechselt zwischen zwei Klangwelten hin und her
+PLUGIN_SC_WAY_MOODS
+	EN	Fast and slow
+	DE	Schwung und Ruhe
+PLUGIN_SC_WAY_MOODS_DESC
+	EN	Lively and calm tracks in turn
+	DE	Lebhafte und ruhige Titel im Wechsel
+PLUGIN_SC_WAY_FREE
+	EN	Free choice
+	DE	Freie Wahl
+PLUGIN_SC_WAY_FREE_DESC
+	EN	From your whole library, without MusicIP
+	DE	Aus der ganzen Bibliothek, ohne MusicIP
+PLUGIN_SC_WAY_NEED_ANCHORS
+	EN	Choose the two tracks A and B first
+	DE	Zuerst die beiden Titel A und B wählen
+PLUGIN_SC_WAY_SAME_ANCHORS
+	EN	A and B are the same track. Please choose two different ones
+	DE	A und B sind derselbe Titel. Bitte zwei verschiedene wählen
+PLUGIN_SC_WAY_NEED_TAGS
+	EN	Needs tracks with Fast and Slow in the genre tag
+	DE	Braucht Titel mit Fast und Slow im Genre-Tag
+PLUGIN_SC_WAY_UNKNOWN
+	EN	Unknown way to start a mix
+	DE	Unbekannte Startart
+PLUGIN_SC_WAY_NOANCHOR
+	EN	not set (also in the context menu of any track)
+	DE	nicht gesetzt (geht auch im Kontextmenü jedes Titels)
+PLUGIN_SC_WAY_SETANCHOR
+	EN	Use playing track
+	DE	Laufenden Titel nehmen
+PLUGIN_SC_WAY_PHASE
+	EN	now %s, track %d of %d
+	DE	gerade %s, Titel %d von %d
+PLUGIN_SC_WAY_MINSTARS
+	EN	at least
+	DE	mindestens
+PLUGIN_SC_WAY_LENGTHS
+	EN	Tracks in a row:
+	DE	Titel am Stück:

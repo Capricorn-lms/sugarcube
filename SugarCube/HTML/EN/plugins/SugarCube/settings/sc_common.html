@@ -25,9 +25,12 @@
 		a.style.opacity = 0.4;
 		return scRpc(['sugarcube', 'replace'], function () { setTimeout(scReload, 2500); });
 	}
-	// More: the classic skin has a frame called "browser" - use it. Elsewhere stay in this window.
-	function scMore(url) {
+	// More: Material offers its own album view, the classic skin has a frame called "browser".
+	// Elsewhere stay in this window.
+	function scMore(url, id, name) {
 		try {
+			var m = document.lmsMaterialSkin;
+			if (m && m.browseAlbum && id) { m.browseAlbum(id, name); return false; }
 			var w = window.top;
 			for (var i = 0; i < w.frames.length; i++) {
 				if (w.frames[i].name == "browser") { w.frames[i].location.href = url; return false; }
@@ -52,7 +55,22 @@
 			}
 		});
 	}
-	[% IF sc_player %]setTimeout(scReload, [% refreshRate %]);[% END %]
+	// do not reload while a list is open (Material draws its own lists)
+	function scTick() {
+		var e = document.activeElement;
+		if (e && (e.tagName == 'SELECT' || e.getAttribute('aria-expanded') == 'true')) { setTimeout(scTick, 5000); return; }
+		scReload();
+	}
+	// a command of ours, then show the result
+	function scDo(cmd, wait) {
+		var p = document.getElementById('sc-panel');
+		if (p) p.style.opacity = 0.5;
+		return scRpc(['sugarcube'].concat(cmd), function (res) {
+			if (res && res.error) alert(res.error);
+			setTimeout(scReload, wait || 400);
+		});
+	}
+	[% IF sc_player %]setTimeout(scTick, [% refreshRate %]);[% END %]
 </script>
 [% BLOCK sc_stars %]
 	<span class="sc-stars[% IF sc_canrate && t.id %] sc-canrate[% END %]" data-id="[% t.id %]" data-rating="[% t.ratingpct %]"
@@ -76,7 +94,7 @@
 	[% IF t.albumid %]
 	<a href="#" class="myButton" onclick="return scCmd('cmd:load','album_id:[% t.albumid %]');">[% 'PLUGIN_SC_WEB_PLAYALBUM' | string %]</a>
 	<a href="#" class="myButton" onclick="return scCmd('cmd:add','album_id:[% t.albumid %]');">[% 'PLUGIN_SC_WEB_ADDALBUM' | string %]</a>
-	<a class="myButton" href="[% webroot %]clixmlbrowser/clicmd=browselibrary+items&amp;mode=tracks&amp;album_id=[% t.albumid %]&amp;player=[% sc_player | uri %]/index.html?index=0" onclick="return scMore(this.href);">[% 'PLUGIN_SC_WEB_MORE' | string %]</a>
+	<a class="myButton" href="[% webroot %]clixmlbrowser/clicmd=browselibrary+items&amp;mode=tracks&amp;album_id=[% t.albumid %]&amp;player=[% sc_player | uri %]/index.html?index=0" data-name="[% t.album | html %]" onclick="return scMore(this.href, '[% t.albumid %]', this.getAttribute('data-name'));">[% 'PLUGIN_SC_WEB_MORE' | string %]</a>
 	[% END %]
 [% END %]
 [% IF sc_message %]<div class="sc-message">[% sc_message | html %]</div>[% END %]

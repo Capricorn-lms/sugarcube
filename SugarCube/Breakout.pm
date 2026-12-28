@@ -1191,6 +1191,16 @@ sub getPool {
         { Slice => {} }, $clientid
     ) || [];
     $dbh->disconnect;
+
+    # The list was saved when MusicIP answered. Ratings and play counts may
+    # have changed since then (a click in the Live View), so read them again.
+    my %live = map { $_->{url} => $_ }
+      trackRows( grep { defined } map { $_->{url} } @$rows );
+    foreach my $row (@$rows) {
+        my $l = defined $row->{url} ? $live{ $row->{url} } : undef;
+        next unless $l;
+        $row->{$_} = $l->{$_} || 0 foreach qw(rating playcount lastplayed);
+    }
     return $rows;
 }
 
@@ -1333,6 +1343,26 @@ sub _ratingWhere {
 # Seed for a mood thread when none is known yet: the most recently heard
 # track of that mood within the star window, preferring the same base genre.
 # It is only a starting point for MusicIP, it is not queued.
+# are there tracks tagged Fast and tracks tagged Slow? (checked every 10 minutes)
+my %moodTags;
+sub hasMoodTags {
+    return $moodTags{ok} if $moodTags{time} && time() - $moodTags{time} < 600;
+    my $n = 0;
+    eval {
+        my $dbh = _lmsdb();
+        foreach my $m ( 'fast', 'slow' ) {
+            my ($id) = $dbh->selectrow_array(
+"SELECT genre_track.track FROM genre_track JOIN genres ON (genres.id = genre_track.genre) WHERE lower(genres.name) = ? LIMIT 1",
+                undef, $m
+            );
+            $n++ if $id;
+        }
+        1;
+    } or $log->error("SugarCube hasMoodTags failed: $@");
+    %moodTags = ( ok => $n == 2 ? 1 : 0, time => time() );
+    return $moodTags{ok};
+}
+
 sub findMoodSeed {
     my ( $client, $mood, $base, $exclude ) = @_;
     my $sp = smartPrefs($client);

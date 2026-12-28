@@ -277,6 +277,8 @@ sub initPlugin {
         [ 1, 0, 0, \&cliReplace ] );
     Slim::Control::Request::addDispatch( [ 'sugarcube', 'mixfrom', '_trackid' ],
         [ 1, 0, 0, \&cliMixFrom ] );
+    Slim::Control::Request::addDispatch( [ 'sugarcube', 'start', '_way' ],
+        [ 1, 0, 0, \&cliStart ] );
 
     Slim::Menu::TrackInfo->registerInfoProvider(
         sugarcubereplace => ( before => 'playitem', func => \&infoReplace ) );
@@ -1148,6 +1150,91 @@ sub cliReplace {
     my $request = shift;
     my $ok = replaceTrack( $request->client(), $request->getParam('_index') );
     $request->addResult( 'replaced', $ok );
+    $request->setStatusDone();
+}
+
+# ---------------------------------------------------------------------
+# Start buttons (9.0): four ways to mix, each one click
+#   similar - like the playing track, no rhythm
+#   anchors - bridges between the two anchor tracks A and B
+#   moods   - Fast and Slow in turn (needs the genre tags)
+#   free    - FreeStyle, without MusicIP
+# Phase lengths survive a detour through "similar" or "free".
+# ---------------------------------------------------------------------
+sub currentWay {
+    my $client = shift;
+    return 'free' if $prefs->client($client)->get('sugarcube_mode');
+    return 'similar' unless rhythmActive($client);
+    return Plugins::SugarCube::Breakout::smartPrefs($client)->{sugarcube_rhythm_source} == 1
+      ? 'anchors' : 'moods';
+}
+
+# returns '' or the string token of what is missing
+sub wayMissing {
+    my ( $client, $way ) = @_;
+    if ( $way eq 'anchors' ) {
+        my $A = anchorUrls($client);
+        return 'PLUGIN_SC_WAY_NEED_ANCHORS' unless $A->{a} ne '' && $A->{b} ne '';
+        return 'PLUGIN_SC_WAY_SAME_ANCHORS' if $A->{a} eq $A->{b};
+    }
+    return 'PLUGIN_SC_WAY_NEED_TAGS'
+      if $way eq 'moods' && !Plugins::SugarCube::Breakout::hasMoodTags();
+    return '';
+}
+
+sub startWay {
+    my ( $client, $way ) = @_;
+    return 'PLUGIN_SC_WAY_UNKNOWN' unless $way =~ /^(?:similar|anchors|moods|free)$/;
+    my $missing = wayMissing( $client, $way );
+    if ( $missing ne '' ) {
+        _popup( $client, $client->string($missing) );
+        return $missing;
+    }
+    my $cp = $prefs->client($client);
+    my $sp = Plugins::SugarCube::Breakout::smartPrefs($client);
+    my ( $m, $n ) = ( $sp->{sugarcube_rhythm_fast}, $sp->{sugarcube_rhythm_slow} );
+    $cp->set( 'sugarcube_rhythm_last', "$m,$n" ) if $m > 0 && $n > 0;
+
+    if ( $way eq 'anchors' || $way eq 'moods' ) {
+        if ( !( $m > 0 && $n > 0 ) ) {
+            ( $m, $n ) = ( $cp->get('sugarcube_rhythm_last') || '' ) =~ /^([1-9]\d*),([1-9]\d*)$/;
+            ( $m, $n ) = ( 3, 3 ) unless $m && $n;
+            $cp->set( 'sugarcube_rhythm_fast', $m );
+            $cp->set( 'sugarcube_rhythm_slow', $n );
+        }
+        $cp->set( 'sugarcube_rhythm_source', $way eq 'anchors' ? 1 : 0 );
+    }
+    elsif ( $way eq 'similar' ) {
+        $cp->set( $_, 0 ) foreach qw(sugarcube_rhythm_fast sugarcube_rhythm_slow);
+    }
+    $cp->set( 'sugarcube_mode', $way eq 'free' ? 1 : 0 );
+    delete $rhythm{$client};
+    $log->info( "SugarCube [" . $client->name() . "]: start '$way'\n" );
+
+    # something from the library is playing: go on from there
+    if ( !_isStream( _currentUrl($client) ) ) {
+        mixFrom($client);
+        return '';
+    }
+    # an empty queue or a radio station
+    setStatus( $client, 1 ) unless active($client);
+    if ( $way eq 'anchors' ) {
+        my ($row) = Plugins::SugarCube::Breakout::trackRows( anchorUrls($client)->{a} );
+        if ( $row && $row->{id} ) {
+            $client->execute( [ 'playlistcontrol', 'cmd:load', "track_id:$row->{id}" ] );
+            return '';
+        }
+    }
+    AutoStartMix($client);
+    return '';
+}
+
+sub cliStart {
+    my $request = shift;
+    my $way     = lc( $request->getParam('_way') || '' );
+    my $error   = startWay( $request->client(), $way );
+    if ( $error eq '' ) { $request->addResult( 'started', $way ); }
+    else { $request->addResult( 'error', $request->client()->string($error) ); }
     $request->setStatusDone();
 }
 
@@ -2231,6 +2318,7 @@ sub cliStatus {
           : $prefs->client($client)->get($k);
         $request->addResult( $k, defined $v ? $v : '' );
     }
+    $request->addResult( 'way', currentWay($client) );
     $request->addResult( 'profile_active',
         $prefs->client($client)->get('sugarcube_profile_active') || '' );
     my $A = anchorUrls($client);
@@ -3086,7 +3174,7 @@ sub webPages {
         "icons",
         {
             'PLUGIN_SUGARCUBELV' =>
-              'plugins/SugarCube/HTML/images/sugarcube.png'
+              'plugins/SugarCube/html/images/sugarcube_svg.png'
         }
     );
     Slim::Web::Pages->addPageFunction( "$urlBase/liveview.html",
@@ -3099,7 +3187,7 @@ sub webPages {
         "icons",
         {
             'PLUGIN_SUGARCUBEHIS' =>
-              'plugins/SugarCube/HTML/images/sugarcube.png'
+              'plugins/SugarCube/html/images/sugarcube_svg.png'
         }
     );
     Slim::Web::Pages->addPageFunction( "$urlBase/history.html",
@@ -3112,7 +3200,7 @@ sub webPages {
         "icons",
         {
             'PLUGIN_SUGARCUBEQP' =>
-              'plugins/SugarCube/HTML/images/sugarcube.png'
+              'plugins/SugarCube/html/images/sugarcube_svg.png'
         }
     );
     Slim::Web::Pages->addPageFunction( "$urlBase/quickplay.html",
@@ -3200,6 +3288,46 @@ sub _webRow {
     return \%r;
 }
 
+# the control panel above the Live View
+sub _webControls {
+    my ( $client, $params ) = @_;
+    my $sp  = Plugins::SugarCube::Breakout::smartPrefs($client);
+    my $way = currentWay($client);
+    $params->{sc_on} = active($client) ? 1 : 0;
+    $params->{sc_way} = $way;
+    $params->{sc_ways} = [
+        map {
+            my $missing = wayMissing( $client, $_ );
+            { id => $_, name => string( 'PLUGIN_SC_WAY_' . uc($_) ),
+              desc => string( $missing ne '' ? $missing : 'PLUGIN_SC_WAY_' . uc($_) . '_DESC' ),
+              missing => $missing ne '' ? 1 : 0,
+              active  => ( $params->{sc_on} && $_ eq $way ) ? 1 : 0 }
+        } qw(similar anchors moods free)
+    ];
+    my $A = anchorUrls($client);
+    my $here = !_isStream( _currentUrl($client) );
+    $params->{sc_anchors} = [
+        map { { id => $_, letter => uc($_), set => $A->{$_} ne '' ? 1 : 0, canset => $here ? 1 : 0,
+                label => Plugins::SugarCube::Breakout::trackLabel( $A->{$_} ) } } qw(a b)
+    ];
+    my $st = $rhythm{$client} || {};
+    if ( $params->{sc_on} && ( $way eq 'anchors' || $way eq 'moods' ) ) {
+        $params->{sc_lengths} = [
+            { key => 'sugarcube_rhythm_fast', value => $sp->{sugarcube_rhythm_fast},
+              name => $way eq 'anchors' ? 'A' : 'Fast' },
+            { key => 'sugarcube_rhythm_slow', value => $sp->{sugarcube_rhythm_slow},
+              name => $way eq 'anchors' ? 'B' : 'Slow' },
+        ];
+        $params->{sc_phase} = sprintf( string('PLUGIN_SC_WAY_PHASE'),
+            length( $st->{phase} ) == 1 ? uc( $st->{phase} ) : ucfirst( $st->{phase} ),
+            $st->{count} || 0, $st->{length} || 0 )
+          if $st->{phase};
+    }
+    $params->{sc_minstars}     = $sp->{sugarcube_minstars};
+    $params->{sc_profiles}     = [ Plugins::SugarCube::Breakout::profileNames() ];
+    $params->{sc_profile}      = $prefs->client($client)->get('sugarcube_profile_active') || '';
+}
+
 # LiveView: read from the playlist itself, so it is right at once
 sub handleWebList {
     my ( $client, $params ) = @_;
@@ -3208,6 +3336,7 @@ sub handleWebList {
 
     if ($client) {
         my $cp = $prefs->client($client);
+        _webControls( $client, $params );
         my ( $current, $next, $replaceable ) =
           Plugins::SugarCube::Breakout::queueRows($client);
         # where did SugarCube get these two from?

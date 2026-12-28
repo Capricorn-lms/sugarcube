@@ -5,7 +5,7 @@
 	</a>
 [% END -%]
 [% PROCESS pageheader.html %]
-[% PROCESS plugins/SugarCube/HTML/css/sugarcube.css %]
+[% PROCESS plugins/SugarCube/html/css/sugarcube.css %]
 <div class="sc-message">[% sc_message | html %]</div>
 [% IF sc_off %]<div class="sc-message">[% sc_off | html %]</div>[% END %]
 [% IF sc_live %]<p><a class="myButton" href="[% webroot %][% sc_live | html %]">[% 'PLUGIN_SC_WEB_OPENLIVE' | string %]</a></p>[% END %]

@@ -38,6 +38,14 @@ sub _pluginDataFor {
     return Plugins::SugarCube::Plugin->_pluginDataFor($key);
 }
 
+# Material takes the icon for "My Music" from the entry itself, not from its window
+sub initJive {
+    my ( $class, %args ) = @_;
+    my $menu = $class->SUPER::initJive(%args);
+    $_->{'icon-id'} ||= $class->_pluginDataFor('icon') foreach @{ $menu || [] };
+    return $menu;
+}
+
 # optional row on Material's home screen: what SugarCube has queued lately
 sub initHomeExtra {
     return unless Slim::Utils::PluginManager->isEnabled('Plugins::MaterialSkin::Plugin')
@@ -106,6 +114,13 @@ sub feed {
         push @items, $cmd->( $s->('PLUGIN_JIVE_NEXT'), 'refresh', 'sugarcube', 'replace', 'next' )
           if $replaceable;
     }
+    my $way = Plugins::SugarCube::Plugin::currentWay($client);
+    push @items, {
+        type  => 'link',
+        name  => $s->('PLUGIN_SC_WAYS') . ( $on ? ' (' . $s->( 'PLUGIN_SC_WAY_' . uc($way) ) . ')' : '' ),
+        items => [ map { $cmd->( ( $on && $_ eq $way ? "\x{2713} " : '' ) . $s->( 'PLUGIN_SC_WAY_' . uc($_) ),
+                    'nowPlaying', 'sugarcube', 'start', $_ ) } qw(similar anchors moods free) ],
+    };
     push @items, $cmd->( $s->('PLUGIN_SC_MIXFROMPLAYING'), 'nowPlaying', 'sugarcube', 'mixfrom', 'current' )
       if $current;
     push @items, $cmd->( $s->('PLUGIN_SUGARCUBE_KICKOFF'), 'nowPlaying',

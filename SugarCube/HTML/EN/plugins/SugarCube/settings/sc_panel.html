@@ -1,0 +1,37 @@
+[%# Control panel above the Live View (9.0) %]
+<div id="sc-panel">
+<div class="sc-ways">
+	[% FOREACH w IN sc_ways %]
+	<button type="button" class="sc-way[% IF w.active %] sc-active[% END %]"[% IF w.missing %] disabled[% END %] onclick="scDo(['start','[% w.id %]'], 2500);">
+		<span class="heads">[% w.name | html %]</span><span class="sc-dim">[% w.desc | html %]</span>
+	</button>
+	[% END %]
+</div>
+[% FOREACH a IN sc_anchors %]
+<div class="sc-line"><span class="sc-letter">[% a.letter %]</span>
+	<span class="sc-anchor">[% IF a.set %][% a.label | html %][% ELSE %]<span class="sc-dim">[% 'PLUGIN_SC_WAY_NOANCHOR' | string | html %]</span>[% END %]</span>
+	[% IF a.canset %]<a href="#" class="myButton" onclick="return scDo(['anchor','[% a.id %]','current']);">[% 'PLUGIN_SC_WAY_SETANCHOR' | string | html %]</a>[% END %]
+	[% IF a.set %]<a href="#" class="myButton" onclick="return scDo(['anchor','[% a.id %]','clear']);" title="[% a.letter == 'A' ? 'PLUGIN_SC_ANCHOR_A_CLEAR' : 'PLUGIN_SC_ANCHOR_B_CLEAR' | string | html %]">&#10005;</a>[% END %]
+</div>
+[% END %]
+<div class="sc-line">
+	[% IF sc_lengths.size %]<span>[% 'PLUGIN_SC_WAY_LENGTHS' | string | html %]</span>[% END %]
+	[% FOREACH l IN sc_lengths %]
+	<span class="sc-opt">[% l.name %] <select onchange="scDo(['set','[% l.key %]',this.value]);">
+		[% found = 0; FOREACH i IN [1..10] %]<option value="[% i %]"[% IF i == l.value %][% found = 1 %] selected[% END %]>[% i %]</option>[% END %][% UNLESS found %]<option value="[% l.value %]" selected>[% l.value %]</option>[% END %]
+	</select></span>
+	[% END %]
+	[% IF sc_phase %]<span class="sc-dim">[% sc_phase | html %]</span>[% END %]
+	<span class="sc-opt">[% 'PLUGIN_SC_WAY_MINSTARS' | string | html %] <select onchange="scDo(['set','sugarcube_minstars',this.value]);">
+		<option value="0"[% IF sc_minstars == 0 %] selected[% END %]>&ndash;</option>
+		[% FOREACH i IN [1..5] %]<option value="[% i %]"[% IF i == sc_minstars %] selected[% END %]>[% i %] &#9733;</option>[% END %]
+	</select></span>
+	[% IF sc_profiles.size %]
+	<span class="sc-opt">[% 'PLUGIN_SC_PROFILE' | string | html %] <select onchange="if (this.value !== '') scDo(['profileapply',this.value]);">
+		<option value="">&ndash;</option>
+		[% FOREACH p IN sc_profiles %]<option value="[% p | html %]"[% IF p == sc_profile %] selected[% END %]>[% p | html %]</option>[% END %]
+	</select></span>
+	[% END %]
+	[% IF sc_on %]<a href="#" class="myButton" onclick="return scDo(['setting','sugarcube_status:0']);">[% 'PLUGIN_SUGARCUBE_INJECTOR_OFF' | string | html %]</a>[% END %]
+</div>
+</div>

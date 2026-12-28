@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 24 24">
+
+  <g fill="none"
+     stroke="#000"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+    <!-- Äußere Würfelkontur -->
+    <path d="M12 1.65 L20.95 6.8 L20.95 17.2 L12 22.35 L3.05 17.2 L3.05 6.8 Z"
+          stroke-width="1.15"/>
+
+    <!-- Zweite, nach innen versetzte Kontur -->
+    <path d="M12 3.3 L19.5 7.65 L19.5 16.35 L12 20.7 L4.5 16.35 L4.5 7.65 Z"
+          stroke-width="0.95"
+          opacity="0.85"/>
+
+    <!-- Vorderer Y-Verlauf -->
+    <path d="M3.05 6.8 L12 12 L20.95 6.8 M12 12 L12 22.35"
+          stroke-width="1.25"/>
+
+    <!-- Innenwürfel (dezent im Hintergrund) -->
+    <path d="M12 7.2 L16.15 9.6 L16.15 14.4 L12 16.8 L7.85 14.4 L7.85 9.6 Z"
+          stroke-width="0.85"
+          opacity="0.55"/>
+
+  </g>
+</svg>

@@ -5,8 +5,9 @@
 	</a>
 [% END -%]
 [% PROCESS pageheader.html %]
-[% PROCESS plugins/SugarCube/HTML/css/sugarcube.css %]
+[% PROCESS plugins/SugarCube/html/css/sugarcube.css %]
 [% PROCESS plugins/SugarCube/settings/sc_common.html %]
+[% IF sc_ways %][% PROCESS plugins/SugarCube/settings/sc_panel.html %][% END %]
 [% IF sc_current %]
 <table class="midside"><tr>
 	<td class="pic">[% PROCESS sc_cover t = sc_current %]</td>
