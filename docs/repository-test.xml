@@ -4,14 +4,14 @@
 		<title lang="EN">Capricorn-lms (alpha test)</title>
 	</details>
 	<plugins>
-		<plugin name="SugarCube" category="playlists" version="8.99.7" minTarget="7.5" maxTarget="*">
+		<plugin name="SugarCube" category="playlists" version="8.99.11" minTarget="7.5" maxTarget="*">
 			<title lang="EN">SugarCube</title>
 			<desc lang="EN">ALPHA of SugarCube 9.0 – for testing only.</desc>
 			<desc lang="DE">ALPHA von SugarCube 9.0 – nur zum Testen.</desc>
-			<url>https://github.com/Capricorn-lms/sugarcube/releases/download/9.0-alpha3/SugarCube-8.99.7.zip</url>
+			<url>https://github.com/Capricorn-lms/sugarcube/releases/download/9.0-alpha3/SugarCube-8.99.11.zip</url>
 			<creator>Charles Parker, Capricorn</creator>
 			<link>https://capricorn-lms.github.io/sugarcube/</link>
-			<sha>1629b1f069001e39600b5b6b48231db8920194e5</sha>
+			<sha>c24e2bf522d74c57007574f2a7dc245123de4937</sha>
 		</plugin>
 		<plugin name="RL2MIP" category="information" version="1.1.2" minTarget="8.0" maxTarget="*">
 			<title lang="EN">RL2MIP</title>
