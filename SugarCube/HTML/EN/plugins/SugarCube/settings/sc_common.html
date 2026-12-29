@@ -18,7 +18,28 @@
 		} catch (e) {}
 		return false;
 	}
-	function scReload() { location.replace("[% webroot %][% path %]?player=[% player | uri %]"); }
+	var scUrl = "[% webroot %][% path %]?player=[% player | uri %]";
+	function scReload() {
+		try { sessionStorage.setItem('scScroll', scUrl + ' ' + Math.round(window.pageYOffset)); } catch (e) {}
+		location.replace(scUrl);
+	}
+	// after a reload stay where the listener was
+	window.addEventListener('load', function () {
+		try {
+			var s = (sessionStorage.getItem('scScroll') || '').split(' ');
+			sessionStorage.removeItem('scScroll');
+			if (s[0] == scUrl && Number(s[1])) window.scrollTo(0, Number(s[1]));
+		} catch (e) {}
+	});
+	// Look for news in the background: the page is only reloaded if something has changed
+	var scSeen = null;
+	function scLook(done) {
+		var r = new XMLHttpRequest();
+		r.onload = function () { done(r.status == 200 ? r.responseText : null); };
+		r.onerror = function () { done(null); };
+		r.open('GET', scUrl, true);
+		r.send();
+	}
 	function scCmd() { return scRpc(['playlistcontrol'].concat(Array.prototype.slice.call(arguments)), function () { setTimeout(scReload, 1500); }); }
 	// "Not this one": MusicIP needs a moment for the replacement
 	function scReplace(a) {
@@ -59,7 +80,11 @@
 	function scTick() {
 		var e = document.activeElement;
 		if (e && (e.tagName == 'SELECT' || e.getAttribute('aria-expanded') == 'true')) { setTimeout(scTick, 5000); return; }
-		scReload();
+		scLook(function (t) {
+			if (t !== null && scSeen !== null && t != scSeen) { scReload(); return; }
+			if (t !== null) scSeen = t;
+			setTimeout(scTick, [% refreshRate || 30000 %]);
+		});
 	}
 	// a command of ours, then show the result
 	function scDo(cmd, wait) {
@@ -70,7 +95,7 @@
 			setTimeout(scReload, wait || 400);
 		});
 	}
-	[% IF sc_player %]setTimeout(scTick, [% refreshRate %]);[% END %]
+	[% IF sc_player %]scTick();[% END %]
 </script>
 [% BLOCK sc_stars %]
 	<span class="sc-stars[% IF sc_canrate && t.id %] sc-canrate[% END %]" data-id="[% t.id %]" data-rating="[% t.ratingpct %]"

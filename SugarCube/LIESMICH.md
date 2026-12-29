@@ -1,4 +1,4 @@
-# SugarCube 9.0 Alpha 3 – Version 8.99.7 (geänderte Fassung von Capricorn)
+# SugarCube 9.0 Alpha 3 – Version 8.99.11 (geänderte Fassung von Capricorn)
 
 SugarCube setzt die Wiedergabe in Lyrion Music Server (LMS) automatisch fort, sobald die
 Warteschlange zur Neige geht. Die Titel schlägt MusicIP Mixer vor. Diese Fassung ergänzt
@@ -34,7 +34,7 @@ Wer von 6.01 kommt, merkt das sofort. Die Standardwerte (je Player, unter
 | Rating 10 = Duplikat (Plugin-Einstellung) | aus | an = Titel mit Rating 10 nie einreihen |
 | Keine Wiederholung (Tage) | 14 | 0 = aus |
 | Rhythmus Fast / Slow (m / n) | 0 / 0 | beide größer 0 = Rhythmus an |
-| Rhythmus: Grundlage | Slow/Fast-Tags | oder Zwei Anker |
+| Rhythmus: Grundlage | Schwung und Ruhe | oder Zwei Anker |
 
 Wer seine Sammlung kaum bewertet hat, sollte die Mindest-Sterne zunächst auf 0 stellen.
 
@@ -68,7 +68,11 @@ Ausgeschaltet ist Rating 10 eine gewöhnliche 1-Stern-Bewertung.
 
 ## Stimmungs-Rhythmus (optional)
 
-Der Rhythmus braucht eine Einteilung in schnell und langsam:
+**Ohne Tags, der einfache Weg:** In der Live View einen lebhaften und einen ruhigen Titel als Beispiel
+wählen („Schwung“ und „Ruhe“) und auf **Schwung und Ruhe** klicken. Mehr ist nicht nötig.
+Das geht auch über das Kontextmenü eines Titels. Sind beide Beispiele gewählt, haben sie Vorrang vor Tags.
+
+**Mit Tags:** Wer seine Titel schon in schnell und langsam eingeteilt hat, kann das weiter nutzen:
 
 1. Im Genre-Feld der Titel steht hinter dem Hauptgenre `;Fast` oder `;Slow`,
    zum Beispiel `Pop;Slow`. LMS muss mehrere Genres trennen (Standard bei `;`).
@@ -77,22 +81,34 @@ Der Rhythmus braucht eine Einteilung in schnell und langsam:
    für Brücken innerhalb der Teilmenge außerdem „80er“.
 
 Danach in den Player-Einstellungen m (Fast) und n (Slow) setzen, zum Beispiel 3 und 2.
-Ohne diese Vorbereitung bleibt der Rhythmus einfach aus, Smart Pick funktioniert trotzdem.
 
 ## Zwei-Anker-Modus (Rhythmus ohne Tags)
 
-Statt Slow/Fast-Tags geben zwei Titel den Charakter vor: Anker A für die ersten m Titel,
+Zwei beliebige Titel geben den Charakter vor: Anker A für die ersten m Titel,
 Anker B für die folgenden n. SugarCube mischt jeweils in der Nähe des Ankers.
 
-1. Unter *Player-Einstellungen → SugarCube* „Rhythmus: Grundlage“ auf **Zwei Anker** stellen
-   und m und n setzen.
-2. Anker setzen: im Kontextmenü eines Titels („Mehr“ → SugarCube → „Diesen Titel als Anker A
+1. In der Live View auf **Brücke zwischen A und B** klicken. Darunter erscheinen A und B.
+2. Anker setzen: dort mit „Laufenden Titel nehmen“, im Kontextmenü eines Titels („Mehr“ → SugarCube → „Diesen Titel als Anker A
    setzen“), im SugarCube-Menü unter „Eigene Musik“ oder in der Desktop-App.
    Auf der Einstellungsseite werden die Anker nur angezeigt.
 3. Die Anker selbst werden selten gespielt, sie sind Bezugspunkte.
 
 Die **Messung** auf der Einstellungsseite zeigt, wie oft die gewählten Titel nach ihren
 Slow/Fast-Tags zum Anker passen (nur aussagekräftig, wenn Tags vorhanden sind).
+
+## Häufige Fragen
+
+**Was ist der Unterschied zwischen A und B und Schwung und Ruhe?**
+A und B sind zwei beliebige Titel, zwischen denen der Mix hin und her wandert, etwa ein Chanson und ein
+Rocksong. Die wechselt man nach Lust und Laune. Schwung und Ruhe sind zwei Musterbeispiele, an denen
+SugarCube lebhafte und ruhige Musik erkennt. Die wählt man einmal und lässt sie stehen.
+
+**Welche Beispiele eignen sich für Schwung und Ruhe?**
+Eindeutige: ein Titel, bei dem niemand still sitzt, und ein ganz ruhiger. Je klarer der Unterschied,
+desto besser passen die Vorschläge.
+
+**Brauche ich Fast und Slow im Genre?**
+Nein. Wer sie hat, kann sie weiter nutzen, solange keine Beispiele gewählt sind.
 
 ## Bedienung
 

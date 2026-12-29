@@ -2,8 +2,8 @@ PLUGIN_SUGARCUBE
 	EN	SugarCube
 	DE	SugarCube
 PLUGIN_SUGARCUBE_DESCINSTALL
-	EN	Keeps the music playing with MusicIP: Smart Pick by similarity and rating, mood rhythm (Slow/Fast tags or two anchor tracks), profiles, FreeStyle mode without MusicIP. Modified version by Capricorn of SugarCube by Charles Parker, see <a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">capricorn-lms.github.io/sugarcube</a>
-	DE	Setzt die Wiedergabe mit MusicIP fort: Smart Pick nach Ähnlichkeit und Rating, Stimmungs-Rhythmus (Slow/Fast-Tags oder zwei Anker-Titel), Profile, FreeStyle-Modus ohne MusicIP. Von Capricorn geänderte Fassung von SugarCube von Charles Parker, siehe <a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">capricorn-lms.github.io/sugarcube</a>
+	EN	Keeps the music playing with MusicIP: Smart Pick by similarity and rating, bridges between two tracks, lively and calm in turn, profiles, FreeStyle mode without MusicIP. Modified version by Capricorn of SugarCube by Charles Parker, see <a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">capricorn-lms.github.io/sugarcube</a>
+	DE	Setzt die Wiedergabe mit MusicIP fort: Smart Pick nach Ähnlichkeit und Rating, Brücken zwischen zwei Titeln, Schwung und Ruhe im Wechsel, Profile, FreeStyle-Modus ohne MusicIP. Von Capricorn geänderte Fassung von SugarCube von Charles Parker, siehe <a href="https://capricorn-lms.github.io/sugarcube/" target="_blank">capricorn-lms.github.io/sugarcube</a>
 PLUGIN_SC_WEB_MAIN_HOST
 	EN	MusicIP Host Location
 	DE	MusicIP-Rechner
@@ -362,8 +362,8 @@ PLUGIN_SC_WEB_RHYTHM
 	EN	Mood Rhythm: Fast, then Slow
 	DE	Stimmungs-Rhythmus: Fast, dann Slow
 PLUGIN_SC_WEB_RHYTHMDESC
-	EN	m Fast tracks, then n Slow tracks, repeating. Each mood continues its own thread of seeds. Both 0 = off. Needs MusicIP filters named Fast and Slow (or with the subset prefix)
-	DE	m Titel Fast, dann n Titel Slow, im Wechsel. Jede Stimmung setzt ihren eigenen Faden fort. Beide 0 = aus. Braucht MusicIP-Filter namens Fast und Slow (oder mit Teilmengen-Präfix)
+	EN	m Fast tracks, then n Slow tracks, repeating. Each mood continues its own thread of seeds. Both 0 = off. With two example tracks no tags are needed. By tags it needs MusicIP filters named Fast and Slow (or with the subset prefix)
+	DE	m Titel Fast, dann n Titel Slow, im Wechsel. Jede Stimmung setzt ihren eigenen Faden fort. Beide 0 = aus. Mit zwei Beispieltiteln sind keine Tags nötig. Nach Tags braucht es MusicIP-Filter namens Fast und Slow (oder mit Teilmengen-Präfix)
 PLUGIN_SC_WEB_RHYTHM_FAST
 	EN	Rhythm: Fast Tracks / Thread A (m)
 	DE	Rhythmus: Fast-Titel / Faden A (m)
@@ -413,8 +413,8 @@ PLUGIN_SC_WEB_RHYTHM_SOURCE
 	EN	Rhythm: Based On
 	DE	Rhythmus: Grundlage
 PLUGIN_SC_WEB_RHYTHM_SOURCEDESC
-	EN	Slow/Fast tags in the genre, or two anchor tracks (no tags needed: thread A starts at anchor A and runs m tracks, thread B at anchor B and runs n tracks)
-	DE	Slow/Fast-Tags im Genre, oder zwei Anker-Titel (ohne Tags: Faden A beginnt bei Anker A und läuft m Titel, Faden B bei Anker B und läuft n Titel)
+	EN	Lively and calm: two example tracks or, without them, the Slow/Fast tags in the genre. Two anchors (thread A starts at anchor A and runs m tracks, thread B at anchor B and runs n tracks)
+	DE	Schwung und Ruhe: zwei Beispieltitel oder, wenn keine gewählt sind, die Slow/Fast-Tags im Genre. Zwei Anker (Faden A beginnt bei Anker A und läuft m Titel, Faden B bei Anker B und läuft n Titel)
 PLUGIN_SC_WEB_ANCHOR_A
 	EN	Anchor A
 	DE	Anker A
@@ -533,8 +533,8 @@ PLUGIN_SC_WEB_STARS5_OFF
 	EN	5 (off)
 	DE	5 (aus)
 PLUGIN_SC_WEB_SRC_TAGS
-	EN	Slow/Fast tags
-	DE	Slow/Fast-Tags
+	EN	Lively and calm (examples or Slow/Fast tags)
+	DE	Schwung und Ruhe (Beispiele oder Slow/Fast-Tags)
 PLUGIN_SC_WEB_SRC_ANCHORS
 	EN	Two anchors
 	DE	Zwei Anker
@@ -641,8 +641,8 @@ PLUGIN_SC_NOPROFILES
 	EN	No profiles saved yet
 	DE	Noch keine Profile gespeichert
 PLUGIN_SC_ANCHORS
-	EN	Anchors A and B
-	DE	Anker A und B
+	EN	Anchors and examples
+	DE	Anker und Beispiele
 PLUGIN_SC_ANCHOR_SETTO
 	EN	Anchor %s: %s
 	DE	Anker %s: %s
@@ -806,7 +806,7 @@ PLUGIN_SC_WAY_ANCHORS_DESC
 	EN	Moves back and forth between two worlds of sound
 	DE	Wechselt zwischen zwei Klangwelten hin und her
 PLUGIN_SC_WAY_MOODS
-	EN	Fast and slow
+	EN	Lively and calm
 	DE	Schwung und Ruhe
 PLUGIN_SC_WAY_MOODS_DESC
 	EN	Lively and calm tracks in turn
@@ -823,9 +823,51 @@ PLUGIN_SC_WAY_NEED_ANCHORS
 PLUGIN_SC_WAY_SAME_ANCHORS
 	EN	A and B are the same track. Please choose two different ones
 	DE	A und B sind derselbe Titel. Bitte zwei verschiedene wählen
-PLUGIN_SC_WAY_NEED_TAGS
-	EN	Needs tracks with Fast and Slow in the genre tag
-	DE	Braucht Titel mit Fast und Slow im Genre-Tag
+PLUGIN_SC_WAY_NEED_EXAMPLES
+	EN	Choose one lively and one calm track as examples first
+	DE	Zuerst einen lebhaften und einen ruhigen Titel als Beispiel wählen
+PLUGIN_SC_WAY_SAME_EXAMPLES
+	EN	The lively and the calm example are the same track. Please choose two different ones
+	DE	Beide Beispiele sind derselbe Titel. Bitte einen lebhaften und einen ruhigen wählen
+PLUGIN_SC_WAY_READY
+	EN	Both tracks are chosen. Click the button above again to start
+	DE	Beide Titel sind gewählt. Zum Starten noch einmal auf den Knopf oben klicken
+PLUGIN_SC_WAY_BYTAGS
+	EN	from the Slow/Fast tags, or choose an example track
+	DE	nach den Slow/Fast-Tags, oder einen Beispieltitel wählen
+PLUGIN_SC_MOOD_FAST
+	EN	Lively
+	DE	Schwung
+PLUGIN_SC_MOOD_SLOW
+	EN	Calm
+	DE	Ruhe
+PLUGIN_SC_ANCHOR_FAST_THIS
+	EN	Set this track as example of lively
+	DE	Diesen Titel als Beispiel für Schwung setzen
+PLUGIN_SC_ANCHOR_SLOW_THIS
+	EN	Set this track as example of calm
+	DE	Diesen Titel als Beispiel für Ruhe setzen
+PLUGIN_SC_ANCHOR_FAST_SET
+	EN	Playing track as example of lively
+	DE	Laufenden Titel als Beispiel für Schwung
+PLUGIN_SC_ANCHOR_SLOW_SET
+	EN	Playing track as example of calm
+	DE	Laufenden Titel als Beispiel für Ruhe
+PLUGIN_SC_ANCHOR_FAST_CLEAR
+	EN	Remove the lively example
+	DE	Beispiel für Schwung entfernen
+PLUGIN_SC_ANCHOR_SLOW_CLEAR
+	EN	Remove the calm example
+	DE	Beispiel für Ruhe entfernen
+PLUGIN_SC_WEB_EXAMPLE_FAST
+	EN	Example of a Lively Track
+	DE	Beispiel für Schwung
+PLUGIN_SC_WEB_EXAMPLE_SLOW
+	EN	Example of a Calm Track
+	DE	Beispiel für Ruhe
+PLUGIN_SC_WEB_EXAMPLEDESC
+	EN	With both examples set, no Slow/Fast tags are needed. Choose them in the Live View or in the context menu of any track
+	DE	Sind beide Beispiele gewählt, braucht es keine Slow/Fast-Tags. Wählen in der Live View oder im Kontextmenü eines Titels
 PLUGIN_SC_WAY_UNKNOWN
 	EN	Unknown way to start a mix
 	DE	Unbekannte Startart

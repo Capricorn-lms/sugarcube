@@ -106,6 +106,12 @@
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_ANCHOR_B" desc="PLUGIN_SC_WEB_ANCHORDESC" %]
 			<label class="stdlabel">[% prefs.sugarcube_anchor_b_label | html %]</label>
 		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_EXAMPLE_FAST" desc="PLUGIN_SC_WEB_EXAMPLEDESC" %]
+			<label class="stdlabel">[% prefs.sugarcube_example_fast_label | html %]</label>
+		[% END %]
+		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_EXAMPLE_SLOW" desc="PLUGIN_SC_WEB_EXAMPLEDESC" %]
+			<label class="stdlabel">[% prefs.sugarcube_example_slow_label | html %]</label>
+		[% END %]
 		[% WRAPPER settingGroup title="PLUGIN_SC_WEB_ANCHOR_RESEED" desc="PLUGIN_SC_WEB_ANCHOR_RESEEDDESC" %]
 			<input type="text" class="stdedit sliderInput_0_20_1" name="sugarcube_anchor_reseed" id="sugarcube_anchor_reseed" value="[% prefs.sugarcube_anchor_reseed %]" size="1">
 		[% END %]

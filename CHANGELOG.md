@@ -14,13 +14,20 @@ Unverändert übernommen: alle übrigen Dateien, einschließlich `README.md` mit
 
 ---
 
-## 9.0 – Alpha 3 (8.99.7), Dezember 2026
+## 9.0 – Alpha 3 (8.99.11), Dezember 2026
 
 - **Steuerung in der Live View:** Vier Startknöpfe, ein Klick genügt:
   - **Ähnlich wie jetzt:** Titel, die klingen wie der laufende
   - **Brücke zwischen A und B:** wechselt zwischen zwei Klangwelten hin und her
-  - **Schwung und Ruhe:** lebhafte und ruhige Titel im Wechsel (braucht Fast und Slow im Genre)
+  - **Schwung und Ruhe:** lebhafte und ruhige Titel im Wechsel
   - **Freie Wahl:** aus der ganzen Bibliothek, ohne MusicIP
+- **Schwung und Ruhe ohne Tags:** Ein lebhafter und ein ruhiger Titel als Beispiel genügen, wählbar in der
+  Live View, im Kontextmenü eines Titels und im SugarCube-Menü. Fast und Slow im Genre sind nicht mehr nötig,
+  gelten aber weiter, solange keine Beispiele gewählt sind.
+- Die Live View lädt nur noch neu, wenn sich etwas geändert hat, und bleibt dabei an ihrer Stelle.
+- Die Quelle des laufenden und des nächsten Titels steht auch nach einem Neustart von LMS da.
+- Unter den Knöpfen stehen nur die zwei Titel, die zur gewählten Startart gehören: A und B oder Schwung und Ruhe.
+- Die vier Knöpfe der Live View sind immer blau, gleich welche Farbe Material gerade verwendet.
 - Darunter lassen sich die Anker A und B, die Titel am Stück, die Mindeststerne und das Profil direkt
   einstellen. Die Seite lädt nicht neu, solange eine Liste aufgeklappt ist.
 - Dieselben vier Startarten stehen im SugarCube-Menü (Material, Apps) unter „Mix starten“.

@@ -141,11 +141,11 @@ sub feed {
                     'sugarcube', 'profileapply', $_ ) } @names ],
       } if @names;
 
-    my $A = Plugins::SugarCube::Plugin::anchorUrls($client);
+    my $A = Plugins::SugarCube::Plugin::referenceUrls($client);
     my @anchors;
-    foreach my $k ( 'a', 'b' ) {
+    foreach my $k (qw(a b fast slow)) {
         my $K = uc $k;
-        push @anchors, _text( $s->("PLUGIN_SC_WEB_ANCHOR_$K") . ': '
+        push @anchors, _text( $s->( length($k) == 1 ? "PLUGIN_SC_WEB_ANCHOR_$K" : "PLUGIN_SC_MOOD_$K" ) . ': '
               . ( $A->{$k} ne '' ? Plugins::SugarCube::Breakout::trackLabel( $A->{$k} ) : '-' ) );
         push @anchors, $cmd->( $s->("PLUGIN_SC_ANCHOR_${K}_SET"), 'parent',
             'sugarcube', 'anchor', $k, 'current' ) if $current;

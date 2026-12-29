@@ -398,9 +398,9 @@ sub handler {
 	$params->{'prefs'}->{'sugarcube_rhythm_subset'} = Plugins::SugarCube::Breakout::smartText( $client, 'sugarcube_rhythm_subset' );
 	$params->{'prefs'}->{'sugarcube_profile_active'} = $prefs->client($client)->get('sugarcube_profile_active') || '';
 	$params->{'profiles'} = [ Plugins::SugarCube::Breakout::profileNames() ];
-	foreach my $w ( 'a', 'b' ) {
-		my $u = Plugins::SugarCube::Breakout::smartText( $client, "sugarcube_anchor_$w" );
-		$params->{'prefs'}->{"sugarcube_anchor_${w}_label"} = $u ne '' ? Plugins::SugarCube::Breakout::trackLabel($u) : '-';
+	foreach my $w (qw(anchor_a anchor_b example_fast example_slow)) {
+		my $u = Plugins::SugarCube::Breakout::smartText( $client, "sugarcube_$w" );
+		$params->{'prefs'}->{"sugarcube_${w}_label"} = $u ne '' ? Plugins::SugarCube::Breakout::trackLabel($u) : '-';
 	}
 	my $as = Plugins::SugarCube::Breakout::anchorStats($client);
 	$params->{'prefs'}->{'sugarcube_anchorstats'} = sprintf( Slim::Utils::Strings::string('PLUGIN_SC_WEB_ANCHORSTATS'),

@@ -810,7 +810,7 @@ my %SMART_DEFAULTS = (
     sugarcube_rhythm_fast  => 0,     # mood rhythm: m Fast tracks ...
     sugarcube_rhythm_slow  => 0,     # ... then n Slow tracks (both > 0 = on)
     sugarcube_rhythm_jitter => 0,    # 1 = phase length varies by +-1
-    sugarcube_rhythm_source => 0,    # 0 = Slow/Fast genre tags, 1 = two anchor tracks (no tags needed)
+    sugarcube_rhythm_source => 0,    # 0 = lively/calm (two example tracks, else Slow/Fast tags), 1 = anchors A and B
     sugarcube_anchor_guard  => 1,    # anchor mode: skip tracks near the other anchor
     sugarcube_anchor_tagguard => 1,  # anchor mode: if both anchors carry Slow/Fast, also check the tag
     sugarcube_anchor_reseed => 6,    # anchor mode: every k-th track of a thread mixes from its anchor (0 = off)
@@ -819,6 +819,8 @@ my %SMART_TEXT_DEFAULTS = (
     sugarcube_rhythm_subset => '',   # MusicIP filter prefix, e.g. "80er" -> "80er Slow"
     sugarcube_anchor_a      => '',   # anchor track (url) of thread A
     sugarcube_anchor_b      => '',   # anchor track (url) of thread B
+    sugarcube_example_fast  => '',   # example of a lively track (url), replaces the Fast tag
+    sugarcube_example_slow  => '',   # example of a calm track (url), replaces the Slow tag
 );
 my @MOOD_GENRES = qw(slow fast);
 my %tableProbe;

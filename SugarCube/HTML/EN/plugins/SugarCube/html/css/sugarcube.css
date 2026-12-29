@@ -15,6 +15,9 @@ td.pic { width: 1%; }
 .myButton:hover { background: #7d7d7d; text-decoration: none; }
 .sc-ways { display: flex; flex-wrap: wrap; gap: 8px; max-width: 60em; margin: 8px 0; }
 .sc-way { flex: 1 1 13em; min-width: 12em; padding: 10px 12px; text-align: left; border: 1px solid rgba(128,128,128,0.6); border-radius: 8px; background: rgba(128,128,128,0.12); color: inherit; font: inherit; cursor: pointer; }
+/* fixed blue: Material would use its accent colour, which may follow the cover */
+.sc-way, .sc-way span { color: #1a5fb4 !important; }
+.sc-dark .sc-way, .sc-dark .sc-way span { color: #82b1ff !important; }
 .sc-way:hover { background: rgba(128,128,128,0.25); }
 .sc-way:disabled { cursor: default; opacity: 0.55; background: none; }
 .sc-way.sc-active { border-color: #d99a00; box-shadow: inset 0 0 0 1px #d99a00; }
@@ -22,6 +25,8 @@ td.pic { width: 1%; }
 .sc-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; max-width: 60em; margin: 6px 0; }
 .sc-line .sc-opt { display: inline-flex; align-items: center; gap: 5px; }
 .sc-line select { width: auto; max-width: 14em; }
+.sc-hint { font-style: italic; }
 .sc-letter { display: inline-block; width: 1.7em; line-height: 1.7em; text-align: center; border-radius: 50%; background: #d99a00; color: #000; font-weight: bold; }
+.sc-letter.sc-word { width: auto; padding: 0 0.7em; border-radius: 1em; }
 .sc-anchor { flex: 0 1 auto; }
 </style>

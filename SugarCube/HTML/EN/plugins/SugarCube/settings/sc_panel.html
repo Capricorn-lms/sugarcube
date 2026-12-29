@@ -1,23 +1,59 @@
 [%# Control panel above the Live View (9.0) %]
 <div id="sc-panel">
+<script type="text/javascript">
+	// light text means a dark skin: use the lighter blue
+	function scShade() {
+		try {
+			var c = getComputedStyle(document.body).color.match(/\d+/g);
+			document.getElementById('sc-panel').className = (Number(c[0]) + Number(c[1]) + Number(c[2]) > 382) ? 'sc-dark' : '';
+		} catch (e) {}
+	}
+	scShade();
+	window.addEventListener('load', scShade);
+	// Only the tracks of one way are shown: the one that is running, or the one just opened.
+	// The choice has to survive a reload of the page.
+	var scOpenKey = 'scOpen ' + scPlayer;
+	function scOpened(way) {
+		try {
+			if (way === undefined) return sessionStorage.getItem(scOpenKey) || '';
+			if (way) sessionStorage.setItem(scOpenKey, way); else sessionStorage.removeItem(scOpenKey);
+		} catch (e) {}
+		return way || '';
+	}
+	function scShow(open) {
+		var active = "[% IF sc_on %][% sc_way %][% END %]", all = document.querySelectorAll('#sc-panel [data-way]');
+		for (var i = 0; i < all.length; i++) {
+			var w = all[i].getAttribute('data-way');
+			all[i].style.display = w == (open || active) ? '' : 'none';
+		}
+	}
+	function scWay(way, missing) {
+		if (missing) { scShow(scOpened(scOpened() == way ? '' : way)); return; }
+		scOpened('');
+		scDo(['start', way], 2500);
+	}
+</script>
 <div class="sc-ways">
 	[% FOREACH w IN sc_ways %]
-	<button type="button" class="sc-way[% IF w.active %] sc-active[% END %]"[% IF w.missing %] disabled[% END %] onclick="scDo(['start','[% w.id %]'], 2500);">
+	<button type="button" class="sc-way[% IF w.active %] sc-active[% END %]" onclick="scWay('[% w.id %]', [% w.missing ? 1 : 0 %]);">
 		<span class="heads">[% w.name | html %]</span><span class="sc-dim">[% w.desc | html %]</span>
 	</button>
 	[% END %]
 </div>
+[% FOREACH h IN sc_hints %]<div class="sc-line sc-hint" data-way="[% h.way %]" style="display:none">[% h.text | html %]</div>
+[% END %]
 [% FOREACH a IN sc_anchors %]
-<div class="sc-line"><span class="sc-letter">[% a.letter %]</span>
-	<span class="sc-anchor">[% IF a.set %][% a.label | html %][% ELSE %]<span class="sc-dim">[% 'PLUGIN_SC_WAY_NOANCHOR' | string | html %]</span>[% END %]</span>
+<div class="sc-line" data-way="[% a.way %]" style="display:none"><span class="sc-letter[% IF a.word %] sc-word[% END %]">[% a.letter %]</span>
+	<span class="sc-anchor">[% IF a.set %][% a.label | html %][% ELSE %]<span class="sc-dim">[% a.unset | html %]</span>[% END %]</span>
 	[% IF a.canset %]<a href="#" class="myButton" onclick="return scDo(['anchor','[% a.id %]','current']);">[% 'PLUGIN_SC_WAY_SETANCHOR' | string | html %]</a>[% END %]
-	[% IF a.set %]<a href="#" class="myButton" onclick="return scDo(['anchor','[% a.id %]','clear']);" title="[% a.letter == 'A' ? 'PLUGIN_SC_ANCHOR_A_CLEAR' : 'PLUGIN_SC_ANCHOR_B_CLEAR' | string | html %]">&#10005;</a>[% END %]
+	[% IF a.set %]<a href="#" class="myButton" onclick="return scDo(['anchor','[% a.id %]','clear']);" title="[% a.clear | html %]">&#10005;</a>[% END %]
 </div>
 [% END %]
+<script type="text/javascript">scShow(scOpened());</script>
 <div class="sc-line">
 	[% IF sc_lengths.size %]<span>[% 'PLUGIN_SC_WAY_LENGTHS' | string | html %]</span>[% END %]
 	[% FOREACH l IN sc_lengths %]
-	<span class="sc-opt">[% l.name %] <select onchange="scDo(['set','[% l.key %]',this.value]);">
+	<span class="sc-opt">[% l.name | html %] <select onchange="scDo(['set','[% l.key %]',this.value]);">
 		[% found = 0; FOREACH i IN [1..10] %]<option value="[% i %]"[% IF i == l.value %][% found = 1 %] selected[% END %]>[% i %]</option>[% END %][% UNLESS found %]<option value="[% l.value %]" selected>[% l.value %]</option>[% END %]
 	</select></span>
 	[% END %]

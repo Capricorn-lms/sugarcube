@@ -369,8 +369,8 @@ sub infoMenu {
         my $id = $track->id;
         push @items, commandItem( $client->string('PLUGIN_SG_MIXFROMHERE'), 'nowPlaying',
             'sugarcube', 'mixfrom', $id );
-        my $A = anchorUrls($client);
-        foreach my $k ( 'a', 'b' ) {
+        my $A = referenceUrls($client);
+        foreach my $k (qw(a b fast slow)) {
             my $set = ( $A->{$k} ne '' && $A->{$k} eq $track->url ) ? 0 : 1;
             push @items, commandItem(
                 $client->string( 'PLUGIN_SC_ANCHOR_' . uc($k) . ( $set ? '_THIS' : '_CLEAR' ) ),
@@ -1157,7 +1157,7 @@ sub cliReplace {
 # Start buttons (9.0): four ways to mix, each one click
 #   similar - like the playing track, no rhythm
 #   anchors - bridges between the two anchor tracks A and B
-#   moods   - Fast and Slow in turn (needs the genre tags)
+#   moods   - lively and calm in turn: two example tracks, or the genre tags
 #   free    - FreeStyle, without MusicIP
 # Phase lengths survive a detour through "similar" or "free".
 # ---------------------------------------------------------------------
@@ -1177,9 +1177,51 @@ sub wayMissing {
         return 'PLUGIN_SC_WAY_NEED_ANCHORS' unless $A->{a} ne '' && $A->{b} ne '';
         return 'PLUGIN_SC_WAY_SAME_ANCHORS' if $A->{a} eq $A->{b};
     }
-    return 'PLUGIN_SC_WAY_NEED_TAGS'
-      if $way eq 'moods' && !Plugins::SugarCube::Breakout::hasMoodTags();
+    if ( $way eq 'moods' ) {
+        my $E = exampleUrls($client);
+        return 'PLUGIN_SC_WAY_SAME_EXAMPLES' if $E->{a} ne '' && $E->{a} eq $E->{b};
+    }
+    return 'PLUGIN_SC_WAY_NEED_EXAMPLES'
+      if $way eq 'moods' && !moodByExample($client)
+      && !Plugins::SugarCube::Breakout::hasMoodTags();
     return '';
+}
+
+# "lively and calm" by example (9.0): one lively and one calm track stand for
+# the two moods, so no Slow/Fast tags are needed. Once both are chosen they go
+# before the tags. The mix itself is the anchor mode around these two tracks.
+sub exampleUrls {
+    my $client = shift;
+    return {
+        a => Plugins::SugarCube::Breakout::smartText( $client, 'sugarcube_example_fast' ),
+        b => Plugins::SugarCube::Breakout::smartText( $client, 'sugarcube_example_slow' ),
+    };
+}
+
+sub moodByExample {
+    my $E = exampleUrls(shift);
+    return ( $E->{a} ne '' && $E->{b} ne '' && $E->{a} ne $E->{b} ) ? 1 : 0;
+}
+
+# the two tracks the anchor mode works with right now
+sub mixAnchors {
+    my $client = shift;
+    return Plugins::SugarCube::Breakout::smartPrefs($client)->{sugarcube_rhythm_source} == 1
+      ? anchorUrls($client) : exampleUrls($client);
+}
+
+# all four reference tracks of a player, by the name used in commands
+sub referenceUrls {
+    my $client = shift;
+    my ( $A, $E ) = ( anchorUrls($client), exampleUrls($client) );
+    return { a => $A->{a}, b => $A->{b}, fast => $E->{a}, slow => $E->{b} };
+}
+
+sub phaseName {
+    my ( $client, $phase ) = @_;
+    return '' unless $phase;
+    return uc($phase) if currentWay($client) eq 'anchors';
+    return string( $phase eq 'a' || $phase eq 'fast' ? 'PLUGIN_SC_MOOD_FAST' : 'PLUGIN_SC_MOOD_SLOW' );
 }
 
 sub startWay {
@@ -1218,8 +1260,8 @@ sub startWay {
     }
     # an empty queue or a radio station
     setStatus( $client, 1 ) unless active($client);
-    if ( $way eq 'anchors' ) {
-        my ($row) = Plugins::SugarCube::Breakout::trackRows( anchorUrls($client)->{a} );
+    if ( anchorMode($client) ) {
+        my ($row) = Plugins::SugarCube::Breakout::trackRows( mixAnchors($client)->{a} );
         if ( $row && $row->{id} ) {
             $client->execute( [ 'playlistcontrol', 'cmd:load', "track_id:$row->{id}" ] );
             return '';
@@ -1936,8 +1978,8 @@ sub rhythmPlan {
     my ( $client, $curUrl ) = @_;
     return undef unless rhythmActive($client);
     my $sp  = Plugins::SugarCube::Breakout::smartPrefs($client);
-    if ( $sp->{sugarcube_rhythm_source} == 1 ) {
-        my $A = anchorUrls($client);
+    if ( anchorMode($client) ) {
+        my $A = mixAnchors($client);
         unless ( $A->{a} && $A->{b} ) {
             $log->warn("SugarCube anchors: anchor A or B not set, rhythm paused\n");
             return undef;
@@ -1970,6 +2012,13 @@ sub rhythmPlan {
               . ( $stage eq 'bridge' ? ", switching" : "" ) . "\n" );
         return { mode => 'anchor', thread => $st->{phase}, stage => $stage, reseed => $reseed };
     }
+    # neither examples nor tags: mix by similarity instead of at random
+    if ( !Plugins::SugarCube::Breakout::hasMoodTags() ) {
+        $log->info("SugarCube rhythm: no example tracks and no Slow/Fast tags, mixing by similarity\n");
+        return undef;
+    }
+    # coming from the example tracks: start afresh with the tags
+    delete $rhythm{$client} if $rhythm{$client} && $rhythm{$client}{anchors};
     my $st  = $rhythm{$client} ||= { seed => {} };
     my $cur = Plugins::SugarCube::Breakout::moodOf(
         [ Plugins::SugarCube::Breakout::getGenres($curUrl) ] );
@@ -2079,7 +2128,8 @@ sub rhythmFallback {
 sub anchorMode {
     my $client = shift;
     return 0 unless rhythmActive($client);
-    return Plugins::SugarCube::Breakout::smartPrefs($client)->{sugarcube_rhythm_source} == 1;
+    return 1 if Plugins::SugarCube::Breakout::smartPrefs($client)->{sugarcube_rhythm_source} == 1;
+    return moodByExample($client);
 }
 
 sub anchorUrls {
@@ -2113,7 +2163,7 @@ sub _anchorMood {
 sub anchorRequest {
     my ( $client, $thread, $stage, $tries, $tried, $reseed ) = @_;
     $tried ||= {};
-    my $A      = anchorUrls($client);
+    my $A      = mixAnchors($client);
     my $filter = _subsetFilter($client);
 
     # both neighbourhoods first (one request each, cached for 6 hours)
@@ -2160,7 +2210,7 @@ sub anchorRequest {
 sub anchorSelect {
     my ( $client, $rh, $pool ) = @_;
     my $sp     = Plugins::SugarCube::Breakout::smartPrefs($client);
-    my $A      = anchorUrls($client);
+    my $A      = mixAnchors($client);
     my $X      = $rh->{thread};
     my $Y      = $X eq 'a' ? 'b' : 'a';
     my $filter = _subsetFilter($client);
@@ -2217,8 +2267,9 @@ sub cliAnchor {
     my $which   = lc( $request->getParam('_which') || '' );
     my $value   = $request->getParam('_value');
     $value = '' unless defined $value;
-    unless ( $which eq 'a' || $which eq 'b' ) {
-        $request->addResult( 'error', 'anchor must be a or b' );
+    my $example = ( $which eq 'fast' || $which eq 'slow' ) ? 1 : 0;
+    unless ( $which eq 'a' || $which eq 'b' || $example ) {
+        $request->addResult( 'error', 'anchor must be a, b, fast or slow' );
         $request->setStatusDone();
         return;
     }
@@ -2238,11 +2289,14 @@ sub cliAnchor {
         $request->setStatusDone();
         return;
     }
-    Plugins::SugarCube::Breakout::settingSet( $client, "sugarcube_anchor_$which", $url );
+    Plugins::SugarCube::Breakout::settingSet( $client,
+        ( $example ? 'sugarcube_example_' : 'sugarcube_anchor_' ) . $which, $url );
     delete $rhythm{$client};
     my $label = Plugins::SugarCube::Breakout::trackLabel($url);
     $client->showBriefly( { 'jive' => { 'type' => 'popupplay',
-        'text' => [ $client->string('PLUGIN_SUGARCUBE'), ' ', sprintf( $client->string('PLUGIN_SC_ANCHOR_SETTO'), uc($which), $label ne '' ? $label : '-' ) ] } } );
+        'text' => [ $client->string('PLUGIN_SUGARCUBE'), ' ', ( $example
+            ? $client->string( 'PLUGIN_SC_MOOD_' . uc($which) ) . ': ' . ( $label ne '' ? $label : '-' )
+            : sprintf( $client->string('PLUGIN_SC_ANCHOR_SETTO'), uc($which), $label ne '' ? $label : '-' ) ) ] } } );
     $request->addResult( 'anchor', $which );
     $request->addResult( 'label',  $label );
     $request->setStatusDone();
@@ -2324,6 +2378,9 @@ sub cliStatus {
     my $A = anchorUrls($client);
     $request->addResult( 'anchor_a_label', Plugins::SugarCube::Breakout::trackLabel( $A->{a} ) );
     $request->addResult( 'anchor_b_label', Plugins::SugarCube::Breakout::trackLabel( $A->{b} ) );
+    my $E = exampleUrls($client);
+    $request->addResult( 'example_fast_label', Plugins::SugarCube::Breakout::trackLabel( $E->{a} ) );
+    $request->addResult( 'example_slow_label', Plugins::SugarCube::Breakout::trackLabel( $E->{b} ) );
     my $as = Plugins::SugarCube::Breakout::anchorStats($client);
     $request->addResult( "anchorstats_$_", $as->{$_} || 0 ) foreach qw(match mismatch untagged guarded);
     my $st = $rhythm{$client} || {};
@@ -3304,22 +3361,33 @@ sub _webControls {
               active  => ( $params->{sc_on} && $_ eq $way ) ? 1 : 0 }
         } qw(similar anchors moods free)
     ];
-    my $A = anchorUrls($client);
+    my $R = referenceUrls($client);
+    my $tags = Plugins::SugarCube::Breakout::hasMoodTags();
     my $here = !_isStream( _currentUrl($client) );
     $params->{sc_anchors} = [
-        map { { id => $_, letter => uc($_), set => $A->{$_} ne '' ? 1 : 0, canset => $here ? 1 : 0,
-                label => Plugins::SugarCube::Breakout::trackLabel( $A->{$_} ) } } qw(a b)
+        map { { id => $_, way => length($_) == 1 ? 'anchors' : 'moods', set => $R->{$_} ne '' ? 1 : 0, canset => $here ? 1 : 0,
+                letter => length($_) == 1 ? uc($_) : string( 'PLUGIN_SC_MOOD_' . uc($_) ),
+                word   => length($_) == 1 ? 0 : 1,
+                unset  => string( length($_) > 1 && $tags ? 'PLUGIN_SC_WAY_BYTAGS' : 'PLUGIN_SC_WAY_NOANCHOR' ),
+                clear  => string( 'PLUGIN_SC_ANCHOR_' . uc($_) . '_CLEAR' ),
+                label => Plugins::SugarCube::Breakout::trackLabel( $R->{$_} ) } } qw(a b fast slow)
     ];
+    # what to do next with the two tracks, unless the way is running already
+    $params->{sc_hints} = [
+        map { { way => $_->{id}, text => $_->{missing} ? $_->{desc} : string('PLUGIN_SC_WAY_READY') } }
+        grep { ( $_->{id} eq 'anchors' || $_->{id} eq 'moods' ) && !$_->{active} } @{ $params->{sc_ways} }
+    ];
+    $_->{desc} = string( 'PLUGIN_SC_WAY_' . uc( $_->{id} ) . '_DESC' ) foreach @{ $params->{sc_ways} };
     my $st = $rhythm{$client} || {};
     if ( $params->{sc_on} && ( $way eq 'anchors' || $way eq 'moods' ) ) {
         $params->{sc_lengths} = [
             { key => 'sugarcube_rhythm_fast', value => $sp->{sugarcube_rhythm_fast},
-              name => $way eq 'anchors' ? 'A' : 'Fast' },
+              name => phaseName( $client, 'a' ) },
             { key => 'sugarcube_rhythm_slow', value => $sp->{sugarcube_rhythm_slow},
-              name => $way eq 'anchors' ? 'B' : 'Slow' },
+              name => phaseName( $client, 'b' ) },
         ];
         $params->{sc_phase} = sprintf( string('PLUGIN_SC_WAY_PHASE'),
-            length( $st->{phase} ) == 1 ? uc( $st->{phase} ) : ucfirst( $st->{phase} ),
+            phaseName( $client, $st->{phase} ),
             $st->{count} || 0, $st->{length} || 0 )
           if $st->{phase};
     }
@@ -3341,11 +3409,14 @@ sub handleWebList {
           Plugins::SugarCube::Breakout::queueRows($client);
         # where did SugarCube get these two from?
         my %src;
-        $src{ $_->{url} } ||= $_->{source}
-          foreach grep { defined $_->{url} } Plugins::SugarCube::Breakout::historyRows($client);
+        my @his = grep { defined $_->{url} } Plugins::SugarCube::Breakout::historyRows($client);
+        $src{ $_->{url} } ||= $_->{source} foreach @his;
         # (only if they are its latest choices, not if picked by hand)
         my %own = map { $_ => 1 } grep { defined }
           $lastQueued{ $client->id }, $prevQueued{ $client->id };
+        # after a restart of LMS only the history still knows its latest choices
+        my $restarted = !defined $lastQueued{ $client->id };
+        if ($restarted) { $own{ $_->{url} } = 1 foreach grep { $_ } @his[ 0, 1 ]; }
         $_->{source} = $src{ $_->{url} } foreach grep { $_ && $own{ $_->{url} } } $current, $next;
         $params->{sc_current}     = _webRow($current);
         $params->{sc_next}        = _webRow($next);
@@ -3353,7 +3424,8 @@ sub handleWebList {
 
         # is the waiting track SugarCube's choice, or is it still looking for one?
         my $ours = $cp->get('sugarcube_working')
-          || ( $next && ( $lastQueued{ $client->id } || '' ) eq $next->{url} );
+          || ( $next && ( $lastQueued{ $client->id } || '' ) eq $next->{url} )
+          || ( $next && $restarted && $his[0] && $his[0]{url} eq $next->{url} );
         my $type = $cp->get('sugarcube_mix_type') || 0;
         my $isSet = sub { my $v = $cp->get(shift); defined $v && $v ne '' && $v ne '0' && $v ne '(None)' };
         if ( !active($client) ) { $params->{sc_message} = string('PLUGIN_SC_WEB_OFF'); }
@@ -3371,8 +3443,10 @@ sub handleWebList {
             $params->{sc_message} = string('PLUGIN_SC_WEB_WAITING');
         }
         if ( active($client) && $ours ) {
+            my $backend = backendSource();
+            $backend = $next->{source} if $restarted && $next && ( $next->{source} || '' ) =~ /^(?:MUSICIP|COMPOSER)$/;
             $params->{sc_mode} = sprintf( string('PLUGIN_SC_WEB_LIST'), string( 'PLUGIN_SC_SRC_'
-                  . ( $cp->get('sugarcube_mode') ? 'FREESTYLE' : backendSource() ) ) );
+                  . ( $cp->get('sugarcube_mode') ? 'FREESTYLE' : $backend ) ) );
             my %token = Plugins::SugarCube::Breakout::statusTokens();
             my @rows  = map { _webRow($_) } @{ Plugins::SugarCube::Breakout::getPool($client) };
             $_->{statustext} = string( $token{ $_->{status} } || $_->{status} ) foreach @rows;
